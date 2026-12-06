@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<script src="./ai/ai.js"></script><script src="./ai/boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ٹریول کیلکولیٹر — HH Travel &amp; Tours</title>
+<link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0B2A5B">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Cinzel:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: premium, trustworthy Islamic travel back-office — HH Travel & Tours / Zaair-ul-Haramain
+   IDEA: a gilded counter: navy-and-champagne sidebar with a connecting gold rail, calm ivory desk
+   PICTURE: dashboard KPIs + module cards, with a Kaaba view framed in an Islamic arch
+   COLOUR and TYPE: Deep Navy #102B50, Midnight #0A1B35, Champagne #D6B45B, Gold #C9A23F, Ivory #FAF8F1, Emerald #176B50; Nastaliq / Naskh / Inter
+   LAYOUT: fixed decorative sidebar, compact header, content cards on ivory; single column on phones */
+:root{color-scheme:light;--bg:#FAF8F1;--card:#fff;--ink:#263247;--head:#102B50;--mut:#6b7488;--line:#ebe1c4;--soft:#F1F2F4;--navy:#102B50;--mid:#0A1B35;--gold:#C9A23F;--gold2:#D6B45B;--em:#176B50;--red:#a8433b;--r:12px;--sh:0 2px 12px rgba(16,43,80,.06)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/2 "Noto Nastaliq Urdu","Noto Naskh Arabic",Inter,serif;overflow-x:clip}
+html[lang=ar] body{font-family:"Noto Naskh Arabic",Inter,serif;line-height:1.8}
+html[lang=en] body{font-family:Inter,"Noto Naskh Arabic",sans-serif;line-height:1.55;font-size:15px}
+main{max-width:1240px;margin:0 auto;padding:22px max(2.6vw,14px) 48px}
+.tab[hidden],[hidden]{display:none!important}
+h2.cat{margin:0 0 16px;font-size:clamp(21px,2.4vw,27px);font-weight:700;color:var(--head);display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+h2.cat:before{content:"";width:12px;height:12px;transform:rotate(45deg);background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 0 0 3px #f3e7c4}
+h2.cat small{font-size:13px;color:var(--mut);font-weight:400}
+/* dashboard */
+.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}.hello .note{margin:-10px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.kpi{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--sh);overflow:hidden}
+.kpi:after{content:"";position:absolute;inset-inline-end:-18px;top:-18px;width:70px;height:70px;border-radius:50%;border:10px solid rgba(214,180,91,.12)}
+.kpi .ki{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--navy),#1b3d6d);color:var(--gold2);box-shadow:0 0 0 2px #f3e7c4}.kpi .ki svg{width:20px;height:20px}
+.kpi span{display:block;margin-top:8px;font-size:13.5px;color:var(--mut)}
+.kpi b{display:block;font:700 clamp(18px,1.9vw,24px)/1.35 Inter,sans-serif;color:var(--head);white-space:nowrap;direction:ltr;text-align:start}
+.kpi.ok b{color:var(--em)}.kpi.due b{color:var(--red)}
+.homeg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+h3.sec{margin:0 0 10px;font-size:17px;color:var(--head)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.tile{display:flex;gap:12px;align-items:flex-start;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;color:var(--ink);text-decoration:none;cursor:pointer;font:inherit;box-shadow:var(--sh);transition:transform .18s,box-shadow .18s,border-color .18s}
+.tile:hover,.tile:focus-visible{transform:translateY(-2px);border-color:var(--gold2);box-shadow:0 10px 22px rgba(16,43,80,.12)}
+.tile .ti{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--navy);color:var(--gold2);border:1.5px solid var(--gold2)}.tile .ti svg{width:20px;height:20px}
+.tile b{display:block;font-size:15.5px;color:var(--head);line-height:2.1}.tile i{display:block;margin-top:3px;font:500 11px/1.3 Inter,sans-serif;font-style:normal;color:var(--gold);letter-spacing:.3px}.tile span{display:block;font-size:12.5px;color:var(--mut);line-height:1.7}.tile em{display:inline-block;margin-top:4px;font:600 12.5px Inter,sans-serif;font-style:normal;color:var(--em);direction:ltr}
+.deco{position:sticky;top:84px}
+.archimg{position:relative;padding:8px;border-radius:150px 150px 16px 16px/120px 120px 16px 16px;background:linear-gradient(180deg,#f1dc9c,var(--gold) 60%,#9c7a24);box-shadow:0 12px 26px rgba(16,43,80,.18)}
+.archimg img{display:block;width:100%;height:340px;object-fit:cover;border-radius:142px 142px 10px 10px/112px 112px 10px 10px;border:3px solid var(--mid)}
+.deco .lab{margin:10px 0 12px;text-align:center;font:700 19px/1.8 "Noto Naskh Arabic",serif;color:var(--head)}
+/* price board */
+.board{background:radial-gradient(120% 140% at 0% 0%,#1b3d6d 0%,var(--navy) 45%,var(--mid) 100%);color:#fff;border-radius:16px;padding:16px 18px;border:1px solid var(--gold2);box-shadow:0 10px 26px rgba(10,27,53,.18);margin-bottom:18px}
+.board h3{margin:0 0 10px;font-size:17px;color:var(--gold2)}
+.prices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.p{background:rgba(255,255,255,.06);border:1px solid rgba(214,180,91,.35);border-radius:12px;padding:10px;text-align:center}
+.p b{display:block;font-size:14.5px;color:var(--gold2)}
+.p span{display:block;font:700 clamp(17px,2.6vw,26px)/1.3 Inter,sans-serif;white-space:nowrap;direction:ltr}
+.p small{display:block;font:12px Inter,sans-serif;opacity:.7;direction:ltr}
+.kids{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:14px}
+.kids em{font:600 15px Inter,sans-serif;font-style:normal;color:var(--gold2);direction:ltr;display:inline-block}
+/* cards & forms */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.card h3{margin:0 0 10px;font-size:16.5px;color:var(--head);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card h3::before{content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--gold2);flex:none}
+.card h3 button{margin-inline-start:auto}
+.hseg{border-top:3px solid var(--navy)}.hseg.md{border-top-color:var(--em)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.f.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.f.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+label{display:block;font-size:13px;color:var(--mut);line-height:2.2;margin-bottom:4px}
+input,select,textarea{width:100%;font:15px Inter,"Noto Naskh Arabic",sans-serif;padding:9px 11px;min-height:44px;border:1px solid #e2dccb;border-radius:10px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+textarea{line-height:1.7}
+input:hover,select:hover,textarea:hover{border-color:#d9c58c}
+input[type=number],.ltr{direction:ltr;text-align:left}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,180,91,.25)}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(214,180,91,.6);outline-offset:2px}
+.full{grid-column:1/-1}
+.sub{margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--gold)}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px}.chk label{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14.5px}.chk input{width:18px;min-height:18px;accent-color:var(--navy)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}
+button{font:600 15px "Noto Naskh Arabic",Inter,sans-serif;min-height:44px;padding:6px 18px;border-radius:10px;border:1px solid var(--gold);background:linear-gradient(180deg,#16365f,var(--navy));color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(16,43,80,.15);transition:transform .15s,box-shadow .15s,background .15s}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(16,43,80,.2)}
+button.alt{background:#fff;color:var(--head);border-color:#dcc98f;box-shadow:none}button.alt:hover{background:#fbf6e7}
+button.sm{min-height:34px;padding:2px 12px;font-size:13.5px;border-radius:9px}
+button:disabled{opacity:.55;cursor:default;transform:none}
+a.wa{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:10px;background:var(--em);color:#fff;text-decoration:none;font-weight:600;border:1px solid #0f5640}
+.slang{display:flex;align-items:center;gap:8px}.slang select{width:auto}
+.note{font-size:12.5px;color:var(--mut)}
+.alert{border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14px;line-height:1.9;background:#fff6dc;color:#6b4c00;border:1px solid #f0dc9e}.alert.bad{background:#fbe9e6;color:#8e2a22;border-color:#efc2bb;font-weight:600}.alert.good{background:#e6f3ec;color:var(--em);border-color:#bfe0cc}
+.airlogo{display:flex;align-items:center;justify-content:center;height:62px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}.airlogo img{max-height:50px;max-width:100%;object-fit:contain}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center;font-size:13px;color:var(--mut);box-shadow:var(--sh)}
+.sum b{display:block;font:700 18px Inter,sans-serif;color:var(--head);direction:ltr;white-space:nowrap}
+.sum .due b{color:var(--red)}.sum .ok b{color:var(--em)}
+details.card summary{cursor:pointer;font-weight:700;font-size:16px;color:var(--head);list-style:none;display:flex;align-items:center;gap:8px}
+details.card summary::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--em)}
+.profit{font:700 26px Inter,sans-serif;color:var(--em);direction:ltr;display:inline-block}
+.slip{width:100%;max-width:720px;display:block;margin:0 auto;border-radius:8px;border:1px solid var(--line);box-shadow:0 10px 32px rgba(16,43,80,.18)}
+.msg{min-height:1.5em;color:var(--gold);font-weight:600}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+thead th{background:#f7f1e1;color:var(--head);font-weight:700;border-bottom:1px solid #e7d9b0}
+thead th:first-child{border-start-start-radius:10px}thead th:last-child{border-start-end-radius:10px}
+th,td{padding:9px 8px;border-bottom:1px solid #f0ead8;text-align:start;vertical-align:middle}
+tbody tr:hover td{background:#fdfaf1}
+td.n{direction:ltr;text-align:end;white-space:nowrap;font-family:Inter,sans-serif}
+.scroll{overflow-x:auto}
+.empty{padding:20px;text-align:center;color:var(--mut)}
+.narrow-only{display:none}@media(max-width:700px){.wide-only{display:none}.narrow-only{display:block}}
+.cloud{display:inline-block;padding:4px 12px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:13.5px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.homeg{grid-template-columns:minmax(0,1fr)}.deco{position:static;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;align-items:start}.archimg img{height:260px}}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{flex-direction:column;padding:12px}.tile span>span{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.prices,.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.f.c4,.f.c5{grid-template-columns:repeat(2,minmax(0,1fr))}.deco{grid-template-columns:minmax(0,1fr)}.archimg img{height:220px}main{padding-top:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<script src="shell.js" data-root="" data-active="hub"></script>
+<main>
+
+<!-- ============ HOME ============ -->
+<section class="tab" id="t-home">
+<div class="hello"><h2 class="cat"><span data-en="Dashboard" data-ar="لوحة التحكم">ڈیش بورڈ</span></h2></div>
+<p class="note" id="hDate" style="margin:-8px 0 14px"></p>
+<div class="kpis" id="kpis"></div>
+<div class="homeg">
+<div><h3 class="sec" data-en="Modules" data-ar="الأقسام">ماڈیولز</h3><div class="tiles" id="tiles"></div></div>
+<aside class="deco"><div class="archimg"><img src="kaaba.jpg" alt="Masjid al-Haram, Makkah"></div>
+<div><p class="lab">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</p><div class="card" id="homeFU"></div></div></aside>
+</div>
+</section>
+
+<!-- ============ GLOBAL SEARCH ============ -->
+<section class="tab" id="t-gs" hidden>
+<h2 class="cat"><span data-en="Search" data-ar="البحث">تلاش</span></h2>
+<div class="card" style="margin-bottom:14px"><input id="gsq" type="search" placeholder="…"></div>
+<div id="gsres"></div>
+</section>
+
+<!-- ============ 1. QUOTATION ============ -->
+<section class="tab" id="t-q" hidden>
+<h2 class="cat"><span data-en="Umrah package quotation" data-ar="عرض سعر باقة العمرة">عمرہ پیکج کوٹیشن</span></h2>
+<section class="board" aria-live="polite">
+<h3 data-en="Package price per person (adult)" data-ar="سعر الباقة للفرد (بالغ)">فی کس پیکج قیمت (بالغ)</h3>
+<div class="prices" id="prices"></div>
+<div class="kids" id="kids"></div>
+<div id="alerts"></div>
+</section>
+
+<details class="card" id="costBox" style="margin-bottom:14px"><summary data-en="My cost & profit (not printed)" data-ar="تكلفتي وربحي (لا يُطبع)">میری لاگت اور منافع (کوٹیشن پر نہیں چھپتا)</summary><div id="cost" style="margin-top:10px"></div></details>
+
+<div class="grid">
+<div class="card"><h3 data-en="Rates & currency" data-ar="الأسعار والعملة">ریٹ اور کرنسی</h3>
+<div class="f">
+<div><label for="sar" data-en="1 Riyal = Rupees" data-ar="١ ريال = روبية">1 ریال = روپے</label><input id="sar" type="number" step="0.01"></div>
+<div><label for="cur" data-en="Show prices in" data-ar="عرض الأسعار بـ">قیمت دکھائیں</label><select id="cur"><option value="PKR">PKR</option><option value="SAR">SAR</option></select></div>
+<div><label for="profit" data-en="Your profit per adult (Rs)" data-ar="ربحك لكل بالغ (روبية)">آپ کا منافع فی بالغ (روپے)</label><input id="profit" type="number"></div>
+<div><label for="cprofit" data-en="Profit per child/infant (Rs)" data-ar="الربح لكل طفل/رضيع">منافع فی بچہ/انفینٹ (روپے)</label><input id="cprofit" type="number"></div>
+<div><label for="round" data-en="Round price (upwards)" data-ar="تقريب السعر (للأعلى)">قیمت گول کریں (اوپر کی طرف)</label><select id="round"><option value="1">—</option><option value="100">100</option><option value="500">500</option><option value="1000">1000</option></select></div>
+<div><label for="valid" data-en="Quotation valid (days)" data-ar="صلاحية العرض (أيام)">کوٹیشن کتنے دن درست</label><input id="valid" type="number" min="0"></div>
+</div></div>
+
+<div class="card"><h3 data-en="Ticket, visa & flight" data-ar="التذكرة والتأشيرة والرحلة">ٹکٹ، ویزا اور فلائٹ</h3>
+<div class="f">
+<div><label for="tA" data-en="Ticket adult (Rs)" data-ar="تذكرة بالغ (روبية)">ٹکٹ بالغ (روپے)</label><input id="tA" type="number"></div>
+<div><label for="tC" data-en="Ticket child (Rs)" data-ar="تذكرة طفل (روبية)">ٹکٹ بچہ (روپے)</label><input id="tC" type="number"></div>
+<div><label for="tI" data-en="Ticket infant (Rs)" data-ar="تذكرة رضيع (روبية)">ٹکٹ انفینٹ (روپے)</label><input id="tI" type="number"></div>
+<div><label for="vA" data-en="Visa adult/child (SAR)" data-ar="تأشيرة بالغ/طفل (ريال)">ویزا بالغ/بچہ (ریال)</label><input id="vA" type="number"></div>
+<div><label for="vI" data-en="Visa infant (SAR)" data-ar="تأشيرة رضيع (ريال)">ویزا انفینٹ (ریال)</label><input id="vI" type="number"></div>
+<div><label for="air" data-en="Airline" data-ar="شركة الطيران">ایئرلائن</label><select id="air"></select></div>
+<div id="airOw"><label for="airO" data-en="Airline name (other)" data-ar="اسم شركة الطيران (أخرى)">ایئرلائن کا نام (دوسری)</label><input id="airO"></div>
+<div class="full airlogo" id="airBox"><img id="airImg" alt=""></div>
+<div class="full"><label for="from" data-en="Departure city" data-ar="مدينة المغادرة">روانگی کا شہر</label><input id="from"></div>
+<p class="sub full" data-en="Flight timetable" data-ar="جدول الرحلات">فلائٹ ٹائم ٹیبل</p>
+<div><label for="tdate" data-en="Departure date (from Pakistan)" data-ar="تاريخ المغادرة (من باكستان)">روانگی کی تاریخ (پاکستان سے)</label><input id="tdate" type="date"></div>
+<div><label for="depTime" data-en="Departure time" data-ar="وقت المغادرة">روانگی کا وقت</label><input id="depTime" type="time"></div>
+<div><label for="arrDate" data-en="Arrival date in KSA" data-ar="تاريخ الوصول للسعودية">سعودیہ آمد کی تاریخ</label><input id="arrDate" type="date"></div>
+<div><label for="arrTime" data-en="Arrival time" data-ar="وقت الوصول">آمد کا وقت</label><input id="arrTime" type="time"></div>
+<div><label for="retDate" data-en="Return flight date" data-ar="تاريخ رحلة العودة">واپسی فلائٹ کی تاریخ</label><input id="retDate" type="date"></div>
+<div><label for="retTime" data-en="Return time" data-ar="وقت العودة">واپسی کا وقت</label><input id="retTime" type="time"></div>
+<p class="note full" data-en="Empty arrival date = departure date. Empty return date = worked out from hotel nights; if entered, it is checked against the nights." data-ar="تاريخ الوصول الفارغ = تاريخ المغادرة. تاريخ العودة الفارغ يُحسب من الليالي، وإذا أُدخل يُطابق معها.">آمد کی تاریخ خالی ہو تو روانگی والی تاریخ ہی آمد مانی جائے گی۔ واپسی کی تاریخ خالی ہو تو راتوں کے حساب سے خود نکل آئے گی۔ لکھیں گے تو راتوں سے ملا کر چیک ہو گی۔</p>
+<div class="full"><button class="alt" id="split" data-en="Split nights by flight dates" data-ar="توزيع الليالي حسب الرحلات">فلائٹ کے حساب سے راتیں خود بانٹیں</button></div>
+<div class="full" id="alerts2"></div>
+</div></div>
+</div>
+
+<div class="grid" id="hotels"></div>
+<div class="btns" style="margin-top:0">
+<button class="alt" id="addMk" data-en="+ Makkah hotel" data-ar="+ فندق مكة">+ مکہ ہوٹل</button>
+<button class="alt" id="addMd" data-en="+ Madina hotel" data-ar="+ فندق المدينة">+ مدینہ ہوٹل</button>
+<span class="note" data-en="Stays run in this order, e.g. Makkah 6 + Madina 8 + Makkah 6." data-ar="الإقامات بهذا الترتيب، مثل مكة ٦ + المدينة ٨ + مكة ٦.">ہوٹل اسی ترتیب سے چلیں گے، جیسے مکہ 6 + مدینہ 8 + مکہ 6۔</span>
+</div>
+
+<div class="grid">
+<div class="card"><h3 data-en="Transport & ziyarat (SAR per person)" data-ar="النقل والزيارات (ريال للفرد)">ٹرانسپورٹ اور زیارات (ریال فی کس)</h3>
+<div class="f">
+<div><label for="tr" data-en="Transport" data-ar="النقل">ٹرانسپورٹ</label><input id="tr" type="number"></div>
+<div><label for="zy" data-en="Ziyarat" data-ar="الزيارات">زیارات</label><input id="zy" type="number"></div>
+<div class="full chk"><label><input type="checkbox" id="iV">Visa</label><label><input type="checkbox" id="iT">Ticket</label><label><input type="checkbox" id="iH">Hotels</label><label><input type="checkbox" id="iTr">Transport</label><label><input type="checkbox" id="iZ">Ziyarat</label></div>
+<p class="note full" data-en="Food rate = one person, one night (SAR); added for adults and children, not infants. A room type with an empty rate shows N/A." data-ar="سعر الوجبات لشخص لليلة (ريال)؛ يضاف للبالغ والطفل لا للرضيع. نوع الغرفة بلا سعر يظهر N/A.">فوڈ ریٹ = ایک بندے کا ایک رات کا کھانا (ریال)۔ یہ بالغ اور بچے دونوں میں جڑتا ہے، انفینٹ میں نہیں۔ خالی روم ریٹ والا روم ٹائپ N/A دکھائے گا۔</p>
+</div></div>
+
+<div class="card"><h3 data-en="Client & group (rooms can be mixed)" data-ar="العميل والمجموعة (غرف مختلطة)">کلائنٹ اور گروپ (مختلف کمرے)</h3>
+<div class="f">
+<div class="full"><label for="cn" data-en="Client name" data-ar="اسم العميل">کلائنٹ کا نام</label><input id="cn"></div>
+<div><label for="cp" data-en="Phone" data-ar="الهاتف">فون</label><input id="cp" class="ltr" inputmode="tel"></div>
+<div><label for="qNo" data-en="Quotation no." data-ar="رقم العرض">کوٹیشن نمبر</label><input id="qNo" type="number"></div>
+</div>
+<p class="sub" data-en="Sharing: number of persons — other types: number of rooms" data-ar="المشترك: عدد الأفراد — الباقي: عدد الغرف">شیئرنگ میں افراد لکھیں — باقی روم ٹائپس میں کمروں کی تعداد لکھیں</p>
+<div class="f c5">
+<div><label for="nS" data-en="Sharing (persons)" data-ar="مشترك (أفراد)">شیئرنگ (افراد)</label><input id="nS" type="number" min="0"></div>
+<div><label for="nP" data-en="Quint (rooms)" data-ar="خماسي (غرف)">کوئنٹ (کمرے)</label><input id="nP" type="number" min="0"></div>
+<div><label for="nQ" data-en="Quad (rooms)" data-ar="رباعي (غرف)">کواڈ (کمرے)</label><input id="nQ" type="number" min="0"></div>
+<div><label for="nT" data-en="Triple (rooms)" data-ar="ثلاثي (غرف)">ٹرپل (کمرے)</label><input id="nT" type="number" min="0"></div>
+<div><label for="nB" data-en="Double (rooms)" data-ar="ثنائي (غرف)">ڈبل (کمرے)</label><input id="nB" type="number" min="0"></div>
+</div>
+<p id="paxHint" style="margin:8px 0 0;font-weight:600;color:var(--head)"></p>
+<p class="sub" data-en="Children & infants" data-ar="الأطفال والرضع">بچے اور انفینٹ</p>
+<div class="f">
+<div><label for="nCB" data-en="Children with bed" data-ar="أطفال مع سرير">بچے (بیڈ کے ساتھ)</label><input id="nCB" type="number" min="0"></div>
+<div><label for="cbT" data-en="Their room type" data-ar="نوع غرفتهم">ان کا روم ٹائپ</label><select id="cbT"></select></div>
+<div><label for="nC" data-en="Children (no bed)" data-ar="أطفال (بدون سرير)">بچے (بغیر بیڈ)</label><input id="nC" type="number" min="0"></div>
+<div><label for="nI" data-en="Infants" data-ar="الرضع">انفینٹ</label><input id="nI" type="number" min="0"></div>
+<div class="full"><label for="pax" data-en="Passenger names (one per line, optional: name - passport)" data-ar="أسماء المسافرين (اسم في كل سطر)">مسافروں کے نام (ہر لائن میں ایک، چاہیں تو: نام - پاسپورٹ)</label><textarea id="pax" rows="3"></textarea></div>
+<div class="full"><label for="notes" data-en="Notes (on quotation)" data-ar="ملاحظات (على العرض)">نوٹس (کوٹیشن پر)</label><textarea id="notes" rows="2"></textarea></div>
+</div>
+<p style="margin:10px 0 0;font-size:18px"><span data-en="Group total:" data-ar="إجمالي المجموعة:">گروپ ٹوٹل:</span> <b id="gt" style="font-family:Poppins;direction:ltr;display:inline-block"></b></p><p id="gtInfo" style="margin:6px 0 0;font-size:15px;font-weight:600;color:var(--head)"></p>
+</div>
+</div>
+
+<div class="btns">
+<label class="slang"><span data-en="Print language" data-ar="لغة الطباعة">چھپائی کی زبان</span><select class="slipLang"><option value="en">English</option><option value="ur">اردو</option><option value="ar">العربية</option></select></label>
+<button id="mkQ1" data-en="Make quotation" data-ar="إنشاء العرض">کوٹیشن بنائیں</button>
+<button class="alt dl" data-img="qImg" data-en="Download image" data-ar="تنزيل الصورة" hidden>تصویر ڈاؤن لوڈ</button>
+<button class="alt" id="toR" data-en="Make its receipt" data-ar="إنشاء إيصاله">اس کی رسید بنائیں</button>
+<button class="alt" id="toV" data-en="Make travel voucher" data-ar="إنشاء قسيمة السفر">ٹریول واؤچر بنائیں</button>
+<button class="alt" id="cpyQ" data-en="Copy WhatsApp message" data-ar="نسخ رسالة واتساب">واٹس ایپ میسج کاپی کریں</button>
+<a class="wa" id="waQ" href="#" data-en="Send on WhatsApp" data-ar="إرسال واتساب">واٹس ایپ پر بھیجیں</a>
+<button class="alt" id="rsQ" data-en="Clear all" data-ar="مسح الكل">سب خالی کریں</button>
+</div>
+<p class="msg" id="msgQ"></p>
+<img class="slip" id="qImg" alt="">
+<p class="note" style="text-align:center" data-en="Long-press the image → Save / Share, or use Download." data-ar="اضغط مطولاً على الصورة ← حفظ/مشاركة، أو استخدم التنزيل.">تصویر پر انگلی دبا کر رکھیں → Save / Share، یا "تصویر ڈاؤن لوڈ" دبائیں۔</p>
+</section>
+
+<!-- ============ 2. TRAVEL VOUCHER ============ -->
+<section class="tab" id="t-v" hidden>
+<h2 class="cat"><span data-en="Travel voucher" data-ar="قسيمة السفر">ٹریول واؤچر</span> <small data-en="uses the hotels, flights and passengers from the quotation" data-ar="يستخدم الفنادق والرحلات والمسافرين من العرض">کوٹیشن والے ہوٹل، فلائٹ اور مسافر خود آ جاتے ہیں</small></h2>
+<div class="grid">
+<div class="card"><h3 data-en="Flight & booking" data-ar="الرحلة والحجز">فلائٹ اور بکنگ</h3>
+<div class="f">
+<div class="full"><label for="pnr" data-en="PNR / booking ref" data-ar="رقم الحجز PNR">PNR / بکنگ نمبر</label><input id="pnr" class="ltr"></div>
+<div><label for="depFlt" data-en="Departure flight no." data-ar="رقم رحلة الذهاب">جانے کی فلائٹ نمبر</label><input id="depFlt" class="ltr" placeholder="SV 739"></div>
+<div><label for="retFlt" data-en="Return flight no." data-ar="رقم رحلة العودة">واپسی کی فلائٹ نمبر</label><input id="retFlt" class="ltr" placeholder="SV 738"></div>
+<div class="full"><label for="trd" data-en="Transport details" data-ar="تفاصيل النقل">ٹرانسپورٹ کی تفصیل</label><input id="trd"></div>
+<div class="full"><label for="ksaC" data-en="Saudi contact (name & number)" data-ar="جهة الاتصال في السعودية">سعودیہ میں رابطہ (نام اور نمبر)</label><input id="ksaC"></div>
+<div class="full"><label for="vNote" data-en="Instructions (on voucher)" data-ar="تعليمات (على القسيمة)">ہدایات (واؤچر پر)</label><textarea id="vNote" rows="2"></textarea></div>
+</div></div>
+<div class="card"><h3 data-en="Passengers" data-ar="المسافرون">مسافر</h3>
+<p class="note" data-en="Passenger names are written in the Quotation category (Client & group). They appear here automatically." data-ar="تُكتب أسماء المسافرين في قسم العرض وتظهر هنا تلقائيًا.">مسافروں کے نام کوٹیشن والے حصے (کلائنٹ اور گروپ) میں لکھیں، یہاں خود آ جاتے ہیں۔</p>
+<div id="paxList"></div>
+</div>
+</div>
+<div class="btns">
+<label class="slang"><span data-en="Print language" data-ar="لغة الطباعة">چھپائی کی زبان</span><select class="slipLang"><option value="en">English</option><option value="ur">اردو</option><option value="ar">العربية</option></select></label>
+<button id="mkV" data-en="Make travel voucher" data-ar="إنشاء قسيمة السفر">ٹریول واؤچر بنائیں</button>
+<button class="alt dl" data-img="vImg" data-en="Download image" data-ar="تنزيل الصورة" hidden>تصویر ڈاؤن لوڈ</button>
+</div>
+<p class="msg" id="msgV"></p>
+<img class="slip" id="vImg" alt="">
+</section>
+
+<!-- ============ 3. RECEIPT ============ -->
+<section class="tab" id="t-r" hidden>
+<h2 class="cat"><span data-en="Payment receipt" data-ar="إيصال الاستلام">وصولی رسید</span></h2>
+<div class="grid">
+<div class="card"><h3 data-en="Receipt details" data-ar="تفاصيل الإيصال">رسید کی تفصیل</h3>
+<div class="f">
+<div><label for="rNo" data-en="Receipt no." data-ar="رقم الإيصال">رسید نمبر</label><input id="rNo" type="number"></div>
+<div><label for="rDate" data-en="Date" data-ar="التاريخ">تاریخ</label><input id="rDate" type="date"></div>
+<div class="full"><label for="rName" data-en="Client name (paid by)" data-ar="اسم العميل (الدافع)">کلائنٹ کا نام (جس سے رقم لی)</label><input id="rName"></div>
+<div><label for="rPhone" data-en="Phone" data-ar="الهاتف">فون</label><input id="rPhone" class="ltr" inputmode="tel"></div>
+<div><label for="rMethod" data-en="How it was paid" data-ar="طريقة الدفع">رقم کیسے آئی</label><select id="rMethod"></select></div>
+<div class="full"><label for="rDesc" data-en="Paid for (details)" data-ar="مقابل (التفاصيل)">کس چیز کی رقم (تفصیل)</label><input id="rDesc"></div>
+</div></div>
+<div class="card"><h3 data-en="Amount account (Rs)" data-ar="حساب المبلغ (روبية)">رقم کا حساب (روپے)</h3>
+<div class="f">
+<div class="full"><label for="rTotal" data-en="Total package amount" data-ar="إجمالي مبلغ الباقة">کل پیکج رقم</label><input id="rTotal" type="number"></div>
+<div><label for="rPrev" data-en="Already received" data-ar="المستلم سابقًا">پہلے وصول ہو چکے</label><input id="rPrev" type="number"></div>
+<div><label for="rNow" data-en="Received today" data-ar="المستلم اليوم">آج وصول کیے</label><input id="rNow" type="number"></div>
+<div><label for="rType" data-en="Payment type" data-ar="نوع الدفع">ادائیگی کی قسم</label><select id="rType"></select></div>
+<div><label for="rDue" data-en="Balance due date" data-ar="موعد سداد المتبقي">باقی رقم کی آخری تاریخ</label><input id="rDue" type="date"></div>
+<div class="full"><label for="rNote" data-en="Note (on receipt)" data-ar="ملاحظة (على الإيصال)">نوٹ (رسید پر)</label><input id="rNote"></div>
+</div>
+<div class="sum">
+<div><span data-en="Total" data-ar="الإجمالي">کل رقم</span><b id="sT"></b></div>
+<div><span data-en="Received" data-ar="المستلم">کل وصول</span><b id="sR"></b></div>
+<div class="due" id="sBw"><span data-en="Balance" data-ar="المتبقي">باقی رقم</span><b id="sB"></b></div>
+<div><span data-en="Status" data-ar="الحالة">حالت</span><b id="sS" style="font-family:'Noto Naskh Arabic',Poppins"></b></div>
+</div>
+<p class="note" data-en="Type the client's phone or name and 'Already received' fills itself from earlier receipts." data-ar="اكتب هاتف العميل أو اسمه فيُملأ 'المستلم سابقًا' تلقائيًا.">کلائنٹ کا فون یا نام لکھیں تو پچھلی رسیدوں سے "پہلے وصول" خود بھر جاتا ہے۔</p>
+</div>
+</div>
+<div class="btns">
+<label class="slang"><span data-en="Print language" data-ar="لغة الطباعة">چھپائی کی زبان</span><select class="slipLang"><option value="en">English</option><option value="ur">اردو</option><option value="ar">العربية</option></select></label>
+<button id="mkR" data-en="Make & save receipt" data-ar="إنشاء وحفظ الإيصال">رسید بنائیں اور محفوظ کریں</button>
+<button class="alt dl" data-img="rImg" data-en="Download image" data-ar="تنزيل الصورة" hidden>تصویر ڈاؤن لوڈ</button>
+<button class="alt" id="newR" data-en="New receipt" data-ar="إيصال جديد">نئی رسید</button>
+<button class="alt" id="fromQ" data-en="Fill from quotation" data-ar="تعبئة من العرض">کوٹیشن سے بھریں</button>
+<button class="alt" id="cpyR" data-en="Copy message" data-ar="نسخ الرسالة">میسج کاپی کریں</button>
+<a class="wa" id="waR" href="#" data-en="Send on WhatsApp" data-ar="إرسال واتساب">واٹس ایپ پر بھیجیں</a>
+</div>
+<p class="msg" id="msgR"></p>
+<img class="slip" id="rImg" alt="">
+</section>
+
+<!-- ============ 4. ACCOUNTS ============ -->
+<section class="tab" id="t-h" hidden>
+<h2 class="cat"><span data-en="Client accounts" data-ar="حسابات العملاء">کلائنٹ حساب کتاب</span></h2>
+<div class="sum" id="accSum" style="margin:0 0 14px"></div>
+<div class="card"><h3 data-en="By client" data-ar="حسب العميل">کلائنٹ کے حساب سے</h3><div class="scroll" id="cl"></div></div>
+<div class="card" style="margin-top:14px"><h3 data-en="All receipts" data-ar="كل الإيصالات">ساری رسیدیں</h3><div class="scroll" id="rl"></div></div>
+</section>
+
+<!-- ============ 5. HOTEL LIST ============ -->
+<section class="tab" id="t-lib" hidden>
+<h2 class="cat"><span data-en="Saved hotel list" data-ar="قائمة الفنادق المحفوظة">محفوظ ہوٹل لسٹ</span></h2>
+<div class="card">
+<p class="note" data-en="Hotels are saved here automatically when you make a quotation. You can also bring in all hotels from the Rate Card. In the quotation, each hotel card has 'Pick from list'." data-ar="تُحفظ الفنادق هنا تلقائيًا عند إنشاء العرض، ويمكن جلبها من تطبيق قائمة الأسعار. في العرض لكل فندق 'اختر من القائمة'.">کوٹیشن بناتے وقت ہوٹل یہاں خود محفوظ ہو جاتے ہیں۔ ریٹ کارڈ سے بھی سارے ہوٹل لا سکتے ہیں۔ کوٹیشن میں ہر ہوٹل کے خانے میں "لسٹ سے چنیں" ہے۔</p>
+<div class="btns"><button id="impRates" data-en="Bring hotels from Rate Card" data-ar="جلب الفنادق من تطبيق قائمة الأسعار">ریٹ کارڈ سے ہوٹل لائیں</button></div>
+<p class="msg" id="msgL"></p>
+<div class="scroll" id="libT"></div>
+</div>
+</section>
+
+<!-- ============ 6. TEMPLATES ============ -->
+<section class="tab" id="t-tp" hidden>
+<h2 class="cat"><span data-en="Package templates" data-ar="قوالب الباقات">تیار پیکج سانچے</span></h2>
+<div class="card">
+<p class="note" data-en="Saves the current package (hotels, nights, rates, tickets, profit) without client details. Load it later in one click." data-ar="يحفظ الباقة الحالية دون بيانات العميل، ويُحمّل بنقرة.">ابھی والا پیکج (ہوٹل، راتیں، ریٹ، ٹکٹ، منافع) کلائنٹ کی تفصیل کے بغیر محفوظ ہوتا ہے، اور بعد میں ایک کلک میں لوڈ۔</p>
+<div class="f"><div><label for="tpName" data-en="Template name" data-ar="اسم القالب">سانچے کا نام</label><input id="tpName" placeholder="15 Days Economy"></div>
+<div style="align-self:end"><button id="tpSave" data-en="Save current package" data-ar="حفظ الباقة الحالية">ابھی والا پیکج محفوظ کریں</button></div></div>
+<p class="msg" id="msgT"></p>
+<div class="scroll" id="tpT"></div>
+</div>
+</section>
+
+<!-- ============ CRM ============ -->
+<section class="tab" id="t-crm" hidden>
+<h2 class="cat"><span data-en="Enquiries (CRM)" data-ar="الاستفسارات (CRM)">انکوائریاں (CRM)</span> <small id="crmWho"></small></h2>
+<div class="btns" id="crmNav" style="margin-top:0"></div>
+<div id="crmBody"></div>
+</section>
+<!-- ============ ACCOUNTS P&L ============ -->
+<section class="tab" id="t-acc" hidden>
+<h2 class="cat"><span data-en="Accounts — Profit & Loss" data-ar="الحسابات — الأرباح والخسائر">اکاؤنٹس — منافع و نقصان</span></h2>
+<div class="card" style="margin-bottom:14px"><div class="f c4">
+<div><label for="aCo" data-en="Company" data-ar="الشركة">کمپنی</label><select id="aCo"><option value="all" data-en="Both" data-ar="كلاهما">دونوں</option><option value="hh">HH Travel</option><option value="sky">SkyKing</option></select></div>
+<div><label for="aPer" data-en="Period" data-ar="الفترة">مدت</label><select id="aPer"><option value="m" data-en="This month" data-ar="هذا الشهر">یہ مہینہ</option><option value="lm" data-en="Last month" data-ar="الشهر الماضي">پچھلا مہینہ</option><option value="y" data-en="This year" data-ar="هذه السنة">یہ سال</option><option value="all" data-en="All time" data-ar="كل الفترة">شروع سے اب تک</option><option value="c" data-en="Custom" data-ar="مخصص">اپنی تاریخیں</option></select></div>
+<div><label for="aFrom" data-en="From" data-ar="من">سے</label><input id="aFrom" type="date"></div>
+<div><label for="aTo" data-en="To" data-ar="إلى">تک</label><input id="aTo" type="date"></div>
+</div></div>
+<div class="sum" id="accTop" style="margin:0 0 14px"></div>
+<div class="grid">
+<div class="card"><h3 id="eFT" data-en="New entry" data-ar="قيد جديد">نئی انٹری</h3>
+<div class="f">
+<div><label for="eDate" data-en="Date" data-ar="التاريخ">تاریخ</label><input id="eDate" type="date"></div>
+<div><label for="eType" data-en="Type" data-ar="النوع">قسم</label><select id="eType"></select></div>
+<div><label for="eCat" data-en="Category" data-ar="الفئة">کیٹیگری</label><select id="eCat"></select></div>
+<div><label for="eAmt" data-en="Amount (Rs)" data-ar="المبلغ (روبية)">رقم (روپے)</label><input id="eAmt" type="number"></div>
+<div><label for="eAcct" data-en="Paid from / into" data-ar="من / إلى الحساب">کس اکاؤنٹ سے / میں</label><select id="eAcct"></select></div>
+<div><label for="eCo" data-en="Company" data-ar="الشركة">کمپنی</label><select id="eCo"><option value="hh">HH Travel</option><option value="sky">SkyKing</option></select></div>
+<div><label for="eParty" data-en="Supplier / party" data-ar="المورد / الطرف">سپلائر / پارٹی</label><input id="eParty" list="partyL"><datalist id="partyL"></datalist></div>
+<div><label for="eRef" data-en="Client (for booking profit)" data-ar="العميل (لربح الحجز)">کلائنٹ (بکنگ منافع کے لیے)</label><input id="eRef" list="refL"><datalist id="refL"></datalist></div>
+<div class="full"><label for="eNote" data-en="Note" data-ar="ملاحظة">نوٹ</label><input id="eNote"></div>
+</div>
+<div class="btns"><button id="eSave" data-en="Save entry" data-ar="حفظ القيد">انٹری محفوظ کریں</button><button class="alt" id="eNew" data-en="New" data-ar="جديد">نئی</button></div>
+<p class="msg" id="msgE"></p>
+<p class="note" data-en="Client receipts are counted as income automatically. 'Supplier bill' = cost you owe a wholesaler/airline (counted as expense); 'Supplier payment' = money paid against that bill (not counted twice)." data-ar="إيصالات العملاء تُحسب دخلًا تلقائيًا. 'فاتورة مورد' = تكلفة مستحقة (تُحسب مصروفًا)، 'دفعة مورد' = سداد لها (لا تُحسب مرتين).">کلائنٹ کی رسیدیں خود آمدن میں شمار ہوتی ہیں۔ "سپلائر بل" = ہول سیلر/ایئرلائن کا وہ خرچ جو آپ پر واجب ہے (خرچ میں شمار)؛ "سپلائر ادائیگی" = اس بل کی ادائیگی (دوبارہ خرچ نہیں گنا جاتا)۔</p>
+</div>
+<div class="card"><h3 data-en="Profit & Loss statement" data-ar="قائمة الأرباح والخسائر">منافع و نقصان کا گوشوارہ</h3><div id="plT"></div>
+<div class="btns"><label class="slang"><span data-en="Print language" data-ar="لغة الطباعة">چھپائی کی زبان</span><select class="slipLang"><option value="en">English</option><option value="ur">اردو</option><option value="ar">العربية</option></select></label>
+<button class="alt" id="plDraw" data-en="Make report (letterhead)" data-ar="إنشاء التقرير">رپورٹ بنائیں (لیٹر ہیڈ)</button><button class="alt dl" data-img="pImg" data-en="Download image" data-ar="تنزيل الصورة" hidden>تصویر ڈاؤن لوڈ</button></div></div>
+</div>
+<div class="grid">
+<div class="card"><h3 data-en="Cash & bank balances" data-ar="أرصدة النقد والبنك">کیش اور بینک بیلنس</h3><div id="balT"></div><p class="sub" data-en="Opening balances" data-ar="الأرصدة الافتتاحية">ابتدائی بیلنس</p><div class="f c4" id="openF"></div></div>
+<div class="card"><h3 data-en="Suppliers account" data-ar="حساب الموردين">سپلائرز کا کھاتہ</h3><div class="scroll" id="supT"></div></div>
+</div>
+<div class="card"><h3 data-en="Profit per booking" data-ar="الربح لكل حجز">ہر بکنگ کا منافع</h3><div class="scroll" id="bkT"></div></div>
+<div class="card" style="margin-top:14px"><h3 data-en="Entries in this period" data-ar="القيود في هذه الفترة">اس مدت کی انٹریاں</h3><div class="scroll" id="entT"></div></div>
+<p class="msg" id="msgP"></p>
+<img class="slip" id="pImg" alt="" style="margin-top:14px">
+</section>
+
+<!-- ============ HOTEL SEARCH ============ -->
+<section class="tab" id="t-find" hidden>
+<h2 class="cat"><span data-en="Hotel search" data-ar="بحث الفنادق">ہوٹل تلاش</span> <small data-en="searches every rate list, voucher, brochure, saved hotel and quotation" data-ar="يبحث في كل القوائم والقسائم والكتيبات والعروض">سب ریٹ لسٹوں، ووچروں، بروشروں، محفوظ ہوٹلوں اور کوٹیشنوں میں</small></h2>
+<div class="card" style="margin-bottom:14px"><div class="f">
+<div class="full"><label for="fq" data-en="Hotel name (full or part)" data-ar="اسم الفندق (كامل أو جزء)">ہوٹل کا نام (پورا یا تھوڑا سا)</label><input id="fq" placeholder="Kiswa / Safeer / Dar …"></div>
+<div><label for="fc" data-en="City" data-ar="المدينة">شہر</label><select id="fc"><option value="" data-en="All" data-ar="الكل">سب</option><option value="mk" data-en="Makkah" data-ar="مكة">مکہ</option><option value="md" data-en="Madina" data-ar="المدينة">مدینہ</option></select></div>
+</div></div>
+<div id="fres"></div>
+</section>
+
+<!-- ============ 7. BACKUP ============ -->
+<section class="tab" id="t-bk" hidden>
+<h2 class="cat"><span data-en="Backup" data-ar="النسخ الاحتياطي">بیک اپ</span></h2>
+<div class="grid">
+<div class="card"><h3 data-en="Account (cloud) backup" data-ar="نسخة في الحساب (السحابة)">اکاؤنٹ (کلاؤڈ) بیک اپ</h3>
+<p><span class="cloud" id="cloudS">…</span></p>
+<p class="note" data-en="Receipts, hotel list, templates and settings are saved to your Claude account automatically, so they come back on another phone or computer." data-ar="تُحفظ الإيصالات والفنادق والقوالب في حسابك تلقائيًا فتعود على جهاز آخر.">رسیدیں، ہوٹل لسٹ، سانچے اور سیٹنگز آپ کے Claude اکاؤنٹ میں خود محفوظ ہوتے ہیں، دوسرے موبائل یا کمپیوٹر پر بھی واپس آ جاتے ہیں۔</p>
+<div class="btns"><button id="cSave" data-en="Save to account now" data-ar="احفظ في الحساب الآن">ابھی اکاؤنٹ میں محفوظ کریں</button><button class="alt" id="cLoad" data-en="Bring back from account" data-ar="استرجاع من الحساب">اکاؤنٹ سے واپس لائیں</button></div>
+</div>
+<div class="card"><h3 data-en="Full backup file (all categories)" data-ar="ملف نسخة كاملة (كل الأقسام)">پورا بیک اپ فائل (سب حصے)</h3>
+<p class="note" data-en="One file with everything: quotation settings, receipts, hotel list, templates, Rate Card and Package Brochure settings. Keep it on WhatsApp or Google Drive." data-ar="ملف واحد بكل شيء، احفظه في واتساب أو جوجل درايف.">ایک فائل میں سب کچھ: کوٹیشن سیٹنگز، رسیدیں، ہوٹل لسٹ، سانچے، ریٹ کارڈ اور بروشر میکر کی سیٹنگز۔ اسے واٹس ایپ یا گوگل ڈرائیو پر رکھ لیں۔</p>
+<div class="btns"><button id="bDown" data-en="Download backup file" data-ar="تنزيل ملف النسخة">بیک اپ فائل ڈاؤن لوڈ</button><button class="alt" id="bCopy" data-en="Copy backup as text" data-ar="نسخ النسخة كنص">بیک اپ ٹیکسٹ کاپی کریں</button></div>
+<p class="sub" data-en="Restore" data-ar="الاسترجاع">بیک اپ واپس لائیں</p>
+<input type="file" id="bFile" accept=".json,application/json,text/plain">
+<textarea id="bText" rows="3" style="margin-top:8px" placeholder="…paste backup text here / یہاں بیک اپ ٹیکسٹ پیسٹ کریں"></textarea>
+<div class="btns"><button class="alt" id="bRestore" data-en="Restore backup" data-ar="استرجاع النسخة">بیک اپ واپس لگائیں</button></div>
+<p class="msg" id="msgB"></p>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}cloudSoon()}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let UL=store.get('hhUiLang','ur'),SL=store.get('hhSlipLang','en'),CO=store.get('hhCo','hh');
+const L=(ur,en,ar)=>UL==='en'?en:UL==='ar'?ar:ur;
+const LI=x=>({ur:0,en:1,ar:2})[x||UL];
+
+/* ---------- vocab ---------- */
+const CITY={mk:['مکہ','Makkah','مكة'],md:['مدینہ','Madina','المدينة']};
+const MEALS=[['none',['صرف کمرہ','Room Only','بدون وجبات']],['BB',['ناشتہ','Breakfast','إفطار']],['HB',['ناشتہ + رات کا کھانا','Half Board','نصف إقامة']],['FB',['تینوں وقت کا کھانا','Full Board','إقامة كاملة']]];
+const TYPES=[['S',['شیئرنگ','Sharing','مشترك'],0],['P',['کوئنٹ','Quint','خماسي'],5],['Q',['کواڈ','Quad','رباعي'],4],['T',['ٹرپل','Triple','ثلاثي'],3],['B',['ڈبل','Double','ثنائي'],2]];
+const METH=[['Cash',['نقد','Cash','نقدًا']],['Bank',['بینک ٹرانسفر','Bank Transfer','تحويل بنكي']],['JazzCash',['جاز کیش','JazzCash','JazzCash']],['EasyPaisa',['ایزی پیسہ','EasyPaisa','EasyPaisa']],['Cheque',['چیک','Cheque','شيك']]];
+const PTYPE=[['cash',['نقد (پوری رقم)','Cash (full)','نقدًا (كامل)']],['credit',['ادھار (باقی بعد میں)','Credit (balance later)','آجل (الباقي لاحقًا)']]];
+const AIRL=[['saudia','Saudia'],['pia','PIA'],['airblue','Airblue'],['airsial','AirSial'],['sereneair','SereneAir'],['fly-jinnah','Fly Jinnah'],['flynas','flynas'],['flyadeal','flyadeal'],['emirates','Emirates'],['qatar-airways','Qatar Airways'],['etihad-airways','Etihad Airways'],['gulf-air','Gulf Air'],['oman-air','Oman Air'],['salamair','SalamAir'],['kuwait-airways','Kuwait Airways'],['jazeera-airways','Jazeera Airways'],['air-arabia','Air Arabia'],['flydubai','flydubai'],['other','Other']];
+const AIMG={};AIRL.forEach(([k])=>{if(k!=='other'){const i=new Image();i.src='logos/'+k+'.png';AIMG[k]=i}});
+$('air').innerHTML=AIRL.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
+
+/* slip vocabulary: [en, ur, ar] */
+const SV={qt:['UMRAH QUOTATION','عمرہ کوٹیشن','عرض سعر العمرة'],rc:['PAYMENT RECEIPT','وصولی رسید','إيصال استلام'],tv:['TRAVEL VOUCHER','ٹریول واؤچر','قسيمة السفر'],qno:['Quotation No','کوٹیشن نمبر','رقم العرض'],rno:['Receipt No','رسید نمبر','رقم الإيصال'],vno:['Voucher No','واؤچر نمبر','رقم القسيمة'],date:['Date','تاریخ','التاريخ'],valid:['Valid till','درست تا','صالح حتى'],
+client:['Client','کلائنٹ','العميل'],phone:['Phone','فون','الهاتف'],persons:['Persons','افراد','الأفراد'],duration:['Duration','دورانیہ','المدة'],nights:['Nights','راتیں','ليالٍ'],room:['Rooms','کمرے','الغرف'],from:['From','روانگی شہر','من'],pnr:['PNR','PNR','رقم الحجز'],
+dep:['DEPARTURE','روانگی','المغادرة'],arr:['ARRIVAL (KSA)','سعودیہ آمد','الوصول (السعودية)'],ret:['RETURN FLIGHT','واپسی فلائٹ','رحلة العودة'],asper:['as per hotel nights','راتوں کے حساب سے','حسب ليالي الفنادق'],ksa:['KSA','سعودیہ','السعودية'],pak:['Pakistan','پاکستان','باكستان'],
+city:['City','شہر','المدينة'],hotel:['Hotel','ہوٹل','الفندق'],dist:['Distance','فاصلہ','المسافة'],cin:['Check-in','چیک اِن','الدخول'],cout:['Check-out','چیک آؤٹ','الخروج'],meals:['Meals (Food)','کھانا','الوجبات'],
+mk:['MAKKAH','مکہ مکرمہ','مكة المكرمة'],md:['MADINA','مدینہ منورہ','المدينة المنورة'],ppp:['PACKAGE PRICE PER PERSON','فی کس پیکج قیمت','سعر الباقة للفرد'],pp:['per person','فی کس','للفرد'],
+child:['Child (no bed)','بچہ (بغیر بیڈ)','طفل (بدون سرير)'],childB:['Child (with bed)','بچہ (بیڈ کے ساتھ)','طفل (مع سرير)'],infant:['Infant','شیر خوار','رضيع'],total:['TOTAL PACKAGE','کل پیکج','إجمالي الباقة'],inc:['PACKAGE INCLUDES','پیکج میں شامل','تشمل الباقة'],notes:['NOTES','نوٹس','ملاحظات'],note:['NOTE','نوٹ','ملاحظة'],
+prep:['Prepared by: Mehmood ul Hassan','تیار کردہ: محمود الحسن','أعدّه: محمود الحسن'],auth:['Authorized Signature','دستخط مجاز','التوقيع المعتمد'],cust:['Customer Signature','دستخط کلائنٹ','توقيع العميل'],
+rfrom:['Received with thanks from','شکریہ کے ساتھ وصول کیا از','استلمنا مع الشكر من'],meth:['Payment Method','طریقہ ادائیگی','طريقة الدفع'],for:['For','برائے','مقابل'],desc:['Description','تفصیل','البيان'],amt:['Amount (PKR)','رقم (روپے)','المبلغ (روبية)'],
+rT:['Total Package Amount','کل پیکج رقم','إجمالي مبلغ الباقة'],rP:['Previously Received','پہلے وصول شدہ','المستلم سابقًا'],rN:['Received Now','آج وصول','المستلم الآن'],rB:['Remaining Balance','باقی رقم','المبلغ المتبقي'],
+words:['Amount Received (in words)','وصول شدہ رقم (الفاظ میں)','المبلغ المستلم كتابةً'],ptype:['Payment Type','ادائیگی کی قسم','نوع الدفع'],cash:['CASH (نقد)','نقد','نقدًا'],credit:['CREDIT (ادھار)','ادھار','آجل'],
+dueby:['Balance due by','باقی رقم کی آخری تاریخ','آخر موعد لسداد المتبقي'],hist:['PAYMENT HISTORY','ادائیگیوں کی تفصیل','سجل الدفعات'],this:['this','یہ رسید','هذا'],todate:['Total Received to Date','اب تک کل وصولی','إجمالي المستلم حتى الآن'],
+paid:['PAID','ادا شدہ','مدفوع'],due:['BALANCE DUE','بقایا','متبقٍ'],
+thanks:['Thank you for choosing us. May Allah accept your Umrah.','ہم پر اعتماد کا شکریہ۔ اللہ تعالیٰ آپ کا عمرہ قبول فرمائے۔','شكرًا لثقتكم بنا، تقبّل الله عمرتكم.'],
+adult:['Adult','بالغ','بالغ'],childN:['Child','بچہ','طفل'],infN:['Infant','شیر خوار','رضيع'],
+iV:['Visa','ویزا','التأشيرة'],iT:['Air Ticket','ہوائی ٹکٹ','تذكرة الطيران'],iH:['Hotels','ہوٹل','الفنادق'],iTr:['Transport','ٹرانسپورٹ','النقل'],iZ:['Ziyarat','زیارات','الزيارات'],iM:['Meals','کھانا','الوجبات'],
+waQ:['Umrah Quotation','عمرہ کوٹیشن','عرض سعر العمرة'],airline:['Airline','ایئرلائن','الطيران'],return:['Return','واپسی','العودة'],departure:['Departure','روانگی','المغادرة'],perP:['Per person','فی کس','للفرد'],
+umrahPkg:['Umrah Package','عمرہ پیکج','باقة عمرة'],travel:['Travel','سفر','السفر'],to:['to','تا','إلى'],
+mk2:['Makkah','مکہ','مكة'],md2:['Madina','مدینہ','المدينة'],rs:['Rs','روپے','روبية'],sar:['SAR','ریال','ريال'],
+fl:['FLIGHTS','فلائٹس','الرحلات'],sector:['Sector','روٹ','المسار'],fno:['Flight','فلائٹ','الرحلة'],time:['Time','وقت','الوقت'],hotels:['HOTELS','ہوٹل','الفنادق'],pax:['PASSENGERS','مسافر','المسافرون'],name:['Name','نام','الاسم'],
+trans:['Transport','ٹرانسپورٹ','النقل'],emer:['EMERGENCY CONTACTS','ایمرجنسی رابطہ','أرقام الطوارئ'],pkC:['Pakistan office','پاکستان دفتر','مكتب باكستان'],ksC:['Saudi Arabia','سعودیہ','السعودية'],instr:['INSTRUCTIONS','ہدایات','تعليمات'],
+pl:['PROFIT & LOSS STATEMENT','منافع و نقصان کا گوشوارہ','قائمة الأرباح والخسائر'],per:['Period','مدت','الفترة'],company:['Company','کمپنی','الشركة'],income:['INCOME','آمدن','الدخل'],expenses:['EXPENSES','اخراجات','المصروفات'],crec:['Client receipts','کلائنٹس سے وصولی','إيصالات العملاء'],tinc:['Total income','کل آمدن','إجمالي الدخل'],texp:['Total expenses','کل اخراجات','إجمالي المصروفات'],netp:['NET PROFIT','خالص منافع','صافي الربح'],netl:['NET LOSS','خالص نقصان','صافي الخسارة'],bal:['CASH & BANK BALANCES','کیش اور بینک بیلنس','أرصدة النقد والبنك'],recv:['Receivable from clients','کلائنٹس سے لینا','مستحق من العملاء'],payb:['Payable to suppliers','سپلائرز کو دینا','مستحق للموردين'],
+defNote:['Rates are subject to availability and may change without notice.','ریٹس دستیابی سے مشروط ہیں اور بغیر اطلاع کے تبدیل ہو سکتے ہیں۔','الأسعار حسب التوفر وقابلة للتغيير دون إشعار.'],
+defV:['Please keep your passport and this voucher with you. Be at the airport 4 hours before departure.','پاسپورٹ اور یہ واؤچر ساتھ رکھیں۔ روانگی سے 4 گھنٹے پہلے ایئرپورٹ پہنچیں۔','يرجى حمل جواز السفر وهذه القسيمة، والحضور للمطار قبل الإقلاع بـ٤ ساعات.']};
+const S=k=>SV[k][({en:0,ur:1,ar:2})[SL]];
+
+/* ---------- state ---------- */
+const NUM=['sar','profit','cprofit','valid','tA','tC','tI','vA','vI','tr','zy','nS','nP','nQ','nT','nB','nCB','nC','nI','qNo'];
+const TXT=['cur','round','air','airO','from','tdate','depTime','arrDate','arrTime','retDate','retTime','cn','cp','cbT','pax','notes','pnr','depFlt','retFlt','trd','ksaC','vNote'];
+const CHK=['iV','iT','iH','iTr','iZ'];
+const CLIENTK=['cn','cp','qNo','nS','nP','nQ','nT','nB','nCB','nC','nI','pax','tdate','depTime','arrDate','arrTime','retDate','retTime','pnr','depFlt','retFlt'];
+const DEF={sar:75,profit:10000,cprofit:5000,valid:3,tA:145000,tC:130000,tI:30000,vA:550,vI:550,tr:150,zy:0,nS:0,nP:0,nQ:1,nT:0,nB:0,nCB:0,nC:0,nI:0,qNo:1,cur:'PKR',round:'500',air:'saudia',airO:'',from:'Lahore',tdate:'',depTime:'',arrDate:'',arrTime:'',retDate:'',retTime:'',cn:'',cp:'',cbT:'Q',pax:'',notes:'',pnr:'',depFlt:'',retFlt:'',trd:'',ksaC:'',vNote:'',iV:true,iT:true,iH:true,iTr:true,iZ:false};
+const HDEF=()=>[{c:'mk',name:'Makkah Hotel',dist:'700m',n:10,S:0,Q:400,T:380,B:350,meal:'none',f:0},{c:'md',name:'Madina Hotel',dist:'300m',n:5,S:0,Q:320,T:300,B:280,meal:'none',f:0}];
+let H=store.get('hhHotels',null)||HDEF();
+const v=id=>parseFloat($(id).value)||0;
+function getState(){const o={};NUM.concat(TXT).forEach(k=>o[k]=$(k).value);CHK.forEach(k=>o[k]=$(k).checked);return o}
+function putState(d){NUM.concat(TXT).forEach(k=>{if(d[k]!==undefined)$(k).value=d[k]});CHK.forEach(k=>{if(d[k]!==undefined)$(k).checked=!!d[k]});if(!AIRL.some(a=>a[0]===$('air').value))$('air').value='saudia';if(!$('cbT').value)$('cbT').value='Q'}
+function load(){const old=store.get('hhUmrahCalc',{});if(old.nA&&old.nQ===undefined){old['n'+(old.rt||'Q')]=old.nA}
+ if(!store.get('hhRoomMode',false)){[['P',5],['Q',4],['T',3],['B',2]].forEach(([k,o])=>{const n=+old['n'+k]||0;if(n)old['n'+k]=Math.ceil((n+((old.cbT||'Q')===k?(+old.nCB||0):0))/o)});store.set('hhRoomMode',true)}
+ putState(Object.assign({},DEF,old))}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{store.set('hhUmrahCalc',getState());store.set('hhHotels',H)},400)}
+
+/* ---------- dates & formats ---------- */
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const addD=(d,n)=>{const [y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd+n)).toISOString().slice(0,10)};
+const dif=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const LOC={en:'en-GB',ur:'ur-PK-u-nu-latn',ar:'ar-u-ca-gregory-nu-latn'};
+const df=(d,lg)=>d?new Date(d+'T00:00').toLocaleDateString(LOC[lg],{day:'2-digit',month:'short',year:'numeric'}):'—';
+const dfmt=d=>df(d,SL),dU=d=>df(d,UL);
+const t12=t=>{if(!t)return '';if(SL!=='en')return t;let [h,m]=t.split(':').map(Number);const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
+const num=x=>Math.round(x).toLocaleString('en-US');
+const pk=x=>SL==='en'?'Rs '+num(x):num(x)+' '+S('rs');
+const pkU=x=>'Rs '+num(x);
+const paxList=()=>$('pax').value.split('\n').map(x=>x.trim()).filter(Boolean);
+
+/* ---------- maths ---------- */
+const segs=()=>H.filter(h=>+h.n>0);
+const totN=()=>segs().reduce((s,h)=>s+(+h.n),0);
+function rnd(x){const r=+$('round').value||1;return Math.ceil(x/r)*r}
+function hotelPP(k,occ){const sg=segs();if(!sg.length)return null;let s=0;for(const h of sg){const r=+h[k];if(!r)return null;s+=occ?h.n*r/occ:h.n*r}return s}
+const foodPP=()=>segs().reduce((s,h)=>s+(h.meal==='none'?0:h.n*(+h.f||0)),0);
+const occOf=k=>TYPES.find(t=>t[0]===k)[2];
+const per=k=>{const o=occOf(k);return o?Math.max(0,v('n'+k)*o-($('cbT').value===k?v('nCB'):0)):v('n'+k)};
+const adults=()=>TYPES.reduce((s,[k])=>s+per(k),0);
+function calc(){const R=v('sar')||1,base=(v('vA')+v('tr')+v('zy'))*R,fd=foodPP()*R,o={raw:{},hp:{}};
+ TYPES.forEach(([k,,occ])=>{const a=hotelPP(k,occ);o.hp[k]=a;o.raw[k]=a===null?null:v('tA')+base+fd+a*R+v('profit');o[k]=a===null?null:rnd(o.raw[k])});
+ const cb=o.raw[$('cbT').value];o.CB=cb==null?null:rnd(cb-v('tA')+v('tC')-v('profit')+v('cprofit'));
+ o.C=rnd(v('tC')+base+fd+v('cprofit'));o.I=rnd(v('tI')+v('vI')*R+v('cprofit'));return o}
+function fmtU(x,cur){if(x==null)return 'N/A';cur=cur||$('cur').value;return cur==='SAR'?'SAR '+num(x/(v('sar')||1)):pkU(x)}
+function fmtS(x){if(x==null)return 'N/A';return $('cur').value==='SAR'?(SL==='en'?'SAR '+num(x/(v('sar')||1)):num(x/(v('sar')||1))+' '+S('sar')):pk(x)}
+function group(o){let t=0;for(const [k] of TYPES){const n=per(k);if(n){if(o[k]==null)return null;t+=o[k]*n}}if(v('nCB')){if(o.CB==null)return null;t+=o.CB*v('nCB')}return t+o.C*v('nC')+o.I*v('nI')}
+const typeS=k=>TYPES.find(t=>t[0]===k)[1][({en:1,ur:0,ar:2})[SL]];
+function partsS(){const p=TYPES.filter(([k])=>per(k)).map(([k])=>typeS(k)+' ×'+per(k));if(v('nCB'))p.push(S('childB')+' ×'+v('nCB'));if(v('nC'))p.push(S('child')+' ×'+v('nC'));if(v('nI'))p.push(S('infant')+' ×'+v('nI'));return p.join(' • ')}
+const personsS=()=>{const p=[adults()+' '+S('adult')];const ch=v('nC')+v('nCB');if(ch)p.push(ch+' '+S('childN'));if(v('nI'))p.push(v('nI')+' '+S('infN'));return p.join(SL==='en'?', ':'، ')};
+const occN=k=>{const o=occOf(k);return o?v('n'+k)*o:v('nS')+($('cbT').value==='S'?v('nCB'):0)};
+const roomCnt=k=>occOf(k)?v('n'+k):occN(k);
+const SX=(en,ur,ar)=>({en,ur,ar})[SL];
+const roomsS=()=>TYPES.filter(([k])=>occN(k)).map(([k,,occ])=>occ?roomCnt(k)+' '+typeS(k):occN(k)+' '+SX('bed(s) ','بیڈ ','سرير ')+typeS(k)).join(' + ')||'—';
+const roomTot=()=>TYPES.reduce((s,[k,,occ])=>s+(occ?roomCnt(k):0),0);
+const uS=(k,lg)=>{const o=occOf(k),r=v('n'+k);if(!r)return '';const A=x=>({ur:x[0],en:x[1],ar:x[2]})[lg];return o?r+' '+A([r>1?'کمرے':'کمرہ','room'+(r>1?'s':''),r>1?'غرف':'غرفة'])+' • '+per(k)+' '+A(['بالغ','adult'+(per(k)>1?'s':''),'بالغ']):r+' '+A(['افراد','person'+(r>1?'s':''),'أفراد'])};
+const paxTot=()=>adults()+v('nCB')+v('nC')+v('nI');
+const bookS=()=>{const r=roomTot(),bd=occN('S'),p=[];if(r)p.push(SX('Rooms','کمرے','الغرف')+': '+r+' ('+TYPES.filter(([k,,o])=>o&&occN(k)).map(([k])=>roomCnt(k)+' '+typeS(k)).join(' + ')+')');if(bd)p.push(SX('Sharing beds','شیئرنگ بیڈ','أسرّة مشتركة')+': '+bd);p.push(SX('Total passengers','کل مسافر','إجمالي المسافرين')+': '+paxTot());return p.join('   •   ')};
+const airName=()=>$('air').value==='other'?($('airO').value||'—'):AIRL.find(a=>a[0]===$('air').value)[1];
+const mealS=m=>MEALS.find(x=>x[0]===m)[1][({en:1,ur:0,ar:2})[SL]];
+function inclS(){const a=CHK.filter(k=>$(k).checked).map(k=>S(k));if(segs().some(h=>h.meal!=='none'))a.push(S('iM'));return a}
+function sched(){const arr=$('arrDate').value||$('tdate').value,N=totN(),calcRet=arr&&N?addD(arr,N):'',ret=$('retDate').value||calcRet;let d=arr;
+ const st=segs().map(h=>{const r={h,i:d||'',o:d?addD(d,+h.n):''};if(d)d=r.o;return r});return {arr,N,calcRet,ret,st}}
+const brk=()=>segs().map(h=>CITY[h.c][LI()]+' '+h.n).join(' + ');
+function costs(){const R=v('sar')||1,o=calc(),ad=adults(),ch=v('nCB')+v('nC'),inf=v('nI'),pax=ad+ch;
+ let hot=0;for(const [k,,occ] of TYPES){const n=per(k);if(n&&o.hp[k]!=null)hot+=n*o.hp[k]*R}if(v('nCB')&&o.hp[$('cbT').value]!=null)hot+=v('nCB')*o.hp[$('cbT').value]*R;
+ const c={tk:v('tA')*ad+v('tC')*ch+v('tI')*inf,vi:(v('vA')*pax+v('vI')*inf)*R,ho:hot,fo:foodPP()*R*pax,tz:(v('tr')+v('zy'))*R*pax};c.all=c.tk+c.vi+c.ho+c.fo+c.tz;c.sale=group(o);c.pr=c.sale==null?null:c.sale-c.all;return c}
+
+/* ---------- alerts ---------- */
+function alerts(){const Sd=sched(),A=[],D=x=>'<bdi'+(UL==='en'?' dir="ltr"':'')+'><b>'+dU(x)+'</b></bdi>',B=x=>'<bdi dir="ltr">'+x+'</bdi>';
+ if(!Sd.N)A.push(['bad',L('کسی ہوٹل میں راتیں نہیں لکھیں۔','No nights entered in any hotel.','لم تُدخل ليالٍ في أي فندق.')]);
+ if(Sd.calcRet)A.push(['',L('راتوں کے حساب سے واپسی کی تاریخ: ','Return date by hotel nights: ','تاريخ العودة حسب الليالي: ')+D(Sd.calcRet)+' ('+Sd.N+' '+L('راتیں','nights','ليلة')+': '+brk()+')']);
+ if($('tdate').value&&$('arrDate').value){const g=dif($('tdate').value,$('arrDate').value);if(g<0||g>1)A.push(['bad',L('آمد کی تاریخ روانگی سے '+(g<0?'پہلے':g+' دن بعد')+' ہے — روانگی یا آمد کی تاریخ چیک کریں۔','Arrival date is '+(g<0?'before':g+' days after')+' departure — check the dates.','تاريخ الوصول '+(g<0?'قبل':'بعد '+g+' أيام من')+' المغادرة — راجع التواريخ.')])}
+ if($('retDate').value&&Sd.arr){const fn=dif(Sd.arr,$('retDate').value),N=Sd.N,dd=Math.abs(fn-N);
+  if(fn<=0)A.push(['bad',L('واپسی کی تاریخ آمد سے پہلے یا اسی دن ہے — واپسی کی تاریخ چیک کریں۔','Return date is on/before arrival — check it.','تاريخ العودة قبل الوصول — راجعه.')]);
+  else if(fn!==N){const w=Sd.st.length?Sd.st[Sd.st.length-1]:null;
+   A.push(['bad','⚠ '+L('فرق: فلائٹ کے حساب سے '+fn+' راتیں بنتی ہیں (آمد ','Mismatch: flights give '+fn+' nights (arrival ','فرق: حسب الرحلات '+fn+' ليلة (الوصول ')+D(Sd.arr)+L(' سے واپسی ',' to return ',' إلى العودة ')+D($('retDate').value)+L(')، مگر ہوٹلوں میں '+N+' راتیں ہیں (',') but hotels have '+N+' nights (','), بينما الفنادق '+N+' ليلة (')+brk()+'). '+
+    (fn>N?L(dd+' رات کم ہے — کسی ہوٹل میں '+dd+' رات بڑھائیں، یا "راتیں خود بانٹیں" دبائیں۔',dd+' night(s) short — add to a hotel, or press "Split nights".','ينقص '+dd+' ليلة — أضفها أو اضغط "توزيع الليالي".'):L(dd+' رات زیادہ ہے — کسی ہوٹل سے '+dd+' رات کم کریں، یا "راتیں خود بانٹیں" دبائیں۔',dd+' extra night(s) — remove from a hotel, or press "Split nights".','يزيد '+dd+' ليلة — احذفها أو اضغط "توزيع الليالي".'))+
+    (w?' '+L('آخری ہوٹل ('+CITY[w.h.c][0]+') کا چیک آؤٹ ','Last hotel ('+CITY[w.h.c][1]+') checks out ','خروج آخر فندق ('+CITY[w.h.c][2]+') ')+D(w.o)+L(' کو بنتا ہے۔','.','.'):'')])}
+  else A.push(['good','✓ '+L('فلائٹ اور ہوٹل کی راتیں برابر ہیں (','Flight and hotel nights match (','الليالي متطابقة (')+fn+' — '+brk()+').'])}
+ {const k=$('cbT').value,o=occOf(k),nm=TYPES.find(t=>t[0]===k)[1][LI()];if(o&&v('nCB')>v('n'+k)*o)A.push(['bad',L('بیڈ والے بچے ('+v('nCB')+') '+nm+' کے بیڈز ('+v('n'+k)*o+') سے زیادہ ہیں — '+nm+' کے کمرے بڑھائیں یا بچوں کا روم ٹائپ بدلیں۔','Children with bed ('+v('nCB')+') exceed '+nm+' beds ('+v('n'+k)*o+') — add rooms or change their room type.','الأطفال مع سرير ('+v('nCB')+') أكثر من أسرّة '+nm+' ('+v('n'+k)*o+').')])}
+ const at=$('arrTime').value;if(at&&at<'06:00')A.push(['',L('آمد '+B(at)+' (صبح سویرے) ہے — ہوٹل چیک اِن عموماً دوپہر کو ہوتا ہے، پچھلی رات کی بکنگ یا ارلی چیک اِن کا خیال رکھیں۔','Arrival at '+B(at)+' (early morning) — check-in is usually afternoon; book the previous night or early check-in.','الوصول '+B(at)+' فجرًا — احجز الليلة السابقة أو دخولًا مبكرًا.')]);
+ const rt=$('retTime').value;if(rt&&rt<'06:00'&&Sd.ret)A.push(['',L('واپسی فلائٹ '+B(rt)+' (رات/صبح سویرے) ہے — کلائنٹ '+D(addD(Sd.ret,-1))+' کی رات ہی ہوٹل چھوڑ دے گا۔','Return flight at '+B(rt)+' (night) — client leaves the hotel on the night of '+D(addD(Sd.ret,-1))+'.','رحلة العودة '+B(rt)+' ليلًا — يغادر العميل الفندق ليلة '+D(addD(Sd.ret,-1))+'.')]);
+ for(let i=1;i<Sd.st.length;i++)if(Sd.st[i].h.c===Sd.st[i-1].h.c)A.push(['',L('دو لگاتار ہوٹل ایک ہی شہر میں ہیں — ہوٹل نہیں بدل رہا تو راتیں ایک میں جمع کر دیں۔','Two consecutive stays in the same city — merge them if the hotel is not changing.','إقامتان متتاليتان في نفس المدينة — ادمجهما.')]);
+ H.forEach(h=>{const r=h.rinfo||{};if(!h.name||h.auto===false)return;const usedNA=(r.na||[]).filter(k=>v('n'+{sharing:'S',quint:'P',quad:'Q',triple:'T',double:'B'}[k]));
+  if(r.st==='near')A.push(['bad','⚠ '+esc(h.name)+': '+L('ان تاریخوں کا ریٹ کسی لسٹ میں نہیں، قریب والی لسٹ کا ریٹ لگایا ہے — چیک کر لیں۔','no rate list covers these dates; the nearest list was used — please check.','لا قائمة تغطي هذه التواريخ — راجع السعر.')]);
+  if(r.st==='part')A.push(['',esc(h.name)+': '+L('قیام ریٹ لسٹ کی آخری تاریخ سے آگے جا رہا ہے — باقی راتوں کا ریٹ چیک کریں۔','stay runs past the rate list end date — check the remaining nights.','الإقامة تتجاوز نهاية القائمة.')]);
+  if(r.st==='od')A.push(['bad',esc(h.name)+': On Demand — '+L('ریٹ ہول سیلر سے پوچھیں۔','ask the wholesaler.','اسأل تاجر الجملة.')]);
+  if(usedNA.length)A.push(['bad',esc(h.name)+': '+L('اس روم ٹائپ کا ریٹ لسٹ میں N/A ہے: ','list shows N/A for: ','غير متوفر لـ: ')+usedNA.map(k=>TYPES.find(t=>t[0]==={sharing:'S',quint:'P',quad:'Q',triple:'T',double:'B'}[k])[1][LI()]).join('، ')])});
+ if(!adults()&&!v('nCB')&&!v('nC'))A.push(['',L('گروپ میں کسی روم ٹائپ میں افراد نہیں لکھے۔','No persons entered in any room type.','لم يُدخل أفراد في أي نوع غرفة.')]);
+ return A}
+
+/* ---------- auto split nights ---------- */
+$('split').addEventListener('click',()=>{const arr=$('arrDate').value||$('tdate').value;
+ if(!arr||!$('retDate').value){$('alerts2').insertAdjacentHTML('afterbegin',`<div class="alert bad">${L('پہلے روانگی اور واپسی فلائٹ کی تاریخ لکھیں۔','Enter departure and return flight dates first.','أدخل تاريخ المغادرة والعودة أولًا.')}</div>`);return}
+ const fn=dif(arr,$('retDate').value);if(fn<=0)return;const n=H.length;let w=H.map(h=>+h.n||0);const sw=w.reduce((a,b)=>a+b,0);if(!sw)w=H.map(()=>1);
+ const tw=w.reduce((a,b)=>a+b,0),raw=w.map(x=>fn*x/tw),fl=raw.map(Math.floor);let rem=fn-fl.reduce((a,b)=>a+b,0);
+ raw.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]||(H[a[1]].c==='mk'?-1:1)).slice(0,rem).forEach(([,i])=>fl[i]++);
+ H.forEach((h,i)=>h.n=fl[i]);hotelsUI();render()});
+
+/* ---------- hotel library ---------- */
+const lib=()=>store.get('hhHotelLib',[]);
+function libAdd(list){const L0=lib();let n=0;list.forEach(h=>{if(!h.name)return;const i=L0.findIndex(x=>x.c===h.c&&x.name.trim().toLowerCase()===h.name.trim().toLowerCase());const rec={c:h.c,name:h.name,dist:h.dist||'',S:+h.S||0,P:+h.P||0,Q:+h.Q||0,T:+h.T||0,B:+h.B||0,meal:h.meal||'none',f:+h.f||0,src:h.src||'quote',t:Date.now()};if(i>=0)L0[i]=rec;else{L0.push(rec);n++}});store.set('hhHotelLib',L0);return n}
+function ratesRows(){const out=[];const add=(S0)=>{if(!S0||!S0.rows)return;const div=S0.srcCur&&S0.srcCur!=='SAR'?(+S0.fx||v('sar')||1):1,nv=x=>{const n=parseFloat(x);return isNaN(n)?0:n/div};
+  S0.rows.forEach(r=>{if(!r.name)return;const od=!!r.od;out.push({c:/MAKK/i.test(r.city||'')?'mk':'md',name:r.name,dist:[r.distance,r.location].filter(Boolean).join(' • '),S:od?0:nv(r.sharing),P:od?0:nv(r.quint)*5,Q:od?0:nv(r.quad)*4,T:od?0:nv(r.triple)*3,B:od?0:nv(r.double)*2,meal:'none',f:0,src:'rates'})})};
+ add(store.get('hhRates',null));const ls=store.get('hhLists',{});Object.values(ls).forEach(x=>add(x));return out}
+$('impRates').addEventListener('click',()=>{const r=ratesRows();if(!r.length){$('msgL').textContent=L('ریٹ کارڈ میں ابھی کوئی ہوٹل نہیں ملا۔ پہلے وہاں ووچر پڑھوا لیں۔','No hotels found in the Rate Card yet.','لا توجد فنادق في تطبيق قائمة الأسعار بعد.');return}
+ const n=libAdd(r);$('msgL').textContent=L(r.length+' ہوٹل لیے، '+n+' نئے شامل ہوئے۔',r.length+' hotels read, '+n+' new added.','قُرئ '+r.length+' فندقًا، أضيف '+n+' جديد.');libUI();hotelsUI()});
+function libUI(){const L0=lib();if(!L0.length){$('libT').innerHTML=`<div class="empty">${L('ابھی کوئی ہوٹل محفوظ نہیں۔','No hotels saved yet.','لا توجد فنادق بعد.')}</div>`;return}
+ $('libT').innerHTML=`<table><thead><tr><th>${L('شہر','City','المدينة')}</th><th>${L('ہوٹل','Hotel','الفندق')}</th><th>${L('فاصلہ','Distance','المسافة')}</th><th>${L('شیئرنگ','Sharing','مشترك')}</th><th>${L('کوئنٹ','Quint','خماسي')}</th><th>${L('کواڈ','Quad','رباعي')}</th><th>${L('ٹرپل','Triple','ثلاثي')}</th><th>${L('ڈبل','Double','ثنائي')}</th><th></th></tr></thead><tbody>`+
+ L0.map((h,i)=>`<tr><td>${CITY[h.c][LI()]}</td><td>${esc(h.name)}${h.src==='rates'?' <small class="note">('+L('ریٹ لسٹ','rate list','قائمة الأسعار')+')</small>':''}</td><td>${esc(h.dist)}</td>${['S','P','Q','T','B'].map(k=>`<td class="n">${h[k]?num(h[k]):'—'}</td>`).join('')}<td><button class="sm alt" data-ldel="${i}">${L('مٹائیں','Delete','حذف')}</button></td></tr>`).join('')+'</tbody></table><p class="note">'+L('ریٹ = ریال فی کمرہ فی رات (شیئرنگ فی بیڈ)۔','Rates = SAR per room per night (sharing per bed).','الأسعار = ريال للغرفة لليلة (المشترك للسرير).')+'</p>'}
+let lArm=null;$('libT').addEventListener('click',e=>{const i=e.target.dataset.ldel;if(i==null)return;if(lArm!==i){lArm=i;e.target.textContent=L('پکا؟','Sure?','متأكد؟');setTimeout(()=>{lArm=null;libUI()},3000);return}const L0=lib();L0.splice(+i,1);store.set('hhHotelLib',L0);lArm=null;libUI();hotelsUI()});
+
+/* ---------- hotels UI ---------- */
+/* ---------- rate catalogue: one source of hotel rates (rate lists + saved hotels), picked by stay dates ---------- */
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function pD(t,ref){t=String(t||'').trim().toUpperCase();if(!t)return '';let m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0].slice(0,10);
+ let d,mo,y,a=t.match(/(\d{1,2})[\s\-\/\.]*([A-Z]{3,})[\s\-\/\.,]*(\d{2,4})?/);if(a){d=+a[1];mo=MON.indexOf(a[2].slice(0,3));y=a[3]?+a[3]:0}else{a=t.match(/(\d{1,2})[\-\/\.](\d{1,2})(?:[\-\/\.](\d{2,4}))?/);if(!a)return '';d=+a[1];mo=+a[2]-1;y=a[3]?+a[3]:0}
+ if(mo<0||mo>11||!d)return '';if(y&&y<100)y+=2000;const r=ref||today();if(!y){y=+r.slice(0,4);const c=Date.UTC(y,mo,d),rr=Date.parse(r);if(c<rr-200*864e5)y++;else if(c>rr+200*864e5)y--}
+ return y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+const NM=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9\u0600-\u06FF]+/g,' ').trim();
+function catalog(ref){const out=[];
+ const add=(S0,label,key)=>{if(!S0||!S0.rows)return;const div=S0.srcCur&&S0.srcCur!=='SAR'?(+S0.fx||v('sar')||1):1,nv=x=>{const n=parseFloat(String(x||'').replace(/,/g,''));return isNaN(n)?0:n/div};
+  S0.rows.forEach((r,i)=>{if(!r||!r.name)return;let f=pD(r.ci,ref)||pD(S0.checkin,ref),t=pD(r.co,ref)||pD(S0.checkout,ref);if(f&&t&&t<f)t=(+t.slice(0,4)+1)+t.slice(4);
+   const na=['sharing','quint','quad','triple','double'].filter(k=>/N\s*\/?\s*A/i.test(String(r[k]||'')));
+   out.push({c:/MAKK/i.test(r.city||'')?'mk':'md',name:String(r.name).trim(),dist:[r.distance,r.location].filter(Boolean).join(' • '),od:!!r.od,S:nv(r.sharing),P:nv(r.quint)*5,Q:nv(r.quad)*4,T:nv(r.triple)*3,B:nv(r.double)*2,na,from:f,to:t,label,key,idx:i,cur:S0.srcCur||'SAR',fx:div})})};
+ add(store.get('hhRates',null),L('ریٹ کارڈ (موجودہ)','Rate Card (current)','بطاقة الأسعار (الحالية)'),'__cur__');
+ Object.entries(store.get('hhLists',{})||{}).forEach(([n,x])=>add(x,L('ریٹ لسٹ: ','Rate list: ','قائمة: ')+n,n));
+ lib().forEach((h,i)=>out.push({c:h.c,name:h.name,dist:h.dist,S:+h.S||0,P:+h.P||0,Q:+h.Q||0,T:+h.T||0,B:+h.B||0,na:[],from:'',to:'',label:L('محفوظ ہوٹل لسٹ','Saved hotel list','الفنادق المحفوظة'),key:'__lib__',idx:i,meal:h.meal,f:h.f}));
+ return out}
+function pickRate(name,c,i,o){const k=NM(name);if(!k)return null;const cands=catalog(i||today()).filter(x=>x.c===c&&NM(x.name)===k);if(!cands.length)return null;
+ const sc=x=>{if(!x.from||!x.to||!i)return [2,x.key==='__lib__'?2:1];if(i>=x.from&&i<=x.to)return [0,(!o||o<=addD(x.to,1))?0:1];return [1,i<x.from?dif(i,x.from):dif(x.to,i)]};
+ cands.sort((a,b)=>{const A=sc(a),B=sc(b);return A[0]-B[0]||A[1]-B[1]||(a.key==='__cur__'?-1:b.key==='__cur__'?1:0)});const s=sc(cands[0]);
+ return {x:cands[0],st:s[0]===0?(s[1]?'part':'ok'):s[0]===1?'near':'nodate'}}
+function relink(){const Sd=sched();let ch=false;const stOf=new Map(Sd.st.map(s=>[s.h,s]));
+ H.forEach(h=>{if(h.auto===false||!h.name)return;const s0=stOf.get(h),p=pickRate(h.name,h.c,s0?s0.i:'',s0?s0.o:'');if(!p){h.rinfo={st:'none'};return}const x=p.x;
+  ['S','P','Q','T','B'].forEach(k=>{const nv=Math.round(x[k]);if(+h[k]!==nv){h[k]=nv;ch=true}});if(!h.dist&&x.dist){h.dist=x.dist;ch=true}
+  h.rinfo={st:x.od?'od':p.st,label:x.label,from:x.from,to:x.to,key:x.key,idx:x.idx,na:x.na}});
+ if(ch)H.forEach((h,i)=>['S','P','Q','T','B','dist'].forEach(k=>{const el=document.querySelector(`[data-h="${i}"][data-k="${k}"]`);if(el&&document.activeElement!==el)el.value=h[k]??''}));
+ H.forEach((h,i)=>{const el=$('hinfo-'+i);if(el)el.innerHTML=hinfo(h,i)});return ch}
+function hinfo(h,i){if(!h.name)return `<span class="note">${L('ہوٹل کا نام لکھنا شروع کریں — لسٹ سے چن لیں، ریٹ خود بھر جائے گا۔','Start typing the hotel name and pick it — rates fill themselves.','ابدأ بكتابة اسم الفندق واختره — تُملأ الأسعار تلقائيًا.')}</span>`;
+ const rng=r=>r.from?' ('+dU(r.from)+' — '+dU(r.to)+')':'';
+ if(h.auto===false)return `<span style="color:#7b4fc9;font-weight:600">✎ ${L('ریٹ ہاتھ سے بدلا ہے (صرف اس کوٹیشن میں)','Rate changed by hand (this quotation only)','سعر معدّل يدويًا (لهذا العرض فقط)')}</span> <button class="sm" data-hsave="${i}">${L('یہ ریٹ لسٹ میں بھی محفوظ کریں','Save this rate to the list too','احفظه في القائمة أيضًا')}</button> <button class="sm alt" data-hlink="${i}">${L('لسٹ والا ریٹ واپس لائیں','Use the list rate again','استخدم سعر القائمة')}</button>`;
+ const r=h.rinfo||{};
+ if(r.st==='ok')return `<span style="color:#1f9d55;font-weight:600">✓ ${L('ریٹ خود بھرا: ','Rate filled from: ','السعر من: ')}${esc(r.label)}${esc(rng(r))}</span>`;
+ if(r.st==='part')return `<span style="color:#c98a0b;font-weight:600">⚠ ${L('ریٹ: ','Rate: ','السعر: ')}${esc(r.label)}${esc(rng(r))} — ${L('قیام لسٹ کی آخری تاریخ سے آگے جا رہا ہے','stay runs past the list end date','الإقامة تتجاوز نهاية القائمة')}</span>`;
+ if(r.st==='near')return `<span style="color:#c0392b;font-weight:600">⚠ ${L('ان تاریخوں کا ریٹ کسی لسٹ میں نہیں — قریب والی لسٹ کا ریٹ لگایا: ','No list covers these dates — nearest list used: ','لا توجد قائمة لهذه التواريخ — استُخدمت الأقرب: ')}${esc(r.label)}${esc(rng(r))}</span>`;
+ if(r.st==='nodate')return `<span style="color:#1f6fb0;font-weight:600">${L('ریٹ: ','Rate: ','السعر: ')}${esc(r.label)}${esc(rng(r))}${r.from?'':' — '+L('تاریخ کے بغیر','no dates','بدون تواريخ')}</span>`;
+ if(r.st==='od')return `<span style="color:#c0392b;font-weight:600">⚠ On Demand — ${L('ریٹ ہول سیلر سے پوچھیں','ask the wholesaler for the rate','اسأل تاجر الجملة عن السعر')} (${esc(r.label)})</span>`;
+ return `<span style="color:#c0392b">${L('یہ ہوٹل کسی لسٹ میں نہیں ملا — ریٹ خود لکھیں۔','Not found in any list — type the rates.','غير موجود في أي قائمة — اكتب الأسعار.')}</span>`}
+function saveRateToList(h){const r=h.rinfo||{},Lr=store.get('hhRates',null),Ls=store.get('hhLists',{});
+ const S0=r.key==='__cur__'?Lr:(r.key&&r.key!=='__lib__'?Ls[r.key]:null);
+ if(S0&&S0.rows&&S0.rows[r.idx]&&NM(S0.rows[r.idx].name)===NM(h.name)){const div=S0.srcCur&&S0.srcCur!=='SAR'?(+S0.fx||v('sar')||1):1,row=S0.rows[r.idx],fm=x=>String(Math.round(x*div));
+  if(+h.S)row.sharing=fm(+h.S);if(+h.P)row.quint=fm(h.P/5);if(+h.Q)row.quad=fm(h.Q/4);if(+h.T)row.triple=fm(h.T/3);if(+h.B)row.double=fm(h.B/2);row.od=false;
+  if(r.key==='__cur__')store.set('hhRates',S0);else{Ls[r.key]=S0;store.set('hhLists',Ls)}return r.label}
+ libAdd([{...h,src:'quote'}]);return L('محفوظ ہوٹل لسٹ','Saved hotel list','الفنادق المحفوظة')}
+function hotelDL(){['mk','md'].forEach(c=>{let dl=$('dl-'+c);if(!dl){dl=document.createElement('datalist');dl.id='dl-'+c;document.body.appendChild(dl)}
+ const seen=new Set();dl.innerHTML=catalog(today()).filter(x=>x.c===c).filter(x=>{const k=NM(x.name);if(seen.has(k))return false;seen.add(k);return true}).map(x=>`<option value="${esc(x.name)}">${esc(x.dist||'')}</option>`).join('')})}
+function hotelsUI(){hotelDL();
+ $('hotels').innerHTML=H.map((h,i)=>{const f=(k,lab,t='number',cls='',x='')=>`<div class="${cls}"><label>${lab}</label><input data-h="${i}" data-k="${k}" type="${t}" value="${esc(h[k]??'')}"${x}></div>`;
+  return `<div class="card hseg ${h.c}"><h3>${i+1}. ${L('ہوٹل','Hotel','فندق')} — ${CITY[h.c][LI()]}${H.length>1?`<button class="sm alt" data-delh="${i}">${L('ہٹائیں','Remove','حذف')}</button>`:''}</h3>
+  <div class="f"><div><label>${L('شہر','City','المدينة')}</label><select data-h="${i}" data-k="c">${['mk','md'].map(c=>`<option value="${c}"${h.c===c?' selected':''}>${CITY[c][LI()]}</option>`).join('')}</select></div>
+  ${f('n',L('راتیں','Nights','الليالي'))}
+  ${f('name',L('ہوٹل کا نام (لکھیں اور لسٹ سے چنیں)','Hotel name (type & pick)','اسم الفندق (اكتب واختر)'),'text','full',` list="dl-${h.c}" autocomplete="off"`)}
+  <p class="full" id="hinfo-${i}" style="margin:0;font-size:13.5px">${hinfo(h,i)}</p>
+  ${f('dist',L('فاصلہ','Distance','المسافة'),'text','full')}</div>
+  <p class="sub">${L('روم ریٹ (ریال فی کمرہ فی رات)','Room rate (SAR per room per night)','سعر الغرفة (ريال لليلة)')}</p>
+  <div class="f c5">${f('S',L('شیئرنگ (فی بیڈ)','Sharing (per bed)','مشترك (للسرير)'))}${f('P',L('کوئنٹ روم (5)','Quint room (5)','غرفة خماسية'))}${f('Q',L('کواڈ روم','Quad room','غرفة رباعية'))}${f('T',L('ٹرپل روم','Triple room','غرفة ثلاثية'))}${f('B',L('ڈبل روم','Double room','غرفة ثنائية'))}</div>
+  <p class="sub">${L('فوڈ واؤچر (کھانا)','Food voucher (meals)','قسيمة الوجبات')}</p>
+  <div class="f"><div><label>${L('کھانے کا پلان','Meal plan','خطة الوجبات')}</label><select data-h="${i}" data-k="meal">${MEALS.map(m=>`<option value="${m[0]}"${h.meal===m[0]?' selected':''}>${m[1][LI()]}${UL==='en'?'':' ('+m[1][1]+')'}</option>`).join('')}</select></div>
+  ${f('f',L('فوڈ ریٹ (ریال فی کس فی رات)','Food rate (SAR /person /night)','سعر الوجبات (ريال/فرد/ليلة)'))}</div></div>`}).join('')}
+$('hotels').addEventListener('input',e=>{const t=e.target;if(t.dataset.h==null)return;const h=H[+t.dataset.h],k=t.dataset.k;h[k]=t.type==='number'?(t.value===''?'':+t.value):t.value;
+ if(['S','P','Q','T','B'].includes(k))h.auto=false;if(k==='name'){h.auto=true;h.dist=''}
+ if(k==='c'||k==='meal'){hotelsUI()}render();if(k==='name'){const el=document.querySelector(`[data-h="${t.dataset.h}"][data-k="dist"]`);if(el)el.value=h.dist||''}});
+$('hotels').addEventListener('click',e=>{const t=e.target,i=t.dataset.delh;if(i!=null){H.splice(+i,1);hotelsUI();render();return}
+ if(t.dataset.hsave!=null){const h=H[+t.dataset.hsave],w=saveRateToList(h);h.auto=true;hotelsUI();render();$('msgQ').textContent=L('"'+h.name+'" کا ریٹ یہاں محفوظ ہو گیا: '+w+' — اب ہر جگہ یہی ریٹ آئے گا۔','"'+h.name+'" rate saved to: '+w+' — it is used everywhere now.','حُفظ سعر "'+h.name+'" في: '+w)}
+ if(t.dataset.hlink!=null){H[+t.dataset.hlink].auto=true;render()}});
+const addH=c=>{if(H.length>=5)return;H.push({c,name:'',dist:'',n:'',S:0,P:0,Q:0,T:0,B:0,meal:'none',f:0});hotelsUI();render()};
+$('addMk').addEventListener('click',()=>addH('mk'));$('addMd').addEventListener('click',()=>addH('md'));
+
+/* ---------- render ---------- */
+function render(){
+ relink();const o=calc();
+  $('prices').innerHTML=TYPES.map(([k,n])=>`<div class="p"><b>${n[LI()]}</b><span>${fmtU(o[k])}</span><small>${o[k]==null?'':fmtU(o[k],$('cur').value==='PKR'?'SAR':'PKR')}</small>${v('n'+k)?`<small dir="${UL==='en'?'ltr':'rtl'}" style="display:block;margin-top:4px;color:#f3d98a;font-weight:700;direction:${UL==='en'?'ltr':'rtl'};unicode-bidi:isolate">${uS(k,UL)}</small>`:''}</div>`).join('');
+ {const sl=SL;SL=UL;$('paxHint').textContent=paxTot()?'= '+bookS():'';SL=sl}
+ $('kids').innerHTML=`<span>${L('بچہ بیڈ کے ساتھ','Child with bed','طفل مع سرير')} (${TYPES.find(t=>t[0]===$('cbT').value)[1][LI()]}): <em>${fmtU(o.CB)}</em></span><span>${L('بچہ بغیر بیڈ','Child no bed','طفل بدون سرير')}: <em>${fmtU(o.C)}</em></span><span>${L('انفینٹ','Infant','رضيع')}: <em>${fmtU(o.I)}</em></span><span>${L('کل راتیں','Total nights','مجموع الليالي')}: <em>${totN()}</em></span>`;
+ $('airOw').hidden=$('air').value!=='other';const ai=AIMG[$('air').value];$('airBox').hidden=!ai;if(ai)$('airImg').src=ai.src;
+ $('alerts').innerHTML=$('alerts2').innerHTML=alerts().map(([k,t])=>`<div class="alert ${k}">${t}</div>`).join('');
+ const g=group(o);$('gt').textContent=g==null?L('N/A (کسی منتخب روم ٹائپ کا ریٹ خالی ہے)','N/A (a used room type has no rate)','غير متوفر (نوع غرفة بلا سعر)'):fmtU(g);
+ {const sl=SL;SL=UL;$('gtInfo').textContent=paxTot()?bookS():'';SL=sl}
+ const c=costs(),row=(a,b)=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`;
+ $('cost').innerHTML=`<p style="margin:0">${L('اس گروپ پر آپ کا منافع','Your profit on this group','ربحك من هذه المجموعة')}: <span class="profit">${c.pr==null?'—':pkU(c.pr)}</span></p><table>${row(L('ٹکٹ','Tickets','التذاكر'),pkU(c.tk))+row(L('ویزا','Visa','التأشيرة'),pkU(c.vi))+row(L('ہوٹل','Hotels','الفنادق'),pkU(c.ho))+row(L('کھانا','Food','الوجبات'),pkU(c.fo))+row(L('ٹرانسپورٹ + زیارات','Transport + ziyarat','النقل والزيارات'),pkU(c.tz))+row('<b>'+L('کل لاگت','Total cost','إجمالي التكلفة')+'</b>','<b>'+pkU(c.all)+'</b>')+row('<b>'+L('کلائنٹ سے وصولی','Sale to client','البيع للعميل')+'</b>','<b>'+(c.sale==null?'—':pkU(c.sale))+'</b>')}</table><p class="note">${L('منافع میں قیمت گول کرنے کا فرق بھی شامل ہے۔','Profit includes the rounding difference.','الربح يشمل فرق التقريب.')}</p>`;
+ $('paxList').innerHTML=paxList().length?'<ol>'+paxList().map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>':`<p class="empty">${L('ابھی کوئی نام نہیں لکھا۔','No names yet.','لا أسماء بعد.')}</p>`;
+ $('waQ').href=waLink($('cp').value,qText());save()}
+function waLink(ph,t){let p=String(ph).replace(/\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);return 'https://wa.me/'+p+'?text='+encodeURIComponent(t)}
+const PRE=()=>CO==='sky'?'SK':'HH';
+const coName=()=>CO==='sky'?'The SkyKing Travel & Tours':'HH Travel & Tours';
+const coPhone=()=>CO==='sky'?'0323-4138641 / 0326-4407712 / 0323-6264593':'0323-6264593 / 0336-4476376';
+function qText(){const o=calc(),Sd=sched(),X=['*'+coName()+' — '+S('waQ')+'*'];
+ if($('cn').value)X.push(S('client')+': '+$('cn').value);
+ X.push(S('airline')+': '+airName()+($('from').value?' ('+$('from').value+')':''));
+ if($('tdate').value)X.push(S('departure')+': '+dfmt($('tdate').value)+($('depTime').value?' '+t12($('depTime').value):''));
+ if(Sd.ret)X.push(S('return')+': '+dfmt(Sd.ret)+($('retTime').value?' '+t12($('retTime').value):''));
+ Sd.st.forEach(s=>X.push(S(s.h.c+'2')+': '+s.h.name+(s.h.dist?' ('+s.h.dist+')':'')+' — '+s.h.n+' '+S('nights')+(s.i?' ('+dfmt(s.i)+' '+S('to')+' '+dfmt(s.o)+')':'')+', '+mealS(s.h.meal)));
+ X.push('','*'+S('perP')+':*');{const sl=TYPES.filter(([k])=>v('n'+k)>0);(sl.length?sl:TYPES).forEach(([k])=>X.push(typeS(k)+': '+fmtS(o[k])));if(v('nCB'))X.push(S('childB')+': '+fmtS(o.CB));if(v('nC'))X.push(S('child')+': '+fmtS(o.C));if(v('nI'))X.push(S('infant')+': '+fmtS(o.I))}
+ const g=group(o);if(g!=null&&(adults()+v('nCB')+v('nC')+v('nI'))){X.push('','*'+S('total')+'* ('+partsS()+'): '+fmtS(g));X.push(bookS())}
+ if(v('valid'))X.push(S('valid')+': '+dfmt(addD(today(),v('valid'))));
+ X.push('',S('inc')+': '+inclS().join(', '),coPhone());return X.join('\n')}
+
+/* ---------- canvas ---------- */
+const IMG=s=>{const i=new Image();i.src=s;return i};
+const LH=IMG('letterhead.jpg'),SKB=IMG('sky_blank.jpg'),SKL=IMG('sky_logo.png');
+const ready=Promise.all([LH,SKB,SKL].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>Promise.all(['800 30px Cinzel','700 20px Poppins','600 20px Poppins','500 20px Poppins','400 20px Poppins','700 20px "Noto Naskh Arabic"','400 20px "Noto Naskh Arabic"'].map(f=>document.fonts.load(f)))).catch(()=>{});
+let NAVY,GOLD,GOLD2,GG;const INK='#14223f',MUT='#5b6478';
+const DIG={ur:'۰۱۲۳۴۵۶۷۸۹',ar:'٠١٢٣٤٥٦٧٨٩'};
+function skyLetterhead(c){c.fillStyle='#fff';c.fillRect(0,0,1055,1491);c.globalAlpha=.55;c.drawImage(SKB,0,0,1055,1491);c.globalAlpha=1;
+ c.fillStyle='#1e3466';c.fillRect(0,0,1055,12);c.fillStyle='#e2462a';c.fillRect(0,12,1055,5);
+ const lw=250,lh=lw*SKL.naturalHeight/(SKL.naturalWidth||1);c.drawImage(SKL,34,32,lw,lh||150);
+ c.textAlign='right';c.fillStyle='#1e3466';c.font='800 34px Cinzel';c.fillText('THE SKYKING',1020,80);
+ c.fillStyle='#e2462a';c.font='600 17px Poppins';c.fillText('TRAVEL & TOURS',1020,104);
+ c.fillStyle='#1e3466';c.font='500 12.5px Poppins';c.fillText('UMRAH  •  HAJJ  •  AIR TICKETING  •  WORLDWIDE TOURS',1020,126);
+ const C=[['M. Shahbaz','0323-4138641','shahbaz.skyking@gmail.com'],['M. Asim Ashraf','0326-4407712','asim.skyking@gmail.com'],['Mehmood ul Hassan','0323-6264593','mhnhassan192021@gmail.com']];
+ C.forEach((x,i)=>{const X=1020-i*232;c.textAlign='right';c.fillStyle='#1e3466';c.font='700 13.5px Poppins';c.fillText(x[0],X,166);c.fillStyle='#e2462a';c.font='600 13px Poppins';c.fillText('☎ '+x[1],X,186);c.fillStyle='#5b6478';c.font='400 11.5px Poppins';c.fillText(x[2],X,204)});
+ c.fillStyle='#e2462a';c.fillRect(30,232,995,3);c.fillStyle='#1e3466';c.fillRect(30,239,995,1.2);
+ c.strokeStyle='#1e3466';c.lineWidth=1.4;c.strokeRect(18,264,1019,1104);c.strokeStyle='rgba(226,70,42,.55)';c.lineWidth=.8;c.strokeRect(24,270,1007,1092);
+ [[18,264],[1037,264],[18,1368],[1037,1368]].forEach(([x,y])=>{c.fillStyle='#e2462a';c.beginPath();c.arc(x,y,5,0,7);c.fill()});
+ c.fillStyle='#e2462a';c.fillRect(0,1392,1055,5);c.fillStyle='#1e3466';c.fillRect(0,1397,1055,94);
+ c.textAlign='center';c.fillStyle='#fff';c.font='600 15px Poppins';c.fillText('Lahore Branch   •   0323-4138641   •   0326-4407712   •   0323-6264593',527.5,1432);
+ c.fillStyle='#ffc9b8';c.font='400 12.5px Poppins';c.fillText('shahbaz.skyking@gmail.com   |   asim.skyking@gmail.com   |   mhnhassan192021@gmail.com',527.5,1460)}
+function sheet(){const cv=document.createElement('canvas');cv.width=2110;cv.height=2982;const c=cv.getContext('2d');c.scale(2,2);
+ if(CO==='sky'){NAVY='#1e3466';GOLD='#e2462a';GOLD2='#ffc9b8';GG=['#b8331b','#ff8a5c','#b8331b'];skyLetterhead(c)}else{NAVY='#0b2350';GOLD='#c9a13b';GOLD2='#f3d98a';GG=['#b8892a','#f6de93','#b8892a'];c.drawImage(LH,0,0,1055,1491)}
+ const ft=c.fillText.bind(c),di=c.drawImage.bind(c),rtl=SL!=='en',dg=DIG[SL];
+ const pd=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+ if(rtl)Object.defineProperty(c,'font',{set(x){pd.set.call(c,x.replace(/italic /,'').replace(/(\d+(?:\.\d+)?)px (Poppins|Cinzel)/,(m,s)=>(+s*1.08).toFixed(1)+'px "Noto Naskh Arabic", Poppins'))},get(){return pd.get.call(c)}});
+ const dig=s=>dg?String(s).replace(/\d/g,d=>dg[d]):String(s);
+ if(rtl){c.translate(1055,0);c.scale(-1,1);
+  c.fillText=(s,x,y,mw)=>{const a=c.textAlign;c.save();c.translate(x,y);c.scale(-1,1);c.textAlign=a==='left'?'right':a==='right'?'left':a;c.direction='rtl';mw?ft(dig(s),0,0,mw):ft(dig(s),0,0);c.restore()};
+  c.drawImage=(im,x,y,w,h)=>{c.save();c.translate(x+w,y);c.scale(-1,1);di(im,0,0,w,h);c.restore()};
+  c.measureText=(m=>s=>m(dig(s)))(c.measureText.bind(c))}
+ return [cv,c]}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function T(c,s,x,y,font,col,al,mw){c.font=font;c.fillStyle=col;c.textAlign=al||'left';mw?c.fillText(s,x,y,mw):c.fillText(s,x,y)}
+function goldGrad(c,x1,x2){const g=c.createLinearGradient(x1,0,x2,0);g.addColorStop(0,GG[0]);g.addColorStop(.5,GG[1]);g.addColorStop(1,GG[2]);return g}
+function navG(c,y,h){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,CO==='sky'?'#2b4a8c':'#173d7e');g.addColorStop(1,CO==='sky'?'#142650':'#071a3d');return g}
+function plaque(c,title,cy){c.font='700 22px Cinzel';const w=Math.max(330,c.measureText(title).width+110),x=527.5-w/2,h=44,y=cy-h/2;
+ c.beginPath();c.moveTo(x+22,y);c.lineTo(x+w-22,y);c.lineTo(x+w,cy);c.lineTo(x+w-22,y+h);c.lineTo(x+22,y+h);c.lineTo(x,cy);c.closePath();
+ c.fillStyle=navG(c,y,h);c.fill();c.lineWidth=3;c.strokeStyle=goldGrad(c,x,x+w);c.stroke();
+ c.beginPath();c.moveTo(x+28,y+6);c.lineTo(x+w-28,y+6);c.lineTo(x+w-10,cy);c.lineTo(x+w-28,y+h-6);c.lineTo(x+28,y+h-6);c.lineTo(x+10,cy);c.closePath();c.lineWidth=.8;c.strokeStyle=GOLD2;c.stroke();
+ T(c,title,527.5,cy+8,'700 22px Cinzel',GOLD2,'center')}
+function panel(c,x,y,w,h){rr(c,x,y,w,h,10);c.fillStyle='rgba(255,252,243,.94)';c.fill();c.lineWidth=1.2;c.strokeStyle=GOLD;c.stroke()}
+function kv(c,k,val,x,y,mw){T(c,k,x,y,'600 14px Poppins',GOLD);const w=c.measureText(k).width+8;T(c,val,x+w,y,'500 14px Poppins',INK,'left',mw)}
+function signs(c,left,right){c.strokeStyle=INK;c.lineWidth=1;[[90,left],[705,right]].forEach(([x,s])=>{c.beginPath();c.moveTo(x,1302);c.lineTo(x+260,1302);c.stroke();T(c,s,x+130,1322,'500 13px Poppins',MUT,'center')})}
+function wrap(c,s,x,y,mw,lh,font,col,maxL){c.font=font;c.fillStyle=col;c.textAlign='left';let line='',n=0;for(const w of String(s).split(/\s+/)){if(line&&c.measureText(line+w).width>mw){if(maxL&&n>=maxL-1){line+='…';break}c.fillText(line.trim(),x,y+n*lh);n++;line=''}line+=w+' '}if(line.trim()){c.fillText(line.trim(),x,y+n*lh);n++}return n}
+const iso=s=>'\u2066'+s+'\u2069';
+function header(c,title,noK,no,extra){plaque(c,title,300);T(c,S(noK)+': '+iso(no),50,350,'600 14px Poppins',NAVY);T(c,S('date')+': '+dfmt(extra&&extra.date||today()),1005,350,'600 14px Poppins',NAVY,'right');if(extra&&extra.mid)T(c,extra.mid,527.5,350,'600 13.5px Poppins','#c0392b','center')}
+function tableHead(c,y,cols,X,h=32){rr(c,50,y,955,h,8);c.fillStyle=NAVY;c.fill();cols.forEach((t,i)=>T(c,t,X[i]+10,y+h/2+5,'600 12.5px Poppins','#fff','left',(X[i+1]||1005)-X[i]-14))}
+function rowBg(c,y,h,i){c.fillStyle=i%2?'rgba(247,241,223,.95)':'rgba(255,250,240,.95)';c.fillRect(50,y,955,h)}
+function hotelTable(c,y,Sd,withRoom){const X=[50,140,368,446,550,654,716],rh=Sd.st.length>3?33:38;
+ tableHead(c,y,[S('city'),S('hotel'),S('dist'),S('cin'),S('cout'),S('nights'),S('meals')],X);const y0=y;y+=32;
+ Sd.st.forEach((s,i)=>{const h=s.h;rowBg(c,y,rh,i);const by=y+rh/2+5;
+  T(c,S(h.c),X[0]+10,by,'700 12.5px Poppins',GOLD,'left',84);T(c,h.name||'—',X[1]+10,by,'500 13.5px Poppins',INK,'left',212);
+  T(c,h.dist||'—',X[2]+10,by,'500 13px Poppins',INK,'left',64);T(c,s.i?dfmt(s.i):'—',X[3]+10,by,'500 13px Poppins',INK,'left',96);T(c,s.o?dfmt(s.o):'—',X[4]+10,by,'500 13px Poppins',INK,'left',96);
+  T(c,String(h.n),X[5]+24,by,'600 13.5px Poppins',INK);T(c,mealS(h.meal),X[6]+10,by,h.meal==='none'?'500 13.5px Poppins':'600 13.5px Poppins',h.meal==='none'?MUT:'#1f7a45','left',275);y+=rh});
+ c.strokeStyle=GOLD;c.lineWidth=1.2;rr(c,50,y0,955,32+rh*Sd.st.length,8);c.stroke();return y}
+function airLogoBox(c,x,y,w,h){rr(c,x,y,w,h,8);c.fillStyle='#fff';c.fill();c.strokeStyle=GOLD;c.lineWidth=1;c.stroke();const AL=AIMG[$('air').value];
+ if(AL&&AL.naturalWidth){const sc=Math.min((w-20)/AL.naturalWidth,(h-12)/AL.naturalHeight),iw=AL.naturalWidth*sc,ih=AL.naturalHeight*sc;c.drawImage(AL,x+w/2-iw/2,y+h/2-ih/2,iw,ih)}else T(c,airName(),x+w/2,y+h/2+6,'700 16px Poppins',NAVY,'center',w-10)}
+const waitAir=async()=>{const AL=AIMG[$('air').value];if(AL&&!AL.complete)await new Promise(r=>{AL.onload=AL.onerror=r})};
+const smooth=el=>el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+const CV={};
+
+/* ---------- 1. quotation slip ---------- */
+async function drawQuote(scroll){
+ await ready;await waitAir();const [cv,c]=sheet(),o=calc(),Sd=sched();
+ header(c,S('qt'),'qno',PRE()+'-Q-'+String(v('qNo')).padStart(4,'0'),{mid:v('valid')?S('valid')+': '+dfmt(addD(today(),v('valid'))):''});
+ panel(c,50,362,955,92);
+ [[S('client'),$('cn').value||'—'],[S('phone'),$('cp').value||'—'],[S('persons'),personsS()],[S('duration'),Sd.N+' '+S('nights')],[S('room'),roomsS()],[S('from'),$('from').value||'—']]
+  .forEach((r,i)=>kv(c,r[0]+':',r[1],70+(i%3)*315,392+Math.floor(i/3)*38,200));
+ let y=468;panel(c,50,y,955,76);airLogoBox(c,60,y+8,170,60);c.fillStyle=goldGrad(c,0,1);c.fillRect(242,y+10,1.5,56);
+ const fr=$('from').value||S('pak'),ar=SL==='en'?' → ':' ← ';
+ [[S('dep'),$('tdate').value,$('depTime').value,fr+ar+S('ksa')],[S('arr'),Sd.arr,$('arrTime').value,S('ksa')],[S('ret'),Sd.ret,$('retTime').value,$('retDate').value?S('ksa')+ar+fr:S('asper')]]
+  .forEach(([t,d,tm,sub],i)=>{const x=262+i*248;T(c,'✈ '+t,x,y+22,'700 12.5px Poppins',GOLD);T(c,d?dfmt(d)+(tm?'  •  '+t12(tm):''):'—',x,y+44,'700 14.5px Poppins',NAVY,'left',236);T(c,sub,x,y+63,'400 12px Poppins',MUT,'left',236)});
+ y=hotelTable(c,560,Sd);
+ y+=40;T(c,S('ppp'),527.5,y,'700 18px Cinzel',NAVY,'center');c.fillStyle=goldGrad(c,330,725);c.fillRect(330,y+9,395,1.5);y+=22;
+ const LST=TYPES.filter(([k])=>v('n'+k)>0).length?TYPES.filter(([k])=>v('n'+k)>0):TYPES,nL=LST.length,cw=Math.min(300,(955-(nL-1)*12)/nL),x0=527.5-(nL*cw+(nL-1)*12)/2;
+ LST.forEach(([k],i)=>{const x=x0+i*(cw+12),n=v('n'+k),sel=n>0;rr(c,x,y,cw,104,12);c.fillStyle=sel?navG(c,y,104):'rgba(255,255,255,.95)';c.fill();c.lineWidth=2;c.strokeStyle=GOLD;c.stroke();
+  T(c,SL==='en'?typeS(k).toUpperCase():typeS(k),x+cw/2,y+32,'700 17px Poppins',sel?GOLD2:GOLD,'center');
+  T(c,fmtS(o[k]),x+cw/2,y+67,'700 21px Poppins',sel?'#fff':NAVY,'center',cw-16);
+  T(c,sel?uS(k,SL):S('pp'),x+cw/2,y+90,(sel?'600':'400')+' 12px Poppins',sel?'#f3d98a':MUT,'center',cw-12)});
+ y+=128;{const kp=[];if(v('nCB'))kp.push(S('childB')+': '+fmtS(o.CB));if(v('nC'))kp.push(S('child')+': '+fmtS(o.C));if(v('nI'))kp.push(S('infant')+': '+fmtS(o.I));if(kp.length){T(c,kp.join('     '),527.5,y,'500 14.5px Poppins',INK,'center',940);y+=22}else y-=6}const g=group(o);
+ if(g!=null&&(adults()+v('nCB')+v('nC')+v('nI'))){rr(c,120,y,815,86,30);c.fillStyle=navG(c,y,86);c.fill();c.lineWidth=2.5;c.strokeStyle=goldGrad(c,120,935);c.stroke();
+  T(c,S('total')+'  ('+partsS()+')',527.5,y+22,'600 13px Poppins',GOLD2,'center',770);T(c,bookS(),527.5,y+43,'600 13px Poppins','#e8edf8','center',770);T(c,fmtS(g),527.5,y+74,'700 24px Poppins','#fff','center');y+=106}
+ y+=14;T(c,S('inc'),50,y,'700 16px Cinzel',NAVY);y+=30;let x=50;
+ inclS().forEach(t=>{c.font='500 14px Poppins';const w=c.measureText(t).width+44;if(x+w>1005){x=50;y+=40}
+  rr(c,x,y-20,w,30,15);c.fillStyle='rgba(251,244,223,.95)';c.fill();c.strokeStyle=GOLD;c.lineWidth=1;c.stroke();T(c,'✓',x+12,y,'700 14px Poppins','#1f9d55');T(c,t,x+30,y,'500 14px Poppins',INK);x+=w+10});
+ const px=paxList();if(px.length&&y<1150){y+=40;T(c,S('pax'),50,y,'700 15px Cinzel',NAVY);y+=24;y+=wrap(c,px.map((p,i)=>(i+1)+'. '+p).join('    '),50,y,955,20,'500 13.5px Poppins',INK,3)*20}
+ let nt=$('notes').value.trim()||S('defNote');if(y<1210){y+=30;T(c,S('notes'),50,y,'700 15px Cinzel',NAVY);y+=22;wrap(c,nt,50,y,955,20,'400 13.5px Poppins','#3d4860',Math.max(1,Math.floor((1275-y)/20)))}
+ signs(c,S('prep'),S('auth'));
+ CV.qImg={cv,name:'Quotation-'+String(v('qNo')).padStart(4,'0')+'-'+($('cn').value||'client').replace(/\W+/g,'_')};
+ $('qImg').src=cv.toDataURL('image/jpeg',.92);
+ if(scroll){$('msgQ').textContent=L('کوٹیشن تیار ہے — نیچے دیکھیں۔','Quotation ready — see below.','العرض جاهز — انظر أدناه.');smooth($('qImg'))}}
+
+/* ---------- 2. travel voucher ---------- */
+async function drawVoucher(scroll){
+ await ready;await waitAir();const [cv,c]=sheet(),Sd=sched();
+ header(c,S('tv'),'vno',PRE()+'-V-'+String(Math.max(1,v('qNo')-1)).padStart(4,'0'));
+ panel(c,50,362,955,92);
+ [[S('client'),$('cn').value||'—'],[S('phone'),$('cp').value||'—'],[S('persons'),personsS()],[S('pnr'),$('pnr').value||'—'],[S('room'),roomsS()],[S('duration'),Sd.N+' '+S('nights')]]
+  .forEach((r,i)=>kv(c,r[0]+':',r[1],70+(i%3)*315,392+Math.floor(i/3)*38,200));
+ let y=476;T(c,S('fl'),50,y,'700 16px Cinzel',NAVY);y+=12;
+ airLogoBox(c,50,y,170,82);const X=[232,452,592,752,882];
+ rr(c,232,y,773,26,6);c.fillStyle=NAVY;c.fill();[S('sector'),S('fno'),S('date'),S('time')].forEach((t,i)=>T(c,t,X[i]+10,y+18,'600 12.5px Poppins','#fff'));
+ const fr=$('from').value||S('pak'),ar=SL==='en'?' → ':' ← ';
+ [[fr+ar+S('ksa'),$('depFlt').value,$('tdate').value,$('depTime').value],[S('ksa')+ar+fr,$('retFlt').value,Sd.ret,$('retTime').value]].forEach((r,i)=>{const yy=y+26+i*28;c.fillStyle=i%2?'rgba(247,241,223,.95)':'rgba(255,250,240,.95)';c.fillRect(232,yy,773,28);
+  T(c,r[0],X[0]+10,yy+19,'600 13.5px Poppins',INK,'left',210);T(c,r[1]||'—',X[1]+10,yy+19,'600 13.5px Poppins',NAVY);T(c,r[2]?dfmt(r[2]):'—',X[2]+10,yy+19,'500 13.5px Poppins',INK);T(c,r[3]?t12(r[3]):'—',X[3]+10,yy+19,'500 13.5px Poppins',INK)});
+ c.strokeStyle=GOLD;c.lineWidth=1.2;rr(c,232,y,773,82,6);c.stroke();
+ y+=110;T(c,S('hotels'),50,y,'700 16px Cinzel',NAVY);y=hotelTable(c,y+12,Sd);
+ const px=paxList();y+=34;T(c,S('pax'),50,y,'700 16px Cinzel',NAVY);y+=12;
+ const rows=Math.max(1,Math.ceil(Math.min(px.length,16)/2)),yp=y;tableHead(c,y,['#',S('name'),'#',S('name')],[50,90,527,567],28);y+=28;
+ for(let r=0;r<rows;r++){rowBg(c,y,28,r);[0,1].forEach(col=>{const i=r+col*rows,p=px[i];if(!p)return;const bx=col?527:50;T(c,String(i+1),bx+12,y+19,'600 13px Poppins',GOLD);T(c,p,bx+50,y+19,'500 13.5px Poppins',INK,'left',420)});y+=28}
+ if(!px.length)T(c,'—',90,y-9,'500 13px Poppins',MUT);c.strokeStyle=GOLD;c.lineWidth=1.2;rr(c,50,yp,955,28+28*rows,8);c.stroke();
+ y+=22;panel(c,50,y,955,64);T(c,S('trans')+':',70,y+26,'600 14px Poppins',GOLD);T(c,$('trd').value||'—',70+c.measureText(S('trans')+':').width+10,y+26,'500 14px Poppins',INK,'left',780);
+ T(c,S('emer')+':',70,y+50,'700 13.5px Poppins','#c0392b');const ex=70+c.measureText(S('emer')+':').width+10;T(c,S('pkC')+' '+iso(coPhone())+($('ksaC').value?'   •   '+S('ksC')+': '+$('ksaC').value:''),ex,y+50,'600 13.5px Poppins',NAVY,'left',985-ex);
+ y+=90;if(y<1240){T(c,S('instr'),50,y,'700 15px Cinzel',NAVY);wrap(c,$('vNote').value.trim()||S('defV'),50,y+22,955,20,'400 13.5px Poppins','#3d4860',Math.max(1,Math.floor((1275-y-22)/20)))}
+ signs(c,S('prep'),S('auth'));
+ CV.vImg={cv,name:'TravelVoucher-'+($('cn').value||'client').replace(/\W+/g,'_')};
+ $('vImg').src=cv.toDataURL('image/jpeg',.92);
+ if(scroll){$('msgV').textContent=L('ٹریول واؤچر تیار ہے۔','Travel voucher ready.','قسيمة السفر جاهزة.');smooth($('vImg'))}}
+
+/* ---------- 3. receipts ---------- */
+const RK=['rNo','rDate','rName','rPhone','rMethod','rDesc','rTotal','rPrev','rNow','rType','rDue','rNote'];
+let typeTouched=false;
+const recs=()=>store.get('hhReceipts',[]);
+const nextNo=()=>recs().reduce((m,r)=>Math.max(m,+r.rNo||0),0)+1;
+function rGet(){const o={};RK.forEach(k=>o[k]=$(k).value);o.co=CO;return o}
+function rSet(o){RK.forEach(k=>{if(o[k]!==undefined)$(k).value=o[k];else if(!['rMethod','rType'].includes(k))$(k).value=''});if(!$('rMethod').value)$('rMethod').value='Cash';if(!$('rType').value)$('rType').value='cash'}
+const bal=()=>v('rTotal')-v('rPrev')-v('rNow');
+function rRender(){const b=bal(),paid=v('rPrev')+v('rNow');if(!typeTouched)$('rType').value=b>0?'credit':'cash';
+ $('sT').textContent=pkU(v('rTotal'));$('sR').textContent=pkU(paid);$('sB').textContent=pkU(Math.max(b,0));
+ $('sBw').className=b>0?'due':'ok';$('sS').textContent=b>0?L('ادھار باقی','Balance due','متبقٍ'):(b<0?L('زیادہ وصول','Over-paid','زيادة'):L('مکمل ادا','Fully paid','مدفوع بالكامل'));
+ $('waR').href=waLink($('rPhone').value,rText());try{localStorage.setItem('hhRDraft',JSON.stringify(rGet()))}catch(e){}}
+const same=r=>{const ph=$('rPhone').value.replace(/\D/g,''),nm=$('rName').value.trim().toLowerCase();return ph?(r.rPhone||'').replace(/\D/g,'')===ph:(nm?(r.rName||'').trim().toLowerCase()===nm:false)};
+function autoPrev(){const no=String(v('rNo')),mine=recs().filter(r=>r.rNo!==no&&same(r));if(!mine.length)return;
+ $('rPrev').value=mine.reduce((s,r)=>s+(+r.rNow||0),0);if(!v('rTotal'))$('rTotal').value=mine[mine.length-1].rTotal;if(!$('rDesc').value)$('rDesc').value=mine[mine.length-1].rDesc;rRender()}
+function wordsEn(n){n=Math.round(Math.abs(n));if(!n)return 'Zero';const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+ const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:''),three=x=>x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' '+two(x%100):''):two(x);
+ const p=[],cr=Math.floor(n/1e7),lk=Math.floor(n/1e5)%100,th=Math.floor(n/1e3)%100,r=n%1000;if(cr)p.push(wordsEn(cr)+' Crore');if(lk)p.push(two(lk)+' Lakh');if(th)p.push(two(th)+' Thousand');if(r)p.push(three(r));return p.join(' ')}
+const UW='ایک دو تین چار پانچ چھ سات آٹھ نو دس گیارہ بارہ تیرہ چودہ پندرہ سولہ سترہ اٹھارہ انیس بیس اکیس بائیس تئیس چوبیس پچیس چھبیس ستائیس اٹھائیس انتیس تیس اکتیس بتیس تینتیس چونتیس پینتیس چھتیس سینتیس اڑتیس انتالیس چالیس اکتالیس بیالیس تینتالیس چوالیس پینتالیس چھیالیس سینتالیس اڑتالیس انچاس پچاس اکاون باون ترپن چون پچپن چھپن ستاون اٹھاون انسٹھ ساٹھ اکسٹھ باسٹھ تریسٹھ چونسٹھ پینسٹھ چھیاسٹھ سڑسٹھ اڑسٹھ انہتر ستر اکہتر بہتر تہتر چوہتر پچہتر چھہتر ستتر اٹھہتر اناسی اسی اکیاسی بیاسی تراسی چوراسی پچاسی چھیاسی ستاسی اٹھاسی نواسی نوے اکانوے بانوے ترانوے چورانوے پچانوے چھیانوے ستانوے اٹھانوے ننانوے'.split(' ');
+function wordsUr(n){n=Math.round(Math.abs(n));if(!n)return 'صفر';const w=x=>UW[x-1],p=[],cr=Math.floor(n/1e7),lk=Math.floor(n/1e5)%100,th=Math.floor(n/1e3)%100,hu=Math.floor(n/100)%10,r=n%100;
+ if(cr)p.push((cr<100?w(cr):wordsUr(cr))+' کروڑ');if(lk)p.push(w(lk)+' لاکھ');if(th)p.push(w(th)+' ہزار');if(hu)p.push(w(hu)+' سو');if(r)p.push(w(r));return p.join(' ')}
+const inWords=n=>SL==='ur'?wordsUr(n)+' روپے صرف':'Rupees '+wordsEn(n)+' Only';
+const methS=m=>(METH.find(x=>x[0]===m)||METH[0])[1][({en:1,ur:0,ar:2})[SL]];
+function rText(){const b=bal();return ['*'+coName()+' — '+S('rc')+'*',S('rno')+': HH-R-'+String(v('rNo')).padStart(4,'0')+'  |  '+dfmt($('rDate').value),S('rfrom')+': '+$('rName').value,$('rDesc').value?S('for')+': '+$('rDesc').value:'',
+ '',S('rT')+': '+pk(v('rTotal')),S('rP')+': '+pk(v('rPrev')),'*'+S('rN')+': '+pk(v('rNow'))+'* ('+methS($('rMethod').value)+')','*'+S('rB')+': '+pk(Math.max(b,0))+'*',
+ b>0&&$('rDue').value?S('dueby')+': '+dfmt($('rDue').value):'',S('ptype')+': '+S($('rType').value==='cash'?'cash':'credit'),'',coPhone()].filter(x=>x!=='').join('\n')}
+async function drawReceipt(scroll){
+ await ready;const [cv,c]=sheet(),b=bal(),credit=$('rType').value==='credit';
+ header(c,S('rc'),'rno',PRE()+'-R-'+String(v('rNo')).padStart(4,'0'),{date:$('rDate').value});
+ panel(c,50,364,955,132);
+ T(c,S('rfrom'),72,394,'italic 400 14px Poppins',MUT);const nx=72+c.measureText(S('rfrom')).width+12;
+ T(c,$('rName').value||'—',nx,394,'700 18px Poppins',NAVY,'left',985-nx);
+ c.strokeStyle=GOLD;c.globalAlpha=.6;c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(nx,400);c.lineTo(985,400);c.stroke();c.setLineDash([]);c.globalAlpha=1;
+ kv(c,S('phone')+':',$('rPhone').value||'—',72,432,300);kv(c,S('meth')+':',methS($('rMethod').value),560,432,240);
+ T(c,S('for')+':',72,470,'600 14px Poppins',GOLD);const fx=72+c.measureText(S('for')+':').width+10;wrap(c,$('rDesc').value||'—',fx,470,980-fx,20,'500 14px Poppins',INK,2);
+ let y=520;const rows=[['rT',v('rTotal')],['rP',v('rPrev')],['rN',v('rNow')],['rB',Math.max(b,0)]];
+ rr(c,50,y,610,34,8);c.fillStyle=NAVY;c.fill();T(c,S('desc'),68,y+22,'600 14px Poppins','#fff');T(c,S('amt'),642,y+22,'600 14px Poppins','#fff','right');y+=34;
+ rows.forEach(([k,val],i)=>{const now=i===2,last=i===3;c.fillStyle=now?navG(c,y,42):(i%2?'rgba(247,241,223,.95)':'rgba(255,252,243,.95)');c.fillRect(50,y,610,42);
+  T(c,S(k),68,y+27,(now||last?'700 ':'500 ')+'15px Poppins',now?GOLD2:INK);T(c,pk(val),642,y+27,(now||last?'700 17px ':'500 15px ')+'Poppins',now?'#fff':(last?(val>0?'#c0392b':'#1f7a45'):INK),'right');y+=42});
+ c.strokeStyle=GOLD;c.lineWidth=1.2;rr(c,50,520,610,34+42*4,8);c.stroke();
+ const col=b>0?'#c0392b':'#1f8a4c';c.save();c.translate(835,625);c.rotate(-.2);c.globalAlpha=.88;c.strokeStyle=col;c.fillStyle=col;
+ c.lineWidth=4;c.beginPath();c.arc(0,0,88,0,7);c.stroke();c.lineWidth=1.5;c.beginPath();c.arc(0,0,78,0,7);c.stroke();
+ c.textAlign='center';c.font='700 10px Poppins';c.fillText(CO==='sky'?'THE SKYKING':'HH TRAVEL & TOURS',0,-46);
+ if(SL==='en'){c.font='800 25px Cinzel';c.fillText(b>0?'BALANCE':'PAID',0,b>0?-4:8);if(b>0)c.fillText('DUE',0,24)}else{c.font='800 25px Cinzel';c.fillText(S(b>0?'due':'paid'),0,10)}
+ c.font='700 18px "Noto Naskh Arabic"';c.fillText(credit?'ادھار':'نقد',0,b>0?56:46);c.restore();
+ y+=18;panel(c,50,y,955,48);T(c,S('words')+':',68,y+30,'600 13.5px Poppins',GOLD);const wx=68+c.measureText(S('words')+':').width+10;
+ T(c,inWords(v('rNow')),wx,y+30,'italic 600 14.5px Poppins',NAVY,'left',990-wx);y+=74;
+ T(c,S('ptype')+':',50,y+6,'600 15px Poppins',NAVY);const px=50+c.measureText(S('ptype')+':').width+16;
+ [['cash',!credit],['credit',credit]].forEach(([k,on],i)=>{const x=px+i*190;rr(c,x,y-18,170,36,18);if(on){c.fillStyle=NAVY;c.fill()}c.lineWidth=1.5;c.strokeStyle=GOLD;c.stroke();T(c,(on?'● ':'○ ')+S(k),x+85,y+6,'700 14px Poppins',on?GOLD2:MUT,'center',160)});
+ if(b>0&&$('rDue').value)T(c,S('dueby')+': '+dfmt($('rDue').value),1005,y+6,'600 14.5px Poppins','#c0392b','right');
+ y+=46;const nt=$('rNote').value.trim();if(nt){T(c,S('note'),50,y,'700 15px Cinzel',NAVY);wrap(c,nt,120,y,885,20,'400 13.5px Poppins','#3d4860',2);y+=44}
+ const no=String(v('rNo'));
+ const hist=recs().filter(r=>r.rNo!==no&&same(r)).concat([{rNo:no,rDate:$('rDate').value,rMethod:$('rMethod').value,rNow:$('rNow').value}]).sort((a,b)=>(+a.rNo)-(+b.rNo)).slice(-8);
+ y+=10;T(c,S('hist'),50,y,'700 16px Cinzel',NAVY);c.fillStyle=goldGrad(c,50,260);c.fillRect(50,y+9,210,1.5);y+=22;
+ const HX=[50,110,330,560];tableHead(c,y,['#',S('rno'),S('date'),S('meth')],HX,30);T(c,S('amt'),990,y+20,'600 13px Poppins','#fff','right');y+=30;const hy=y-30;let tot=0;
+ hist.forEach((r,i)=>{const cur=r.rNo===no;c.fillStyle=cur?'rgba(232,199,106,.28)':(i%2?'rgba(247,241,223,.95)':'rgba(255,252,243,.95)');c.fillRect(50,y,955,32);tot+=+r.rNow||0;
+  const f=(cur?'600':'500')+' 13.5px Poppins';T(c,String(i+1),HX[0]+14,y+21,f,INK);T(c,iso((r.co==='sky'?'SK':'HH')+'-R-'+String(r.rNo).padStart(4,'0'))+(cur?'  ('+S('this')+')':''),HX[1]+14,y+21,f,INK);
+  T(c,dfmt(r.rDate),HX[2]+14,y+21,f,INK);T(c,methS(r.rMethod),HX[3]+14,y+21,f,INK);T(c,pk(+r.rNow||0),990,y+21,f,INK,'right');y+=32});
+ c.fillStyle=NAVY;c.fillRect(50,y,955,32);T(c,S('todate'),HX[0]+14,y+21,'700 13.5px Poppins',GOLD2);T(c,pk(tot),990,y+21,'700 14px Poppins','#fff','right');y+=32;
+ c.strokeStyle=GOLD;c.lineWidth=1.2;rr(c,50,hy,955,y-hy,8);c.stroke();
+ T(c,S('thanks'),527.5,1240,'italic 500 14px Poppins',GOLD,'center',900);signs(c,S('cust'),S('auth'));
+ CV.rImg={cv,name:'Receipt-'+String(v('rNo')).padStart(4,'0')+'-'+($('rName').value||'client').replace(/\W+/g,'_')};
+ $('rImg').src=cv.toDataURL('image/jpeg',.92);
+ if(scroll){$('msgR').textContent=L('رسید تیار اور محفوظ ہو گئی — نیچے دیکھیں۔','Receipt made and saved — see below.','تم إنشاء الإيصال وحفظه.');smooth($('rImg'))}}
+function saveRec(){const o=rGet();o.rNo=String(v('rNo')||nextNo());$('rNo').value=o.rNo;const all=recs(),i=all.findIndex(r=>r.rNo===o.rNo);if(i>=0)all[i]=o;else all.push(o);store.set('hhReceipts',all);ledger()}
+function newRec(){rSet({rNo:nextNo(),rDate:today(),rMethod:'Cash',rType:'cash'});typeTouched=false;rRender()}
+
+/* ---------- 4. accounts ---------- */
+function ledger(){const all=recs();
+ const by={};all.forEach(r=>{const k=(r.rPhone||'').replace(/\D/g,'')||(r.rName||'').trim().toLowerCase();const e=by[k]||(by[k]={n:r.rName,ph:r.rPhone,t:0,p:0});e.t=+r.rTotal||e.t;e.p+=+r.rNow||0;e.n=r.rName});
+ const E=Object.values(by),T0=E.reduce((s,e)=>s+e.t,0),P0=E.reduce((s,e)=>s+e.p,0),B0=E.reduce((s,e)=>s+Math.max(e.t-e.p,0),0);
+ $('accSum').innerHTML=`<div>${L('کلائنٹ','Clients','العملاء')}<b>${E.length}</b></div><div>${L('کل رقم','Total','الإجمالي')}<b>${pkU(T0)}</b></div><div class="ok">${L('کل وصول','Received','المستلم')}<b>${pkU(P0)}</b></div><div class="due">${L('کل باقی','Balance due','المتبقي')}<b>${pkU(B0)}</b></div>`;
+ if(!all.length){$('rl').innerHTML=$('cl').innerHTML=`<div class="empty">${L('ابھی کوئی رسید محفوظ نہیں۔','No receipts saved yet.','لا توجد إيصالات بعد.')}</div>`;tiles();return}
+ $('rl').innerHTML=`<table><thead><tr><th>${L('نمبر','No.','الرقم')}</th><th>${L('تاریخ','Date','التاريخ')}</th><th>${L('کلائنٹ','Client','العميل')}</th><th>${L('وصول','Received','المستلم')}</th><th>${L('باقی','Balance','المتبقي')}</th><th></th></tr></thead><tbody>`+
+  all.slice().reverse().map(r=>{const b=(+r.rTotal||0)-(+r.rPrev||0)-(+r.rNow||0);return `<tr><td class="n">HH-R-${esc(String(r.rNo).padStart(4,'0'))}</td><td class="n">${esc(dU(r.rDate))}</td><td>${esc(r.rName)}</td><td class="n">${esc(pkU(+r.rNow||0))}</td><td class="n" style="color:${b>0?'#c0392b':'#1f9d55'}">${esc(pkU(Math.max(b,0)))}</td><td style="white-space:nowrap"><button class="sm" data-open="${esc(r.rNo)}">${L('کھولیں','Open','فتح')}</button> <button class="sm alt" data-del="${esc(r.rNo)}">${L('مٹائیں','Delete','حذف')}</button></td></tr>`}).join('')+'</tbody></table>';
+ $('cl').innerHTML=`<table><thead><tr><th>${L('کلائنٹ','Client','العميل')}</th><th>${L('فون','Phone','الهاتف')}</th><th>${L('کل رقم','Total','الإجمالي')}</th><th>${L('کل وصول','Received','المستلم')}</th><th>${L('باقی','Balance','المتبقي')}</th></tr></thead><tbody>`+
+  E.map(e=>{const b=e.t-e.p;return `<tr><td>${esc(e.n)}</td><td class="n">${esc(e.ph||'—')}</td><td class="n">${esc(pkU(e.t))}</td><td class="n">${esc(pkU(e.p))}</td><td class="n" style="color:${b>0?'#c0392b':'#1f9d55'};font-weight:700">${esc(pkU(Math.max(b,0)))}</td></tr>`}).join('')+'</tbody></table>';tiles()}
+let delArm=null;
+$('rl').addEventListener('click',e=>{const op=e.target.dataset.open,dl=e.target.dataset.del;
+ if(op){const r=recs().find(x=>x.rNo===op);if(r){rSet(r);typeTouched=true;rRender();tab('r');drawReceipt(true)}}
+ if(dl){if(delArm!==dl){delArm=dl;e.target.textContent=L('پکا؟ دوبارہ دبائیں','Sure? Tap again','متأكد؟ اضغط مجددًا');setTimeout(()=>{delArm=null;ledger()},3000);return}store.set('hhReceipts',recs().filter(x=>x.rNo!==dl));delArm=null;ledger()}});
+
+/* ---------- 6. templates ---------- */
+const tpls=()=>store.get('hhTemplates',{});
+function tpUI(){const T0=tpls(),k=Object.keys(T0);if(!k.length){$('tpT').innerHTML=`<div class="empty">${L('ابھی کوئی سانچہ محفوظ نہیں۔','No templates yet.','لا قوالب بعد.')}</div>`;tiles();return}
+ $('tpT').innerHTML=`<table><thead><tr><th>${L('نام','Name','الاسم')}</th><th>${L('ہوٹل','Hotels','الفنادق')}</th><th></th></tr></thead><tbody>`+k.map(n=>`<tr><td><b>${esc(n)}</b></td><td>${esc((T0[n].H||[]).filter(h=>+h.n).map(h=>CITY[h.c][LI()]+' '+h.n).join(' + '))}</td><td style="white-space:nowrap"><button class="sm" data-tload="${esc(n)}">${L('لوڈ کریں','Load','تحميل')}</button> <button class="sm alt" data-tdel="${esc(n)}">${L('مٹائیں','Delete','حذف')}</button></td></tr>`).join('')+'</tbody></table>';tiles()}
+$('tpSave').addEventListener('click',()=>{const n=$('tpName').value.trim();if(!n){$('msgT').textContent=L('پہلے سانچے کا نام لکھیں۔','Enter a template name first.','أدخل اسم القالب.');return}
+ const st=getState();CLIENTK.forEach(k=>delete st[k]);const T0=tpls();T0[n]={st,H:JSON.parse(JSON.stringify(H))};store.set('hhTemplates',T0);$('msgT').textContent=L('"'+n+'" محفوظ ہو گیا۔','"'+n+'" saved.','تم حفظ "'+n+'".');tpUI()});
+let tArm=null;$('tpT').addEventListener('click',e=>{const ld=e.target.dataset.tload,dl=e.target.dataset.tdel,T0=tpls();
+ if(ld&&T0[ld]){putState(T0[ld].st);H=JSON.parse(JSON.stringify(T0[ld].H));hotelsUI();render();tab('q');$('msgQ').textContent=L('سانچہ "'+ld+'" لوڈ ہو گیا — کلائنٹ کی تفصیل لکھیں۔','Template "'+ld+'" loaded — enter client details.','تم تحميل "'+ld+'".')}
+ if(dl){if(tArm!==dl){tArm=dl;e.target.textContent=L('پکا؟','Sure?','متأكد؟');setTimeout(()=>{tArm=null;tpUI()},3000);return}delete T0[dl];store.set('hhTemplates',T0);tArm=null;tpUI()}});
+
+/* ---------- 7. backup & cloud ---------- */
+const HUBK=['hhUmrahCalc','hhHotels','hhReceipts','hhHotelLib','hhTemplates','hhUiLang','hhSlipLang','hhCo','hhCRM','hhAgents','hhLedger','hhOpening','hhQuotes','hhRates','hhLists'];
+const allKeys=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^hh/i.test(k))o[k]=localStorage.getItem(k)}return o};
+let DL=null,cloud={db:null,uid:null},cT;
+function cloudSay(t,ok){$('cloudS').textContent=t;$('cloudS').style.color=ok?'#1f9d55':''}
+function cloudSoon(){if(!cloud.db)return;clearTimeout(cT);cT=setTimeout(cloudSave,2500)}
+async function cloudSave(){if(!cloud.db)return false;const keys={};HUBK.forEach(k=>{const x=localStorage.getItem(k);if(x!=null)keys[k]=x});
+ try{await cloud.db.collection('data/users/'+cloud.uid).doc('hub').set({t:Date.now(),keys});cloudSay(L('✓ اکاؤنٹ میں محفوظ','✓ Saved to account','✓ محفوظ في الحساب')+' — '+new Date().toLocaleTimeString(),true);return true}catch(e){cloudSay(L('اکاؤنٹ میں محفوظ نہیں ہو سکا','Could not save to account','تعذّر الحفظ في الحساب'));return false}}
+function mergeCloud(keys,force){if(!keys)return;const get=k=>{try{return JSON.parse(keys[k])}catch(e){return null}};
+ const cr=get('hhReceipts')||[],lr=recs(),seen=new Set(lr.map(r=>r.rNo));cr.forEach(r=>{if(!seen.has(r.rNo))lr.push(r)});try{localStorage.setItem('hhReceipts',JSON.stringify(lr))}catch(e){}
+ const cl=get('hhHotelLib')||[],ll=lib();cl.forEach(h=>{if(!ll.some(x=>x.c===h.c&&x.name===h.name))ll.push(h)});try{localStorage.setItem('hhHotelLib',JSON.stringify(ll))}catch(e){}
+ const ct=get('hhTemplates')||{},lt=tpls();try{localStorage.setItem('hhTemplates',JSON.stringify(Object.assign({},ct,lt)))}catch(e){}
+ const byId=(k,cur)=>{const c0=get(k)||[],ids=new Set(cur.map(x=>x.id));c0.forEach(x=>{if(!ids.has(x.id))cur.push(x)});try{localStorage.setItem(k,JSON.stringify(cur))}catch(e){}};byId('hhCRM',crm());byId('hhLedger',ledg());
+ ['hhAgents','hhOpening','hhQuotes','hhRates','hhLists'].forEach(k=>{if(keys[k]&&(force||!localStorage.getItem(k)))try{localStorage.setItem(k,keys[k])}catch(e){}});
+ if(force||!localStorage.getItem('hhUmrahCalc')){['hhUmrahCalc','hhHotels'].forEach(k=>{if(keys[k])try{localStorage.setItem(k,keys[k])}catch(e){}});load();H=store.get('hhHotels',null)||HDEF()}
+ hotelsUI();render();ledger();libUI();tpUI();crmSelects();crmUI();accSelects();accUI()}
+async function cloudLoad(force){if(!cloud.db)return;try{const d=await cloud.db.collection('data/users/'+cloud.uid).doc('hub').get();const x=d&&(typeof d.data==='function'?d.data():d.data||d);if(x&&x.keys){mergeCloud(x.keys,force);cloudSay(L('✓ اکاؤنٹ سے جڑا ہوا','✓ Connected to account','✓ متصل بالحساب'),true)}else cloudSay(L('✓ اکاؤنٹ سے جڑا ہوا (ابھی خالی)','✓ Connected (empty so far)','✓ متصل (فارغ)'),true)}catch(e){cloudSay(L('اکاؤنٹ سے لانے میں مسئلہ','Could not read account','تعذّر القراءة من الحساب'))}}
+cloudSay(L('اکاؤنٹ سے جوڑا جا رہا ہے…','Connecting to account…','جارٍ الاتصال بالحساب…'));
+if(window.claude&&claude.use){Promise.all([claude.use('db'),claude.use('user')]).then(async([db,u])=>{if(!db||!u||!u.id){cloudSay(L('اکاؤنٹ بیک اپ اس جگہ دستیاب نہیں — فائل بیک اپ استعمال کریں','Account backup not available here — use the backup file','غير متاح هنا — استخدم ملف النسخة'));return}
+ const id=await u.id();if(!id)return;cloud={db,uid:id};await cloudLoad(false)}).catch(()=>cloudSay(L('اکاؤنٹ بیک اپ دستیاب نہیں','Account backup unavailable','غير متاح')));
+ claude.use('downloads').then(d=>{DL=d;document.querySelectorAll('.dl').forEach(b=>b.hidden=!d)}).catch(()=>{})}
+else cloudSay(L('اکاؤنٹ بیک اپ دستیاب نہیں — فائل بیک اپ استعمال کریں','Account backup unavailable — use the backup file','غير متاح — استخدم الملف'));
+$('cSave').addEventListener('click',async()=>{if(!cloud.db){$('msgB').textContent=L('اکاؤنٹ دستیاب نہیں۔','Account not available.','الحساب غير متاح.');return}if(await cloudSave())$('msgB').textContent=L('اکاؤنٹ میں محفوظ ہو گیا۔','Saved to account.','تم الحفظ.')});
+$('cLoad').addEventListener('click',()=>cloudLoad(true).then(()=>$('msgB').textContent=L('اکاؤنٹ سے ڈیٹا واپس آ گیا۔','Data brought back from account.','تم الاسترجاع.')));
+const backupText=()=>JSON.stringify({app:'HH-Agency',v:1,t:new Date().toISOString(),keys:allKeys()});
+$('bDown').addEventListener('click',async()=>{const name='HH-Agency-Backup-'+today()+'.json';
+ if(DL){try{await DL.save({filename:name,data:backupText()});$('msgB').textContent=L('بیک اپ فائل محفوظ ہو گئی۔','Backup file saved.','تم حفظ الملف.');return}catch(e){if(e&&e.code==='declined'){$('msgB').textContent=L('ڈاؤن لوڈ منسوخ ہو گیا۔','Download cancelled.','أُلغي التنزيل.');return}}}
+ $('bText').value=backupText();$('msgB').textContent=L('ڈاؤن لوڈ یہاں نہیں ہو سکا — بیک اپ ٹیکسٹ نیچے خانے میں ہے، "کاپی" دبا کر واٹس ایپ پر خود کو بھیج دیں۔','Download not possible here — the backup text is in the box below; copy it.','التنزيل غير ممكن — النص في المربع أدناه.')});
+$('bCopy').addEventListener('click',async()=>{const t=backupText();$('bText').value=t;try{await navigator.clipboard.writeText(t);$('msgB').textContent=L('بیک اپ کاپی ہو گیا — واٹس ایپ پر خود کو بھیج دیں۔','Backup copied — send it to yourself on WhatsApp.','تم النسخ.')}catch(e){$('msgB').textContent=L('ٹیکسٹ خانے میں ہے، خود کاپی کر لیں۔','The text is in the box — copy it yourself.','النص في المربع.')}});
+$('bFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('bText').value=t;$('msgB').textContent=L('فائل پڑھ لی — اب "بیک اپ واپس لگائیں" دبائیں۔','File read — now press Restore.','تمت القراءة — اضغط استرجاع.')})});
+let bArm=false;$('bRestore').addEventListener('click',e=>{let d;try{d=JSON.parse($('bText').value)}catch(x){$('msgB').textContent=L('یہ درست بیک اپ نہیں۔','This is not a valid backup.','نسخة غير صالحة.');return}
+ if(!d||!d.keys){$('msgB').textContent=L('یہ درست بیک اپ نہیں۔','This is not a valid backup.','نسخة غير صالحة.');return}
+ if(!bArm){bArm=true;e.target.textContent=L('موجودہ ڈیٹا بدل جائے گا — دوبارہ دبائیں','This replaces current data — tap again','سيستبدل البيانات — اضغط مجددًا');setTimeout(()=>{bArm=false;applyUi()},4000);return}
+ Object.entries(d.keys).forEach(([k,x])=>{try{localStorage.setItem(k,x)}catch(err){}});$('msgB').textContent=L('بیک اپ لگ گیا — صفحہ دوبارہ کھل رہا ہے…','Restored — reloading…','تم الاسترجاع…');cloudSave().finally(()=>setTimeout(()=>location.reload(),600))});
+document.querySelectorAll('.dl').forEach(b=>b.addEventListener('click',async()=>{const x=CV[b.dataset.img];if(!x||!DL)return;const blob=await new Promise(r=>x.cv.toBlob(r,'image/jpeg',.93));try{await DL.save({filename:x.name+'.jpg',data:blob})}catch(e){}}));
+
+/* ---------- CRM (HH Travel CRM, inside Zaair-ul-Haramain) ---------- */
+const crm=()=>store.get('hhCRM',[]);
+const opt=(arr,sel)=>arr.map(x=>`<option value="${x[0]}"${x[0]===sel?' selected':''}>${x[1][LI()]}</option>`).join('');
+const CDEF={statuses:['New Query','Pending','Follow-up','Client Will Confirm','Confirmed','Ticket Purchased','Cancelled'],services:['Umrah Package','Visa','Air Ticket','Tour Package','Hotel','Other'],sources:['Facebook','WhatsApp','Walk-in','Phone Call','Reference','TikTok','Instagram','Other'],users:{}};
+const CUR={'New Query':'نئی انکوائری','Pending':'زیرِ التوا','Follow-up':'فالو اپ','Client Will Confirm':'کلائنٹ کنفرم کرے گا','Confirmed':'کنفرم','Ticket Purchased':'ٹکٹ جاری','Cancelled':'منسوخ','Umrah Package':'عمرہ پیکج','Visa':'ویزا','Air Ticket':'ایئر ٹکٹ','Tour Package':'ٹور پیکج','Hotel':'ہوٹل','Other':'دوسرا','Facebook':'فیس بک','WhatsApp':'واٹس ایپ','Walk-in':'دفتر آئے','Phone Call':'فون کال','Reference':'ریفرنس','TikTok':'ٹک ٹاک','Instagram':'انسٹاگرام'};
+const CAR={'New Query':'استفسار جديد','Pending':'معلق','Follow-up':'متابعة','Client Will Confirm':'العميل سيؤكد','Confirmed':'مؤكد','Ticket Purchased':'صدرت التذكرة','Cancelled':'ملغى','Umrah Package':'باقة عمرة','Visa':'تأشيرة','Air Ticket':'تذكرة طيران','Tour Package':'باقة سياحية','Hotel':'فندق','Other':'أخرى','Walk-in':'زيارة المكتب','Phone Call':'اتصال','Reference':'توصية'};
+const tw=x=>UL==='ur'?(CUR[x]||x):UL==='ar'?(CAR[x]||x):x;
+const CLOSED=['Confirmed','Ticket Purchased','Cancelled'];
+const SCOL=['#2f6fd6','#8a8f9c','#c98a0b','#7b4fc9','#1f9d55','#0e8a7a','#c0392b'];
+const scol=s=>SCOL[Math.max(0,CR.cfg.statuses.indexOf(s))%SCOL.length];
+const CR={mode:'local',db:null,user:null,uid:'me',admin:true,active:true,cfg:JSON.parse(JSON.stringify(CDEF)),items:[],view:'dash',cur:null,edit:null,filt:{q:'',st:'',sv:'',ag:''},names:{},vault:null,vkey:null,vT:null,cust:null,month:today().slice(0,7)};
+const agName=id=>id?(CR.cfg.users[id]&&CR.cfg.users[id].name)||CR.names[id]||(id==='me'?L('میں','Me','أنا'):L('ایجنٹ','Agent','موظف')):'—';
+const nowTs=()=>new Date().toISOString();
+const tsU=t=>t?new Date(t).toLocaleString(UL==='en'?'en-GB':UL==='ar'?'ar-u-nu-latn':'ur-PK-u-nu-latn',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const crmOpen=q=>!CLOSED.includes(q.Status);
+const crmDueQ=q=>q.NextFollowUp&&q.NextFollowUp<=today()&&crmOpen(q);
+const pk92=p=>{let x=String(p||'').replace(/\D/g,'');if(x.startsWith('0'))x='92'+x.slice(1);return x};
+/* data layer */
+async function crmInit(){
+ if(window.claude&&claude.use){try{const [db,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(db&&u){const id=await u.id();if(id){CR.mode='cloud';CR.db=db;CR.user=u;CR.uid=id;CR.admin=(await u.isOwner())||(await u.canEdit())}}}catch(e){}}
+ await crmLoad();if(window.ZH)ZH.setUser(CR.mode==='cloud'?agName(CR.uid):'',CR.admin?L('ایڈمن','Admin','مسؤول'):L('ایجنٹ','Agent','موظف'));if(CR.mode==='cloud'&&!CR.admin){if(window.ZH)ZH.only(['crm']);tab('crm')}}
+async function crmLoad(){
+ if(CR.mode==='cloud'){try{const c=await CR.db.doc('crmcfg/main').get();if(c.exists)CR.cfg=Object.assign(JSON.parse(JSON.stringify(CDEF)),c.data());else if(CR.admin){await CR.db.doc('crmcfg/main').set(CR.cfg)}}catch(e){}
+  if(!CR.cfg.users)CR.cfg.users={};
+  if(!CR.admin){const me=CR.cfg.users[CR.uid];CR.active=!!(me&&me.active!==false)}
+  const uids=CR.admin?[...new Set([CR.uid,...Object.keys(CR.cfg.users)])]:[CR.uid],items=[];
+  await Promise.all(uids.map(async u=>{try{const s=await CR.db.collection('crm/'+u+'/q').get();s.docs.forEach(d=>{if(d.exists)items.push(Object.assign({},d.data(),{_o:u}))})}catch(e){}}));
+  CR.items=items;
+  try{const ps=await CR.user.profiles([...new Set(items.map(q=>q.AssignedTo).concat(Object.keys(CR.cfg.users),[CR.uid]))]);Object.entries(ps).forEach(([k,p])=>{if(p.name)CR.names[k]=p.name})}catch(e){}
+  if(CR.admin&&!items.length&&crm().length)await crmMigrateOld();
+ }else{CR.cfg=Object.assign(JSON.parse(JSON.stringify(CDEF)),store.get('hhCrmCfg',{}));CR.items=store.get('hhCRM2',[]);if(!CR.items.length&&crm().length)await crmMigrateOld()}
+ CR.items.sort((a,b)=>(b.CreatedAt||'')<(a.CreatedAt||'')?-1:1);crmUI()}
+async function crmNextId(){if(CR.mode==='cloud'){const ref=CR.db.doc('crmctr/main');try{for(let t=0;t<5;t++){const a=await ref.acquire({holder:CR.uid,ttlMs:4000});if(a.acquired){const s=await ref.get();const n=((s.exists&&s.data().n)||1000)+1;await ref.set({n});return 'Q'+n}await new Promise(r=>setTimeout(r,500))}}catch(e){}return 'Q'+(Date.now()%100000)}
+ const n=(store.get('hhCrmCtr',1000))+1;store.set('hhCrmCtr',n);return 'Q'+n}
+async function crmPut(q,oldOwner){q.UpdatedAt=nowTs();const owner=q.AssignedTo||CR.uid;
+ if(CR.mode==='cloud'){const clean=JSON.parse(JSON.stringify(q));delete clean._o;await CR.db.doc('crm/'+owner+'/q/'+q.ID).set(clean);if(oldOwner&&oldOwner!==owner)await CR.db.doc('crm/'+oldOwner+'/q/'+q.ID).delete();q._o=owner}
+ else{const all=store.get('hhCRM2',[]),i=all.findIndex(x=>x.ID===q.ID);if(i>=0)all[i]=q;else all.unshift(q);store.set('hhCRM2',all)}
+ const i=CR.items.findIndex(x=>x.ID===q.ID);if(i>=0)CR.items[i]=q;else CR.items.unshift(q)}
+async function crmDel(q){if(CR.mode==='cloud')await CR.db.doc('crm/'+(q._o||q.AssignedTo)+'/q/'+q.ID).delete();else store.set('hhCRM2',store.get('hhCRM2',[]).filter(x=>x.ID!==q.ID));CR.items=CR.items.filter(x=>x.ID!==q.ID)}
+async function crmSaveCfg(){if(CR.mode==='cloud')await CR.db.doc('crmcfg/main').set(CR.cfg);else store.set('hhCrmCfg',CR.cfg)}
+async function crmMigrateOld(){const old=crm();for(const o of old){const q={ID:await crmNextId(),CreatedAt:(o.created||today())+'T09:00:00Z',CustomerName:o.name,Mobile:o.phone||'',Service:'Umrah Package',Route:o.city||'',TravelDate:o.month||'',Source:'WhatsApp',Status:'New Query',AssignedTo:CR.uid,NextFollowUp:o.next||'',Remarks:'',CreatedBy:CR.uid,notes:(o.log||[]).map(l=>({t:l.d+'T09:00:00Z',u:CR.uid,n:l.t}))};await crmPut(q)}}
+const note=(q,n)=>{(q.notes=q.notes||[]).push({t:nowTs(),u:CR.uid,n})};
+/* views */
+const CV_=[['dash',['ڈیش بورڈ','Dashboard','لوحة التحكم']],['list',['انکوائریاں','Enquiries','الاستفسارات']],['fu',['فالو اپ','Follow-ups','المتابعات']],['cust',['کسٹمرز','Customers','العملاء']],['rep',['رپورٹس','Reports','التقارير']],['users',['یوزرز','Users','المستخدمون'],1],['vault',['آئی ڈیز و پاس ورڈ','IDs & passwords','المعرفات وكلمات المرور'],1],['set',['سیٹنگز','Settings','الإعدادات']]];
+function crmSelects(){}
+function crmForm(){}
+function crmUI(){const box=$('crmBody');if(!box)return;
+ if(!CR.active){box.innerHTML=`<div class="card empty">${L('آپ کا CRM اکاؤنٹ غیر فعال ہے یا ابھی شامل نہیں کیا گیا۔ ایڈمن سے رابطہ کریں۔','Your CRM account is inactive or not added yet. Contact the admin.','حسابك غير مفعل. تواصل مع المسؤول.')}</div>`;$('crmNav').innerHTML='';return}
+ const due=CR.items.filter(crmDueQ).length;
+ $('crmNav').innerHTML=CV_.filter(v=>!v[2]||CR.admin).map(([k,n])=>`<button class="${CR.view===k?'':'alt '}sm" data-cv="${k}">${n[LI()]}${k==='fu'&&due?` <span style="background:#c0392b;color:#fff;border-radius:10px;padding:0 7px;font-size:12px">🔔 ${due}</span>`:''}</button>`).join('')+`<button class="sm" data-cnew="1" style="margin-inline-start:auto">+ ${L('نئی انکوائری','New enquiry','استفسار جديد')}</button>`;
+ $('crmWho').textContent=(CR.mode==='cloud'?L('اکاؤنٹ: ','Signed in: ','الحساب: ')+agName(CR.uid)+' — '+(CR.admin?L('ایڈمن','Admin','مسؤول'):L('ایجنٹ','Agent','موظف')):L('اس براؤزر میں (اکاؤنٹ دستیاب نہیں)','This browser only (account not available)','هذا المتصفح فقط'));
+ const V={dash:vDash,list:vList,fu:vFu,cust:vCust,rep:vRep,users:vUsers,vault:vVault,set:vSet,form:vForm,det:vDet}[CR.view]||vDash;box.innerHTML='';V(box);tiles()}
+const card=(t,b)=>`<div class="card" style="margin-bottom:14px">${t?`<h3>${t}</h3>`:''}${b}</div>`;
+const stChip=s=>`<span style="color:#fff;background:${scol(s)};border-radius:12px;padding:2px 10px;font-size:13px;white-space:nowrap">${esc(tw(s))}</span>`;
+const waA=(m,name)=>`<a href="https://wa.me/${pk92(m)}?text=${encodeURIComponent('Assalam o Alaikum '+(name||'')+',')}" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;border-radius:18px;background:#1f9d55;color:#fff;text-decoration:none;font-weight:700;padding:0 10px">WA</a>`;
+const callA=m=>`<a href="tel:${esc(String(m||'').replace(/[^\d+]/g,''))}" style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;border-radius:18px;background:#2f6fd6;color:#fff;text-decoration:none;padding:0 10px">☎</a>`;
+function qTable(list,showAg){if(!list.length)return `<div class="empty">${L('کوئی انکوائری نہیں۔','No enquiries.','لا استفسارات.')}</div>`;
+ const rows=list.slice(0,500);
+ return `<div class="scroll wide-only"><table><thead><tr><th>#</th><th>${L('کسٹمر','Customer','العميل')}</th><th>${L('موبائل','Mobile','الجوال')}</th><th>${L('سروس','Service','الخدمة')}</th><th>${L('روٹ','Route','المسار')}</th><th>${L('سفر کی تاریخ','Travel date','تاريخ السفر')}</th><th>${L('اسٹیٹس','Status','الحالة')}</th>${showAg?`<th>${L('ایجنٹ','Agent','الموظف')}</th>`:''}<th>${L('اگلا فالو اپ','Next follow-up','المتابعة')}</th><th></th></tr></thead><tbody>`+
+ rows.map(q=>`<tr data-qid="${esc(q.ID)}" style="cursor:pointer"><td class="n">${esc(q.ID)}</td><td><b>${esc(q.CustomerName)}</b></td><td class="n">${esc(q.Mobile||'')}</td><td>${esc(tw(q.Service||''))}</td><td>${esc(q.Route||'')}</td><td>${esc(q.TravelDate||'')}</td><td>${stChip(q.Status)}</td>${showAg?`<td>${esc(agName(q.AssignedTo))}</td>`:''}<td class="n" style="${crmDueQ(q)?'color:#c0392b;font-weight:700':''}">${q.NextFollowUp?esc(dU(q.NextFollowUp)):'—'}</td><td>${q.Mobile?waA(q.Mobile,q.CustomerName):''}</td></tr>`).join('')+'</tbody></table></div>'+
+ `<div class="narrow-only">`+rows.map(q=>`<div class="card" data-qid="${esc(q.ID)}" style="margin-bottom:8px;border-inline-start:6px solid ${scol(q.Status)};cursor:pointer;display:flex;gap:10px;align-items:center"><div style="flex:1"><b>${esc(q.CustomerName)}</b> <span class="note">${esc(q.ID)}</span><br><span class="note">${esc(tw(q.Service||''))}${q.Route?' • '+esc(q.Route):''}${q.TravelDate?' • '+esc(q.TravelDate):''}</span><br>${stChip(q.Status)} <span class="note" style="${crmDueQ(q)?'color:#c0392b;font-weight:700':''}">${q.NextFollowUp?'⏰ '+esc(dU(q.NextFollowUp)):''}</span>${showAg?`<span class="note"> • ${esc(agName(q.AssignedTo))}</span>`:''}</div>${q.Mobile?waA(q.Mobile,q.CustomerName)+' '+callA(q.Mobile):''}</div>`).join('')+'</div>'}
+function vDash(b){const td=today(),m=td.slice(0,7),I=CR.items;
+ const kc=[[L('آج کی انکوائریاں','Today\'s enquiries','استفسارات اليوم'),I.filter(q=>(q.CreatedAt||'').slice(0,10)===td).length,''],[L('باقی فالو اپ','Pending follow-ups','متابعات مستحقة'),I.filter(crmDueQ).length,'due'],[L('اس مہینے کی انکوائریاں','This month\'s enquiries','استفسارات الشهر'),I.filter(q=>(q.CreatedAt||'').slice(0,7)===m).length,''],[L('اس مہینے کنفرم','Confirmed this month','مؤكدة هذا الشهر'),I.filter(q=>(q.CreatedAt||'').slice(0,7)===m&&['Confirmed','Ticket Purchased'].includes(q.Status)).length,'ok']];
+ let h=`<div class="sum" style="margin:0 0 14px">${kc.map(([t,n,c])=>`<div class="${c}">${t}<b>${n}</b></div>`).join('')}</div>`;
+ h+=card(L('آج اور پچھلے فالو اپ','Today\'s & overdue follow-ups','المتابعات اليوم والسابقة'),qTable(I.filter(crmDueQ).sort((a,b)=>a.NextFollowUp<b.NextFollowUp?-1:1),CR.admin));
+ h+=card(L('اسٹیٹس کا خلاصہ','Status summary','ملخص الحالات'),`<div class="btns" style="margin:0">${CR.cfg.statuses.map(s=>`<button class="alt sm" data-stf="${esc(s)}" style="border-color:${scol(s)}">${esc(tw(s))}: <b>${I.filter(q=>q.Status===s).length}</b></button>`).join('')}</div>`);
+ if(CR.admin)h+=card(L('ایجنٹس کی کارکردگی','Agent performance','أداء الموظفين'),agTable(I));
+ h+=card(L('تازہ انکوائریاں','Latest enquiries','أحدث الاستفسارات'),qTable(I.slice(0,10),CR.admin));b.innerHTML=h}
+function agTable(I){const by={};I.forEach(q=>{const k=q.AssignedTo||'—',e=by[k]||(by[k]={t:0,c:0,o:0,x:0});e.t++;if(['Confirmed','Ticket Purchased'].includes(q.Status))e.c++;else if(q.Status==='Cancelled')e.x++;else e.o++});
+ const E=Object.entries(by);if(!E.length)return `<div class="empty">—</div>`;
+ return `<div class="scroll"><table><thead><tr><th>${L('ایجنٹ','Agent','الموظف')}</th><th>${L('کل','Total','الكل')}</th><th>${L('کنفرم','Confirmed','مؤكد')}</th><th>${L('جاری','Open','جارٍ')}</th><th>${L('منسوخ','Cancelled','ملغى')}</th><th>${L('کامیابی','Success','النجاح')}</th></tr></thead><tbody>`+E.map(([k,e])=>`<tr><td>${esc(agName(k))}</td><td class="n">${e.t}</td><td class="n" style="color:#1f9d55">${e.c}</td><td class="n">${e.o}</td><td class="n" style="color:#c0392b">${e.x}</td><td class="n"><b>${e.t?Math.round(e.c*100/e.t):0}%</b></td></tr>`).join('')+'</tbody></table></div>'}
+function crmFiltered(){const f=CR.filt,q0=f.q.trim().toLowerCase();return CR.items.filter(q=>(!q0||[q.CustomerName,q.Mobile,q.Route,q.Remarks,q.Source,q.ID].join(' ').toLowerCase().includes(q0))&&(!f.st||q.Status===f.st)&&(!f.sv||q.Service===f.sv)&&(!f.ag||q.AssignedTo===f.ag))}
+function vList(b){const f=CR.filt,opt2=(arr,sel,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option value="${esc(x)}"${x===sel?' selected':''}>${esc(tw(x))}</option>`).join('');
+ b.innerHTML=card('',`<div class="f c4"><div class="full"><label>${L('تلاش (نام، موبائل، روٹ، ریمارکس، ذریعہ یا نمبر)','Search (name, mobile, route, remarks, source or number)','بحث')}</label><input id="cfq" value="${esc(f.q)}"></div>
+ <div><label>${L('اسٹیٹس','Status','الحالة')}</label><select id="cfs">${opt2(CR.cfg.statuses,f.st,L('سب','All','الكل'))}</select></div><div><label>${L('سروس','Service','الخدمة')}</label><select id="cfv">${opt2(CR.cfg.services,f.sv,L('سب','All','الكل'))}</select></div>
+ ${CR.admin?`<div><label>${L('ایجنٹ','Agent','الموظف')}</label><select id="cfa"><option value="">${L('سب','All','الكل')}</option>${[...new Set(CR.items.map(q=>q.AssignedTo).concat(Object.keys(CR.cfg.users)))].filter(Boolean).map(k=>`<option value="${esc(k)}"${k===f.ag?' selected':''}>${esc(agName(k))}</option>`).join('')}</select></div>`:''}</div>`)+`<div id="cfres">${qTable(crmFiltered(),CR.admin)}</div>`;
+ const upd=()=>{f.q=$('cfq').value;f.st=$('cfs').value;f.sv=$('cfv').value;f.ag=$('cfa')?$('cfa').value:'';$('cfres').innerHTML=qTable(crmFiltered(),CR.admin)};['cfq','cfs','cfv','cfa'].forEach(id=>{if($(id))$(id).addEventListener('input',upd)})}
+function vFu(b){b.innerHTML=card(L('فالو اپ — آج یا اس سے پہلے کے (کھلی انکوائریاں)','Follow-ups due today or earlier (open enquiries)','المتابعات المستحقة'),qTable(CR.items.filter(crmDueQ).sort((a,b)=>a.NextFollowUp<b.NextFollowUp?-1:1),CR.admin))}
+function vCust(b){const by={};CR.items.forEach(q=>{const k=pk92(q.Mobile)||('n:'+(q.CustomerName||'').toLowerCase());const e=by[k]||(by[k]={n:q.CustomerName,m:q.Mobile,list:[]});e.list.push(q)});
+ const E=Object.entries(by).map(([k,e])=>{e.k=k;e.list.sort((a,b)=>(b.CreatedAt||'')<(a.CreatedAt||'')?-1:1);return e});
+ if(CR.cust){const e=by[CR.cust];if(e){b.innerHTML=card(esc(e.n)+` <span class="note" dir="ltr">${esc(e.m||'')}</span>`,`<div class="btns" style="margin-top:0"><button class="alt sm" data-ccback="1">← ${L('سب کسٹمرز','All customers','كل العملاء')}</button><button class="sm" data-cnewfor="${esc(e.k)}">+ ${L('اس کسٹمر کی نئی انکوائری','New enquiry for this customer','استفسار جديد لهذا العميل')}</button>${e.m?waA(e.m,e.n)+' '+callA(e.m):''}</div>`+qTable(e.list,CR.admin));return}CR.cust=null}
+ b.innerHTML=card('',`<label>${L('تلاش (نام یا موبائل)','Search (name or mobile)','بحث')}</label><input id="ccq">`)+`<div id="ccres"></div>`;
+ const draw=()=>{const q0=$('ccq').value.trim().toLowerCase(),L0=E.filter(e=>!q0||((e.n||'')+' '+(e.m||'')).toLowerCase().includes(q0));
+  $('ccres').innerHTML=L0.length?`<div class="scroll"><table><thead><tr><th>${L('نام','Name','الاسم')}</th><th>${L('موبائل','Mobile','الجوال')}</th><th>${L('کل انکوائریاں','Enquiries','الاستفسارات')}</th><th>${L('کنفرم','Confirmed','مؤكد')}</th><th>${L('آخری انکوائری','Last enquiry','آخر استفسار')}</th><th>${L('آخری اسٹیٹس','Last status','آخر حالة')}</th><th></th></tr></thead><tbody>`+L0.map(e=>`<tr data-cust="${esc(e.k)}" style="cursor:pointer"><td><b>${esc(e.n)}</b></td><td class="n">${esc(e.m||'')}</td><td class="n">${e.list.length}</td><td class="n">${e.list.filter(q=>['Confirmed','Ticket Purchased'].includes(q.Status)).length}</td><td class="n">${esc(tsU(e.list[0].CreatedAt))}</td><td>${stChip(e.list[0].Status)}</td><td>${e.m?waA(e.m,e.n):''}</td></tr>`).join('')+'</tbody></table></div>':`<div class="empty card">${L('کوئی کسٹمر نہیں۔','No customers.','لا عملاء.')}</div>`};
+ $('ccq').addEventListener('input',draw);draw()}
+function bars(title,obj){const E=Object.entries(obj).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...E.map(e=>e[1]));
+ return card(title,E.length?E.map(([k,n])=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="width:38%;font-size:14px">${esc(tw(k))}</span><span style="flex:1;background:var(--bg);border-radius:6px;height:22px;overflow:hidden"><span style="display:block;height:100%;width:${n*100/mx}%;background:linear-gradient(90deg,#0b2350,#c9a13b)"></span></span><b style="min-width:28px;text-align:end;font-family:Poppins">${n}</b></div>`).join(''):`<div class="empty">—</div>`)}
+function vRep(b){const I=CR.items.filter(q=>(q.CreatedAt||'').slice(0,7)===CR.month),c=['Confirmed','Ticket Purchased'],cnt=k=>{const o={};I.forEach(q=>{o[q[k]||'—']=(o[q[k]||'—']||0)+1});return o};
+ const tot=I.length,cf=I.filter(q=>c.includes(q.Status)).length,cx=I.filter(q=>q.Status==='Cancelled').length;
+ b.innerHTML=card('',`<div class="f"><div><label>${L('مہینہ چنیں','Pick month','اختر الشهر')}</label><input type="month" id="crm_m" value="${esc(CR.month)}"></div></div>`)+
+ `<div class="sum" style="margin:0 0 14px"><div>${L('کل انکوائریاں','Total','الكل')}<b>${tot}</b></div><div class="ok">${L('کنفرم','Confirmed','مؤكد')}<b>${cf}</b></div><div class="due">${L('منسوخ','Cancelled','ملغى')}<b>${cx}</b></div><div>${L('کامیابی کی شرح','Success rate','نسبة النجاح')}<b>${tot?Math.round(cf*100/tot):0}%</b></div></div>`+
+ `<div class="grid">${bars(L('اسٹیٹس کے لحاظ سے','By status','حسب الحالة'),cnt('Status'))}${bars(L('ذریعے کے لحاظ سے','By source','حسب المصدر'),cnt('Source'))}</div>`+bars(L('سروس کے لحاظ سے','By service','حسب الخدمة'),cnt('Service'))+card(L('ایجنٹس','Agents','الموظفون'),agTable(I));
+ $('crm_m').addEventListener('change',e=>{CR.month=e.target.value||today().slice(0,7);crmUI()})}
+function vForm(b){const q=CR.edit?CR.items.find(x=>x.ID===CR.edit):null,pre=CR.prefill||{};CR.prefill=null;const v0=(k,d='')=>esc(q?q[k]||'':pre[k]||d);
+ const sel=(id,arr,cur)=>`<select id="${id}">${arr.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(tw(x))}</option>`).join('')}</select>`;
+ const users=[...new Set([CR.uid,...Object.keys(CR.cfg.users).filter(k=>CR.cfg.users[k].active!==false)])];
+ b.innerHTML=card(q?L('ترمیم: ','Edit: ','تعديل: ')+esc(q.ID):L('نئی انکوائری','New enquiry','استفسار جديد'),`<div class="f">
+ <div class="full"><label>${L('کسٹمر کا نام *','Customer name *','اسم العميل *')}</label><input id="fqN" value="${v0('CustomerName')}"></div>
+ <div><label>${L('موبائل نمبر','Mobile number','رقم الجوال')}</label><input id="fqM" class="ltr" inputmode="tel" value="${v0('Mobile')}"></div>
+ <div><label>${L('سروس','Service','الخدمة')}</label>${sel('fqS',CR.cfg.services,q?q.Service:CR.cfg.services[0])}</div>
+ <div><label>${L('ذریعہ / ریفرنس','Source / reference','المصدر')}</label><input id="fqSrc" list="crmSrcL" value="${v0('Source')}"><datalist id="crmSrcL">${CR.cfg.sources.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
+ <div><label>${L('روٹ / تفصیل','Route / details','المسار / التفاصيل')}</label><input id="fqR" placeholder="LHE-JED-LHE" value="${v0('Route')}"></div>
+ <div><label>${L('سفر کی تاریخ','Travel date','تاريخ السفر')}</label><input id="fqT" value="${v0('TravelDate')}"></div>
+ <div><label>${L('اگلا فالو اپ','Next follow-up','المتابعة القادمة')}</label><input id="fqF" type="date" value="${v0('NextFollowUp')}"></div>
+ <div><label>${L('اسٹیٹس','Status','الحالة')}</label>${sel('fqSt',CR.cfg.statuses,q?q.Status:CR.cfg.statuses[0])}</div>
+ ${CR.admin?`<div><label>${L('ایجنٹ','Agent','الموظف')}</label><select id="fqA">${users.map(k=>`<option value="${esc(k)}"${(q?q.AssignedTo:CR.uid)===k?' selected':''}>${esc(agName(k))}</option>`).join('')}</select></div>`:''}
+ <div class="full"><label>${L('ریمارکس','Remarks','ملاحظات')}</label><textarea id="fqRm" rows="3">${v0('Remarks')}</textarea></div></div>
+ <div class="btns"><button id="fqSave">${L('محفوظ کریں','Save','حفظ')}</button><button class="alt" data-cv="${q?'det':'list'}">${L('واپس','Back','رجوع')}</button></div><p class="msg" id="fqMsg"></p>`);
+ $('fqSave').addEventListener('click',async()=>{const nm=$('fqN').value.trim();if(!nm){$('fqMsg').textContent=L('کسٹمر کا نام ضروری ہے۔','Customer name is required.','اسم العميل مطلوب.');return}
+  $('fqSave').disabled=true;try{const old=q?Object.assign({},q):null,o=q||{ID:await crmNextId(),CreatedAt:nowTs(),CreatedBy:CR.uid,notes:[]};
+  Object.assign(o,{CustomerName:nm,Mobile:$('fqM').value.trim(),Service:$('fqS').value,Source:$('fqSrc').value.trim(),Route:$('fqR').value.trim(),TravelDate:$('fqT').value.trim(),NextFollowUp:$('fqF').value,Status:$('fqSt').value,Remarks:$('fqRm').value.trim(),AssignedTo:CR.admin&&$('fqA')?$('fqA').value:(q?q.AssignedTo:CR.uid)});
+  if(!old)note(o,L('انکوائری بنی','Enquiry created','أُنشئ الاستفسار'));else{if(old.Status!==o.Status)note(o,L('اسٹیٹس: ','Status: ','الحالة: ')+old.Status+' → '+o.Status);if(old.AssignedTo!==o.AssignedTo)note(o,L('ایجنٹ بدلا: ','Agent changed: ','تغيير الموظف: ')+agName(old.AssignedTo)+' → '+agName(o.AssignedTo))}
+  await crmPut(o,old&&old.AssignedTo);CR.cur=o.ID;CR.view='det';crmUI()}catch(e){$('fqMsg').textContent=L('محفوظ نہیں ہو سکا: ','Could not save: ','تعذر الحفظ: ')+(e&&e.code||e)}$('fqSave')&&($('fqSave').disabled=false)})}
+function vDet(b){const q=CR.items.find(x=>x.ID===CR.cur);if(!q){CR.view='list';return crmUI()}
+ const row=(a,c)=>`<tr><td style="color:var(--mut);width:38%">${a}</td><td>${c}</td></tr>`;
+ b.innerHTML=card(esc(q.CustomerName)+` <span class="note">${esc(q.ID)}</span> `+stChip(q.Status),`<table>${row(L('موبائل','Mobile','الجوال'),'<span dir="ltr">'+esc(q.Mobile||'—')+'</span>')+row(L('سروس','Service','الخدمة'),esc(tw(q.Service||'—')))+row(L('روٹ','Route','المسار'),esc(q.Route||'—'))+row(L('سفر کی تاریخ','Travel date','تاريخ السفر'),esc(q.TravelDate||'—'))+row(L('ذریعہ','Source','المصدر'),esc(tw(q.Source||'—')))+row(L('ایجنٹ','Agent','الموظف'),esc(agName(q.AssignedTo)))+row(L('اگلا فالو اپ','Next follow-up','المتابعة'),q.NextFollowUp?esc(dU(q.NextFollowUp)):'—')+row(L('کب اور کس نے درج کی','Created','أُنشئ'),esc(tsU(q.CreatedAt))+' — '+esc(agName(q.CreatedBy)))+row(L('ریمارکس','Remarks','ملاحظات'),esc(q.Remarks||'—'))}</table>
+ <div class="btns">${q.Mobile?waA(q.Mobile,q.CustomerName)+' '+callA(q.Mobile):''}<button class="alt sm" data-cedit="${esc(q.ID)}">${L('ترمیم','Edit','تعديل')}</button><button class="alt sm" data-cquote="${esc(q.ID)}">${L('کوٹیشن بنائیں','Make quotation','إنشاء عرض')}</button>${CR.admin?`<button class="alt sm" data-cdel="${esc(q.ID)}">${L('حذف','Delete','حذف')}</button>`:''}<button class="alt sm" data-cv="list">← ${L('واپس','Back','رجوع')}</button></div>`)+
+ card(L('فوری اپڈیٹ','Quick update','تحديث سريع'),`<div class="f"><div><label>${L('اسٹیٹس','Status','الحالة')}</label><select id="quSt">${CR.cfg.statuses.map(s=>`<option value="${esc(s)}"${s===q.Status?' selected':''}>${esc(tw(s))}</option>`).join('')}</select></div><div><label>${L('اگلا فالو اپ','Next follow-up','المتابعة')}</label><input type="date" id="quF" value="${esc(q.NextFollowUp||'')}"></div><div class="full"><label>${L('کسٹمر سے کیا بات ہوئی؟','What was discussed with the customer?','ماذا دار مع العميل؟')}</label><textarea id="quN" rows="2"></textarea></div></div><div class="btns"><button id="quSave">${L('اپڈیٹ کریں','Update','تحديث')}</button></div><p class="msg" id="quMsg"></p>`)+
+ card(L('ہسٹری','History','السجل'),(q.notes||[]).length?'<ul style="padding-inline-start:18px;margin:0">'+(q.notes||[]).slice().reverse().map(n=>`<li style="margin:6px 0"><b>${esc(tsU(n.t))}</b> — ${esc(agName(n.u))}: ${esc(n.n)}</li>`).join('')+'</ul>':`<div class="empty">—</div>`);
+ $('quSave').addEventListener('click',async()=>{const o=Object.assign({},q),s=$('quSt').value,f=$('quF').value,n=$('quN').value.trim();if(s!==o.Status){note(o,L('اسٹیٹس: ','Status: ','الحالة: ')+o.Status+' → '+s);o.Status=s}if(f!==(o.NextFollowUp||'')){note(o,L('فالو اپ: ','Follow-up: ','المتابعة: ')+(f||'—'));o.NextFollowUp=f}if(n)note(o,n);
+  try{await crmPut(o);crmUI()}catch(e){$('quMsg').textContent=L('اپڈیٹ نہیں ہو سکا','Could not update','تعذر التحديث')}})}
+function vUsers(b){if(!CR.admin)return vDash(b);const U=CR.cfg.users;
+ b.innerHTML=card(L('یوزرز','Users','المستخدمون'),`<p class="note">${CR.mode==='cloud'?L('ایجنٹ اپنے Claude اکاؤنٹ سے لاگ اِن کرتا ہے۔ پہلے یہ سافٹ ویئر اسے "Contributor" بنا کر شیئر کریں (اوپر Share)، پھر یہاں اس کا نام ڈھونڈ کر شامل کریں۔ کسی کو ایڈمن بنانا ہو تو اسے "Editor" بنا کر شیئر کریں۔','Agents sign in with their own Claude account. First share this software with them as "Contributor" (Share at the top), then find and add them here. To make someone an admin, share as "Editor".','يسجل الموظف بحساب Claude. شارك البرنامج معه كـ Contributor ثم أضفه هنا.'):L('اکاؤنٹ دستیاب نہیں — یوزرز صرف اکاؤنٹ والے موڈ میں بنتے ہیں۔','Account not available — users work only in account mode.','الحساب غير متاح.')}</p>
+ ${CR.mode==='cloud'?`<div class="f"><div class="full"><label>${L('نیا یوزر (نام لکھ کر ڈھونڈیں)','Add user (search name)','إضافة مستخدم')}</label><input id="uSearch" autocomplete="off"></div></div><div id="uHits" class="btns" style="margin:6px 0"></div>`:''}
+ <div class="scroll"><table><thead><tr><th>${L('نام','Name','الاسم')}</th><th>${L('عہدہ','Role','الدور')}</th><th>${L('فعال','Active','نشط')}</th><th>${L('فون','Phone','الهاتف')}</th><th></th></tr></thead><tbody>`+Object.entries(U).map(([k,u])=>`<tr><td><input data-un="${esc(k)}" value="${esc(u.name||CR.names[k]||'')}"></td><td><select data-ur="${esc(k)}"><option value="agent"${u.role!=='admin'?' selected':''}>${L('ایجنٹ','Agent','موظف')}</option><option value="admin"${u.role==='admin'?' selected':''}>${L('ایڈمن','Admin','مسؤول')}</option></select></td><td><input type="checkbox" data-ua="${esc(k)}"${u.active!==false?' checked':''} style="width:22px;min-height:22px"></td><td><input data-up="${esc(k)}" class="ltr" value="${esc(u.phone||'')}"></td><td><button class="sm" data-usave="${esc(k)}">${L('محفوظ','Save','حفظ')}</button></td></tr>`).join('')+`</tbody></table></div><p class="msg" id="uMsg"></p>`);
+ if($('uSearch')){const s=$('uSearch'),go=async()=>{const hits=await CR.user.search(s.value);$('uHits').innerHTML=hits.filter(h=>!U[h.id]).map(h=>`<button class="alt sm" data-uadd="${esc(h.id)}" data-uname="${esc(h.name)}">+ ${esc(h.name)}</button>`).join('')||`<span class="note">${L('کوئی نہیں ملا — پہلے سافٹ ویئر اس کے ساتھ شیئر کریں۔','No one found — share the software with them first.','لم يُعثر — شارك البرنامج أولًا.')}</span>`};s.addEventListener('input',go);s.addEventListener('focus',go)}}
+function vSet(b){b.innerHTML=card(L('زبان','Language','اللغة'),`<p class="note">${L('زبان سائیڈ مینیو کے اوپر سے بدلیں (اردو / English / العربية)۔','Change language from the top of the side menu.','غيّر اللغة من أعلى القائمة.')}</p>`)+
+ (CR.admin?card(L('فہرستیں (ہر سطر میں ایک چیز)','Lists (one item per line)','القوائم (عنصر في كل سطر)'),`<div class="grid" style="margin:0"><div><label>${L('اسٹیٹس','Statuses','الحالات')}</label><textarea id="lsS" rows="8">${esc(CR.cfg.statuses.join('\n'))}</textarea></div><div><label>${L('سروسز','Services','الخدمات')}</label><textarea id="lsV" rows="8">${esc(CR.cfg.services.join('\n'))}</textarea></div><div><label>${L('ذرائع','Sources','المصادر')}</label><textarea id="lsR" rows="8">${esc(CR.cfg.sources.join('\n'))}</textarea></div></div><div class="btns"><button id="lsSave">${L('فہرستیں محفوظ کریں','Save lists','حفظ القوائم')}</button></div><p class="msg" id="lsMsg"></p>`)+
+ card(L('پرانی گوگل شیٹ سے ڈیٹا لائیں (ایک بار)','Bring data from the old Google Sheet (once)','استيراد من جدول Google القديم'),`<p class="note">${L('پرانی شیٹ کا "Main Queries" ٹیب کھولیں، کالم A سے H تک (اوپر والی سرخی والی لائن سمیت) سلیکٹ کر کے Copy کریں اور یہاں Paste کریں۔','Open the old sheet\'s "Main Queries" tab, select columns A to H (with the header row), copy and paste here.','انسخ الأعمدة A إلى H من ورقة Main Queries والصقها هنا.')}</p><textarea id="impT" rows="5"></textarea><div class="btns"><button id="impGo">${L('ڈیٹا لائیں','Import','استيراد')}</button></div><p class="msg" id="impMsg"></p>`):'');
+ if($('lsSave'))$('lsSave').addEventListener('click',async()=>{const sp=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);CR.cfg.statuses=sp('lsS');CR.cfg.services=sp('lsV');CR.cfg.sources=sp('lsR');try{await crmSaveCfg();$('lsMsg').textContent=L('محفوظ ہو گئیں۔','Saved.','تم الحفظ.')}catch(e){$('lsMsg').textContent='Error'}});
+ if($('impGo'))$('impGo').addEventListener('click',async()=>{const rows=$('impT').value.split('\n').map(r=>r.split('\t')).filter(r=>r.join('').trim());if(!rows.length)return;
+  const hd=rows[0].map(x=>x.toLowerCase()),has=hd.some(x=>/name|mobile|phone|status|date|source/.test(x)),fi=(re,d)=>{const i=hd.findIndex(x=>re.test(x));return has&&i>=0?i:d};
+  const ix={n:fi(/name|customer/,0),m:fi(/mobile|phone|contact|number/,1),s:fi(/service|type/,2),r:fi(/route|detail|sector/,3),t:fi(/travel|date/,4),src:fi(/source|ref/,5),st:fi(/status/,6),rm:fi(/remark|note|comment/,7)};
+  let n=0;$('impGo').disabled=true;for(const r of rows.slice(has?1:0)){const g=i=>(r[i]||'').trim();if(!g(ix.n))continue;const st=g(ix.st);
+   const q={ID:await crmNextId(),CreatedAt:nowTs(),CreatedBy:CR.uid,CustomerName:g(ix.n),Mobile:g(ix.m),Service:g(ix.s)||CR.cfg.services[0],Route:g(ix.r),TravelDate:g(ix.t),Source:g(ix.src),Status:CR.cfg.statuses.includes(st)?st:(st||CR.cfg.statuses[0]),Remarks:g(ix.rm),AssignedTo:CR.uid,NextFollowUp:'',notes:[{t:nowTs(),u:CR.uid,n:L('پرانی شیٹ سے آئی','Imported from old sheet','مستورد من الورقة القديمة')}]};await crmPut(q);n++}
+  $('impGo').disabled=false;$('impMsg').textContent=n+' '+L('انکوائریاں آ گئیں۔','enquiries imported.','استفسار مستورد.')})}
+/* vault: AES-256-GCM, key from vault password (PBKDF2), auto-lock after 5 minutes */
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function vKey(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function vGet(){if(CR.mode==='cloud'){const d=await CR.db.doc('data/users/'+CR.uid+'/vault').get();return d.exists?d.data():null}return store.get('hhVault',null)}
+async function vPut(o){if(CR.mode==='cloud')await CR.db.doc('data/users/'+CR.uid+'/vault').set(o);else store.set('hhVault',o)}
+async function vSave(){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},CR.vkey.k,new TextEncoder().encode(JSON.stringify(CR.vault)));await vPut({salt:CR.vkey.salt,iv:b64(iv),ct:b64(ct),t:nowTs()})}
+function vLockSoon(){clearTimeout(CR.vT);CR.vT=setTimeout(()=>{CR.vault=null;CR.vkey=null;if(CR.view==='vault')crmUI()},300000)}
+const genPw=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?',a=crypto.getRandomValues(new Uint32Array(16));return Array.from(a,x=>c[x%c.length]).join('')};
+async function vVault(b){if(!CR.admin)return vDash(b);
+ if(!CR.vault){const ex=await vGet();b.innerHTML=card(L('آئی ڈیز و پاس ورڈ','IDs & passwords','المعرفات وكلمات المرور'),`<p class="note">${ex?L('والٹ پاس ورڈ لکھ کر کھولیں۔','Enter the vault password to open.','أدخل كلمة مرور الخزنة.'):L('نیا والٹ بنائیں — ایک مضبوط والٹ پاس ورڈ رکھیں۔ یہ پاس ورڈ بھول گئے تو آئی ڈیز واپس نہیں آ سکتیں۔','Create a new vault — choose a strong vault password. If it is forgotten, the IDs cannot be recovered.','أنشئ خزنة جديدة بكلمة مرور قوية.')}</p><input type="password" id="vPw" autocomplete="off"><div class="btns"><button id="vOpen">${ex?L('کھولیں','Open','فتح'):L('والٹ بنائیں','Create vault','إنشاء')}</button>${ex?`<button class="alt" id="vForgot">${L('بھول گئے؟','Forgot?','نسيت؟')}</button>`:''}</div><p class="msg" id="vMsg"></p><p class="note">🔒 AES-256 — ${L('5 منٹ استعمال نہ ہو تو خود بند ہو جاتا ہے۔','locks itself after 5 minutes idle.','يُقفل بعد 5 دقائق.')}</p>`);
+  let fArm=0;$('vOpen').addEventListener('click',async()=>{const pw=$('vPw').value;if(pw.length<4){$('vMsg').textContent=L('کم از کم 4 حروف۔','At least 4 characters.','4 أحرف على الأقل.');return}
+   try{if(ex){const k=await vKey(pw,ub64(ex.salt)),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(ex.iv)},k,ub64(ex.ct));CR.vault=JSON.parse(new TextDecoder().decode(pt));CR.vkey={k,salt:ex.salt}}
+    else{const salt=crypto.getRandomValues(new Uint8Array(16));CR.vkey={k:await vKey(pw,salt),salt:b64(salt)};CR.vault=[];await vSave()}vLockSoon();crmUI()}catch(e){$('vMsg').textContent=L('پاس ورڈ غلط ہے۔','Wrong password.','كلمة المرور خاطئة.')}});
+  if($('vForgot'))$('vForgot').addEventListener('click',async e=>{fArm++;if(fArm<2){e.target.textContent=L('سب کچھ مٹ جائے گا! دوبارہ دبائیں','Everything will be erased! Tap again','سيُمحى كل شيء! اضغط مجددًا');return}if(fArm<3){e.target.textContent=L('آخری تصدیق: پکا مٹا دیں؟','Final check: erase for sure?','تأكيد أخير؟');return}
+   if(CR.mode==='cloud')await CR.db.doc('data/users/'+CR.uid+'/vault').delete();else store.set('hhVault',null);crmUI()});return}
+ vLockSoon();const V=CR.vault,ed=CR.vEdit!=null?V.find(x=>x.id===CR.vEdit)||{}:null;
+ b.innerHTML=card(L('آئی ڈیز و پاس ورڈ','IDs & passwords','المعرفات وكلمات المرور')+` <button class="alt sm" id="vLock">🔒 ${L('بند کریں','Lock','قفل')}</button>`,`<div class="f"><div class="full"><label>${L('تلاش (نام، لنک یا آئی ڈی)','Search (name, link or ID)','بحث')}</label><input id="vQ"></div></div><div class="btns"><button class="sm" id="vNew">+ ${L('نئی آئی ڈی','New ID','معرّف جديد')}</button></div>`+
+ (ed?`<div class="card" style="margin:8px 0"><div class="f"><div><label>${L('نام *','Name *','الاسم *')}</label><input id="veN" value="${esc(ed.name||'')}"></div><div><label>${L('ویب سائٹ کا لنک','Website link','الرابط')}</label><input id="veU" class="ltr" value="${esc(ed.url||'')}"></div><div><label>${L('لاگ اِن آئی ڈی','Login ID','معرّف الدخول')}</label><input id="veL" class="ltr" value="${esc(ed.login||'')}"></div><div><label>${L('پاس ورڈ','Password','كلمة المرور')}</label><div style="display:flex;gap:6px"><input id="veP" class="ltr" value="${esc(ed.pass||'')}"><button class="alt sm" id="veG">${L('بنائیں','Generate','توليد')}</button></div></div><div class="full"><label>${L('نوٹس','Notes','ملاحظات')}</label><input id="veO" value="${esc(ed.notes||'')}"></div></div><div class="btns"><button id="veS">${L('محفوظ کریں','Save','حفظ')}</button><button class="alt" id="veC">${L('واپس','Cancel','إلغاء')}</button></div></div>`:'')+`<div id="vList"></div><p class="msg" id="vMsg2"></p>`);
+ const shown=new Set();const draw=()=>{const q0=($('vQ').value||'').toLowerCase(),list=V.filter(x=>!q0||[x.name,x.url,x.login].join(' ').toLowerCase().includes(q0));
+  $('vList').innerHTML=list.length?`<div class="scroll"><table><thead><tr><th>${L('نام','Name','الاسم')}</th><th>${L('لنک','Link','الرابط')}</th><th>${L('آئی ڈی','ID','المعرّف')}</th><th>${L('پاس ورڈ','Password','كلمة المرور')}</th><th></th></tr></thead><tbody>`+list.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.notes?`<br><span class="note">${esc(x.notes)}</span>`:''}</td><td>${/^https?:\/\//i.test(x.url||'')?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${L('کھولیں','Open','فتح')}</a> `:''}<button class="alt sm" data-vc="url" data-vid="${x.id}">⧉</button></td><td dir="ltr">${esc(x.login||'')} <button class="alt sm" data-vc="login" data-vid="${x.id}">⧉</button></td><td dir="ltr">${shown.has(x.id)?esc(x.pass||''):'••••••••'} <button class="alt sm" data-vs="${x.id}">👁</button> <button class="alt sm" data-vc="pass" data-vid="${x.id}">⧉</button></td><td style="white-space:nowrap"><button class="sm" data-ve="${x.id}">${L('ترمیم','Edit','تعديل')}</button> <button class="alt sm" data-vd="${x.id}">${L('حذف','Delete','حذف')}</button></td></tr>`).join('')+'</tbody></table></div>':`<div class="empty">${L('ابھی کوئی آئی ڈی نہیں۔','No IDs yet.','لا معرفات بعد.')}</div>`};
+ draw();$('vQ').addEventListener('input',draw);$('vLock').addEventListener('click',()=>{CR.vault=null;CR.vkey=null;crmUI()});
+ $('vNew').addEventListener('click',()=>{CR.vEdit='new';crmUI()});
+ if(ed){$('veG').addEventListener('click',()=>{$('veP').value=genPw()});$('veC').addEventListener('click',()=>{CR.vEdit=null;crmUI()});
+  $('veS').addEventListener('click',async()=>{const nm=$('veN').value.trim();if(!nm)return;const o={id:ed.id||('v'+Date.now()),name:nm,url:$('veU').value.trim(),login:$('veL').value.trim(),pass:$('veP').value,notes:$('veO').value.trim()};const i=V.findIndex(x=>x.id===o.id);if(i>=0)V[i]=o;else V.push(o);await vSave();CR.vEdit=null;crmUI()})}
+ let dArm=null;$('vList').addEventListener('click',async e=>{const t=e.target,d=t.dataset;vLockSoon();
+  if(d.vs){shown.has(+d.vs||d.vs)?shown.delete(+d.vs||d.vs):shown.add(+d.vs||d.vs);V.forEach(x=>{if(String(x.id)===d.vs){shown.has(x.id)?shown.delete(x.id):shown.add(x.id)}});draw()}
+  if(d.vc){const x=V.find(y=>String(y.id)===d.vid);try{await navigator.clipboard.writeText(x[d.vc]||'');$('vMsg2').textContent=L('کاپی ہو گیا۔','Copied.','تم النسخ.')}catch(err){$('vMsg2').textContent=L('کاپی نہیں ہو سکا۔','Could not copy.','تعذر النسخ.')}}
+  if(d.ve){CR.vEdit=d.ve;crmUI()}
+  if(d.vd){if(dArm!==d.vd){dArm=d.vd;t.textContent=L('پکا؟','Sure?','متأكد؟');return}const i=V.findIndex(y=>String(y.id)===d.vd);V.splice(i,1);await vSave();draw()}})}
+document.addEventListener('click',e=>{if(!CR.vault)return;if(e.target.closest&&e.target.closest('#t-crm'))vLockSoon()});
+/* CRM clicks */
+$('t-crm').addEventListener('click',async e=>{const t=e.target.closest('button,tr,div[data-qid]');if(!t)return;const d=t.dataset;
+ if(d.cv){CR.view=d.cv;CR.cust=null;CR.vEdit=null;crmUI();return}
+ if(d.cnew){CR.edit=null;CR.view='form';crmUI();return}
+ if(d.qid&&!e.target.closest('a')){CR.cur=d.qid;CR.view='det';crmUI();return}
+ if(d.stf){CR.filt={q:'',st:d.stf,sv:'',ag:''};CR.view='list';crmUI();return}
+ if(d.cust){CR.cust=d.cust;crmUI();return}
+ if(d.ccback){CR.cust=null;crmUI();return}
+ if(d.cnewfor){const q=CR.items.find(x=>(pk92(x.Mobile)||('n:'+(x.CustomerName||'').toLowerCase()))===d.cnewfor);CR.prefill=q?{CustomerName:q.CustomerName,Mobile:q.Mobile}:{};CR.edit=null;CR.view='form';crmUI();return}
+ if(d.cedit){CR.edit=d.cedit;CR.view='form';crmUI();return}
+ if(d.cquote){const q=CR.items.find(x=>x.ID===d.cquote);if(q){$('cn').value=q.CustomerName;$('cp').value=q.Mobile||'';render();tab('q');$('msgQ').textContent=L('انکوائری سے کلائنٹ کی تفصیل آ گئی۔','Client details filled from the enquiry.','تمت التعبئة من الاستفسار.')}return}
+ if(d.cdel){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent=L('پکا حذف؟ دوبارہ دبائیں','Delete for sure? Tap again','تأكيد الحذف؟');return}const q=CR.items.find(x=>x.ID===d.cdel);if(q){await crmDel(q);CR.view='list';crmUI()}return}
+ if(d.uadd){CR.cfg.users[d.uadd]={name:d.uname||'',role:'agent',active:true,phone:''};CR.names[d.uadd]=d.uname;await crmSaveCfg();crmUI();return}
+ if(d.usave){const k=d.usave,U=CR.cfg.users[k];U.name=document.querySelector(`[data-un="${CSS.escape(k)}"]`).value.trim();U.role=document.querySelector(`[data-ur="${CSS.escape(k)}"]`).value;U.active=document.querySelector(`[data-ua="${CSS.escape(k)}"]`).checked;U.phone=document.querySelector(`[data-up="${CSS.escape(k)}"]`).value.trim();
+  const dup=Object.entries(CR.cfg.users).some(([j,u])=>j!==k&&u.name&&u.name===U.name);if(dup){$('uMsg').textContent=L('یہ نام پہلے سے کسی اور یوزر کا ہے۔','Another user already has this name.','الاسم مستخدم.');return}
+  await crmSaveCfg();$('uMsg').textContent=L('محفوظ ہو گیا۔','Saved.','تم الحفظ.');return}});
+
+/* ---------- Accounts (P&L) ---------- */
+const ETYPE=[['exp',['خرچ','Expense','مصروف']],['inc',['دوسری آمدن','Other income','دخل آخر']],['bill',['سپلائر بل (واجب الادا)','Supplier bill (owed)','فاتورة مورد']],['pay',['سپلائر کو ادائیگی','Payment to supplier','دفعة لمورد']]];
+const ECAT={exp:[['pkg',['پیکج / ہول سیلر','Package / wholesaler','باقة / تاجر جملة']],['air',['ایئر ٹکٹ','Air tickets','تذاكر طيران']],['hotel',['ہوٹل','Hotels','فنادق']],['visa',['ویزا','Visa','تأشيرات']],['trans',['ٹرانسپورٹ','Transport','نقل']],['rent',['دفتر کا کرایہ','Office rent','إيجار المكتب']],['sal',['تنخواہیں','Salaries','رواتب']],['util',['بجلی / بل','Utilities','مرافق']],['mkt',['اشتہار','Marketing','تسويق']],['oth',['دوسرا خرچ','Other expense','مصروف آخر']]],
+ inc:[['comm',['کمیشن','Commission','عمولة']],['svc',['سروس چارج','Service charge','رسوم خدمة']],['othi',['دوسری آمدن','Other income','دخل آخر']]]};
+ECAT.bill=ECAT.exp.slice(0,5);ECAT.pay=ECAT.exp.slice(0,5);
+const ACCT=[['cash',['نقد','Cash','نقد']],['bank',['بینک','Bank','بنك']],['jazz',['جاز کیش','JazzCash','JazzCash']],['easy',['ایزی پیسہ','EasyPaisa','EasyPaisa']]];
+const methAcct=m=>({Cash:'cash',Bank:'bank',Cheque:'bank',JazzCash:'jazz',EasyPaisa:'easy'})[m]||'cash';
+const ledg=()=>store.get('hhLedger',[]);let eEdit=null;
+const catName=c=>{const x=Object.values(ECAT).flat().find(y=>y[0]===c);return x?x[1][LI()]:c};
+const catNameS=c=>{const x=Object.values(ECAT).flat().find(y=>y[0]===c);return x?x[1][({en:1,ur:0,ar:2})[SL]]:c};
+function accSelects(){const kt=$('eType').value||'exp',kc=$('eCat').value,ka=$('eAcct').value;$('eType').innerHTML=opt(ETYPE,kt);$('eCat').innerHTML=opt(ECAT[$('eType').value]||ECAT.exp,kc);$('eAcct').innerHTML=opt(ACCT,ka||'cash');
+ const op=store.get('hhOpening',{});$('openF').innerHTML=ACCT.map(([k,n])=>`<div><label>${n[LI()]}</label><input type="number" data-open="${k}" value="${esc(op[k]||'')}"></div>`).join('')}
+$('eType').addEventListener('change',()=>{$('eCat').innerHTML=opt(ECAT[$('eType').value]);$('eAcct').disabled=$('eType').value==='bill'});
+$('openF').addEventListener('input',e=>{const k=e.target.dataset.open;if(!k)return;const op=store.get('hhOpening',{});op[k]=+e.target.value||0;store.set('hhOpening',op);accUI(true)});
+function eForm(x){eEdit=x?x.id:null;$('eDate').value=x?x.date:today();$('eType').value=x?x.type:'exp';$('eCat').innerHTML=opt(ECAT[$('eType').value]);$('eCat').value=x?x.cat:ECAT[$('eType').value][0][0];$('eAmt').value=x?x.amt:'';$('eAcct').value=x?x.acct:'cash';$('eCo').value=x?x.co:CO;$('eParty').value=x?x.party:'';$('eRef').value=x?x.ref:'';$('eNote').value=x?x.note:'';$('eAcct').disabled=$('eType').value==='bill';
+ $('eFT').textContent=x?L('انٹری میں تبدیلی','Edit entry','تعديل القيد'):L('نئی انٹری','New entry','قيد جديد')}
+$('eSave').addEventListener('click',()=>{const amt=v('eAmt');if(!amt){$('msgE').textContent=L('رقم لکھیں۔','Enter the amount.','أدخل المبلغ.');return}
+ const all=ledg();let x=eEdit?all.find(y=>y.id===eEdit):null;if(!x){x={id:'E'+Date.now()};all.push(x)}
+ Object.assign(x,{date:$('eDate').value||today(),type:$('eType').value,cat:$('eCat').value,amt,acct:$('eAcct').value,co:$('eCo').value,party:$('eParty').value.trim(),ref:$('eRef').value.trim(),note:$('eNote').value.trim()});
+ store.set('hhLedger',all);$('msgE').textContent=L('انٹری محفوظ ہو گئی۔','Entry saved.','تم حفظ القيد.');eForm(null);accUI()});
+$('eNew').addEventListener('click',()=>{eForm(null);$('msgE').textContent=''});
+function period(){const p=$('aPer').value,t=today(),y=t.slice(0,4),m=t.slice(0,7);
+ if(p==='m')return [m+'-01',t];if(p==='lm'){const d=new Date(+y,+t.slice(5,7)-2,1),ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return [ym+'-01',ym+'-31']}if(p==='y')return [y+'-01-01',t];if(p==='all')return ['0000','9999'];return [$('aFrom').value||'0000',$('aTo').value||'9999']}
+const inP=(d,[a,b])=>(d||'')>=a&&(d||'')<=b;
+const coOK=x=>$('aCo').value==='all'||(x||'hh')===$('aCo').value;
+function accCalc(){const P=period(),R=recs().filter(r=>coOK(r.co)),E=ledg().filter(x=>coOK(x.co));
+ const rec=R.filter(r=>inP(r.rDate,P)).reduce((s,r)=>s+(+r.rNow||0),0);
+ const inc={},exp={};E.filter(x=>inP(x.date,P)).forEach(x=>{if(x.type==='inc')inc[x.cat]=(inc[x.cat]||0)+x.amt;if(x.type==='exp'||x.type==='bill')exp[x.cat]=(exp[x.cat]||0)+x.amt});
+ const tInc=rec+Object.values(inc).reduce((a,b)=>a+b,0),tExp=Object.values(exp).reduce((a,b)=>a+b,0);
+ const op=store.get('hhOpening',{}),bal={};ACCT.forEach(([k])=>bal[k]=($('aCo').value==='all'?(+op[k]||0):0));
+ R.filter(r=>(r.rDate||'')<=P[1]).forEach(r=>bal[methAcct(r.rMethod)]+=+r.rNow||0);
+ E.filter(x=>(x.date||'')<=P[1]).forEach(x=>{if(x.type==='inc')bal[x.acct]+=x.amt;if(x.type==='exp'||x.type==='pay')bal[x.acct]-=x.amt});
+ const sup={};E.forEach(x=>{if(x.type!=='bill'&&x.type!=='pay')return;const k=x.party||'—';const s0=sup[k]||(sup[k]={b:0,p:0});if(x.type==='bill')s0.b+=x.amt;else s0.p+=x.amt});
+ const by={};R.forEach(r=>{const k=(r.rPhone||'').replace(/\D/g,'')||(r.rName||'').trim().toLowerCase();const e=by[k]||(by[k]={n:r.rName,ph:r.rPhone,t:0,p:0,c:0});e.t=+r.rTotal||e.t;e.p+=+r.rNow||0});
+ E.forEach(x=>{if(!x.ref||!(x.type==='exp'||x.type==='bill'))return;const rf=x.ref.trim().toLowerCase(),rd=x.ref.replace(/\D/g,'');const e=Object.values(by).find(b=>(rd&&b.ph&&b.ph.replace(/\D/g,'')===rd)||(b.n||'').trim().toLowerCase()===rf);if(e)e.c+=x.amt});
+ const recv=Object.values(by).reduce((s,e)=>s+Math.max(e.t-e.p,0),0),pay=Object.values(sup).reduce((s,x)=>s+Math.max(x.b-x.p,0),0);
+ return {P,rec,inc,exp,tInc,tExp,net:tInc-tExp,bal,sup,by,recv,pay,E:E.filter(x=>inP(x.date,P))}}
+function accUI(keepOpen){const A=accCalc(),row=(a,b,st)=>`<tr${st?' style="'+st+'"':''}><td>${a}</td><td class="n">${b}</td></tr>`;
+ $('accTop').innerHTML=`<div class="ok">${L('آمدن','Income','الدخل')}<b>${pkU(A.tInc)}</b></div><div class="due">${L('اخراجات','Expenses','المصروفات')}<b>${pkU(A.tExp)}</b></div><div class="${A.net>=0?'ok':'due'}">${A.net>=0?L('خالص منافع','Net profit','صافي الربح'):L('خالص نقصان','Net loss','صافي الخسارة')}<b>${pkU(Math.abs(A.net))}</b></div><div>${L('لینا / دینا','Receivable / payable','لنا / علينا')}<b>${pkU(A.recv)} / ${pkU(A.pay)}</b></div>`;
+ $('plT').innerHTML='<table>'+row('<b>'+L('آمدن','Income','الدخل')+'</b>','')+row(L('کلائنٹس سے وصولی (رسیدیں)','Client receipts','إيصالات العملاء'),pkU(A.rec))+Object.entries(A.inc).map(([k,x])=>row(catName(k),pkU(x))).join('')+row('<b>'+L('کل آمدن','Total income','إجمالي الدخل')+'</b>','<b>'+pkU(A.tInc)+'</b>')+
+  row('<b>'+L('اخراجات','Expenses','المصروفات')+'</b>','')+(Object.keys(A.exp).length?Object.entries(A.exp).map(([k,x])=>row(catName(k),pkU(x))).join(''):row('—','Rs 0'))+row('<b>'+L('کل اخراجات','Total expenses','إجمالي المصروفات')+'</b>','<b>'+pkU(A.tExp)+'</b>')+
+  row('<b>'+(A.net>=0?L('خالص منافع','Net profit','صافي الربح'):L('خالص نقصان','Net loss','صافي الخسارة'))+'</b>','<b>'+pkU(Math.abs(A.net))+'</b>','color:'+(A.net>=0?'#1f9d55':'#c0392b')+';font-size:17px')+'</table><p class="note">'+L('مدت','Period','الفترة')+': '+(A.P[0]==='0000'?L('شروع سے','start','البداية'):dU(A.P[0]))+' — '+(A.P[1]==='9999'?L('اب تک','now','الآن'):dU(A.P[1]))+'</p>';
+ $('balT').innerHTML='<table>'+ACCT.map(([k,n])=>row(n[LI()],pkU(A.bal[k]),A.bal[k]<0?'color:#c0392b':'')).join('')+row('<b>'+L('کل','Total','الإجمالي')+'</b>','<b>'+pkU(Object.values(A.bal).reduce((a,b)=>a+b,0))+'</b>')+'</table>';
+ const S0=Object.entries(A.sup);$('supT').innerHTML=S0.length?`<table><thead><tr><th>${L('سپلائر','Supplier','المورد')}</th><th>${L('کل بل','Billed','الفواتير')}</th><th>${L('ادا کیا','Paid','المدفوع')}</th><th>${L('باقی دینا','Balance','المتبقي')}</th></tr></thead><tbody>`+S0.map(([k,x])=>`<tr><td>${esc(k)}</td><td class="n">${pkU(x.b)}</td><td class="n">${pkU(x.p)}</td><td class="n" style="color:${x.b-x.p>0?'#c0392b':'#1f9d55'};font-weight:700">${pkU(Math.max(x.b-x.p,0))}</td></tr>`).join('')+'</tbody></table>':`<div class="empty">${L('ابھی کوئی سپلائر بل نہیں۔','No supplier bills yet.','لا فواتير بعد.')}</div>`;
+ const B0=Object.values(A.by);$('bkT').innerHTML=B0.length?`<table><thead><tr><th>${L('کلائنٹ','Client','العميل')}</th><th>${L('پیکج رقم','Package','الباقة')}</th><th>${L('لاگت','Cost','التكلفة')}</th><th>${L('منافع','Profit','الربح')}</th><th>${L('وصول','Received','المستلم')}</th><th>${L('باقی','Balance','المتبقي')}</th></tr></thead><tbody>`+B0.map(e=>`<tr><td>${esc(e.n)}</td><td class="n">${pkU(e.t)}</td><td class="n">${e.c?pkU(e.c):'—'}</td><td class="n" style="font-weight:700;color:${e.c?(e.t-e.c>=0?'#1f9d55':'#c0392b'):''}">${e.c?pkU(e.t-e.c):'—'}</td><td class="n">${pkU(e.p)}</td><td class="n" style="color:${e.t-e.p>0?'#c0392b':'#1f9d55'}">${pkU(Math.max(e.t-e.p,0))}</td></tr>`).join('')+`</tbody></table><p class="note">${L('لاگت = وہ بل اور خرچ جن کی انٹری میں "کلائنٹ" کے خانے میں اس کلائنٹ کا نام یا فون لکھا ہو۔','Cost = bills and expenses whose "Client" field has this client name or phone.','التكلفة = الفواتير التي يحمل حقل العميل فيها اسم أو هاتف العميل.')}</p>`:`<div class="empty">${L('ابھی کوئی بکنگ نہیں۔','No bookings yet.','لا حجوزات بعد.')}</div>`;
+ const E0=A.E.slice().sort((a,b)=>a.date<b.date?1:-1);$('entT').innerHTML=E0.length?`<table><thead><tr><th>${L('تاریخ','Date','التاريخ')}</th><th>${L('قسم','Type','النوع')}</th><th>${L('کیٹیگری','Category','الفئة')}</th><th>${L('پارٹی / نوٹ','Party / note','الطرف')}</th><th>${L('رقم','Amount','المبلغ')}</th><th></th></tr></thead><tbody>`+E0.map(x=>`<tr><td class="n">${esc(dU(x.date))}</td><td>${esc((ETYPE.find(t=>t[0]===x.type)||ETYPE[0])[1][LI()])}</td><td>${esc(catName(x.cat))}</td><td>${esc([x.party,x.ref,x.note].filter(Boolean).join(' • '))}</td><td class="n" style="color:${x.type==='inc'?'#1f9d55':'#c0392b'}">${pkU(x.amt)}</td><td style="white-space:nowrap"><button class="sm" data-ee="${x.id}">${L('کھولیں','Open','فتح')}</button> <button class="sm alt" data-ed="${x.id}">${L('مٹائیں','Delete','حذف')}</button></td></tr>`).join('')+'</tbody></table>':`<div class="empty">${L('اس مدت میں کوئی انٹری نہیں۔','No entries in this period.','لا قيود في هذه الفترة.')}</div>`;
+ $('partyL').innerHTML=[...new Set(ledg().map(x=>x.party).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
+ $('refL').innerHTML=[...new Set(recs().map(r=>r.rName).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');tiles()}
+['aCo','aPer','aFrom','aTo'].forEach(id=>$(id).addEventListener('change',()=>accUI()));
+let eArm=null;$('entT').addEventListener('click',e=>{const t=e.target,all=ledg();if(t.dataset.ee){eForm(all.find(x=>x.id===t.dataset.ee));smooth($('eFT'))}
+ if(t.dataset.ed){const id=t.dataset.ed;if(eArm!==id){eArm=id;t.textContent=L('پکا؟','Sure?','متأكد؟');setTimeout(()=>{eArm=null;accUI()},3000);return}store.set('hhLedger',all.filter(x=>x.id!==id));eArm=null;accUI()}});
+async function drawPL(scroll){await ready;const [cv,c]=sheet(),A=accCalc();
+ header(c,S('pl'),'per',(A.P[0]==='0000'?'—':dfmt(A.P[0]))+'  →  '+(A.P[1]==='9999'?dfmt(today()):dfmt(A.P[1])));
+ let y=384;const sec=t=>{T(c,t,50,y,'700 16px Cinzel',NAVY);y+=12},rowL=(a,b,i,bold,col)=>{rowBg(c,y,32,i);T(c,a,70,y+21,(bold?'700 ':'500 ')+'14px Poppins',INK,'left',620);T(c,b,985,y+21,(bold?'700 ':'500 ')+'14.5px Poppins',col||INK,'right');y+=32};
+ T(c,S('company')+': '+($('aCo').value==='all'?'HH Travel & Tours + The SkyKing':$('aCo').value==='sky'?'The SkyKing Travel & Tours':'HH Travel & Tours'),50,y,'600 14px Poppins',GOLD);y+=32;
+ sec(S('income'));tableHead(c,y,[S('desc')],[50]);T(c,S('amt'),990,y+21,'600 12.5px Poppins','#fff','right');y+=32;let i=0;
+ rowL(S('crec'),pk(A.rec),i++);Object.entries(A.inc).forEach(([k,x])=>rowL(catNameS(k),pk(x),i++));rowL(S('tinc'),pk(A.tInc),i++,true,'#1f7a45');y+=26;
+ sec(S('expenses'));tableHead(c,y,[S('desc')],[50]);T(c,S('amt'),990,y+21,'600 12.5px Poppins','#fff','right');y+=32;i=0;
+ Object.entries(A.exp).forEach(([k,x])=>rowL(catNameS(k),pk(x),i++));if(!Object.keys(A.exp).length)rowL('—',pk(0),i++);rowL(S('texp'),pk(A.tExp),i++,true,'#c0392b');y+=26;
+ rr(c,190,y,675,64,32);c.fillStyle=navG(c,y,64);c.fill();c.lineWidth=2.5;c.strokeStyle=goldGrad(c,190,865);c.stroke();
+ T(c,A.net>=0?S('netp'):S('netl'),527.5,y+24,'600 14px Poppins',GOLD2,'center');T(c,pk(Math.abs(A.net)),527.5,y+52,'700 24px Poppins',A.net>=0?'#9ff0bf':'#ffb4a8','center');y+=96;
+ if(y<1130){sec(S('bal'));tableHead(c,y,ACCT.map(a=>a[1][({en:1,ur:0,ar:2})[SL]]),[50,289,528,767]);y+=32;rowBg(c,y,34,0);ACCT.forEach(([k],j)=>T(c,pk(A.bal[k]),50+j*239+12,y+22,'600 14px Poppins',A.bal[k]<0?'#c0392b':INK,'left',220));y+=34;
+  y+=24;T(c,S('recv')+': '+pk(A.recv)+'      '+S('payb')+': '+pk(A.pay),527.5,y+10,'600 14px Poppins',NAVY,'center',940)}
+ signs(c,S('prep'),S('auth'));CV.pImg={cv,name:'Profit-Loss-'+today()};$('pImg').src=cv.toDataURL('image/jpeg',.92);if(scroll){$('msgP').textContent=L('رپورٹ تیار ہے — نیچے دیکھیں۔','Report ready — see below.','التقرير جاهز.');smooth($('pImg'))}}
+$('plDraw').addEventListener('click',()=>drawPL(true));
+
+/* ---------- hotel search ---------- */
+function findSources(){const out=[];
+ const fromRates=(S0,label)=>{if(!S0||!S0.rows)return;const per=+S0.perPage||10,cnt={mk:0,md:0},cur=S0.srcCur||'SAR';
+  S0.rows.forEach(r=>{if(!r||!r.name)return;const c=/MAKK/i.test(r.city||'')?'mk':'md';const pg=Math.floor(cnt[c]++/per)+1;
+   out.push({label,page:pg,c,name:String(r.name),dist:[r.distance,r.location].filter(Boolean).join(' • '),unit:'pp',cur,od:!!r.od,S:r.sharing,P:r.quint,Q:r.quad,T:r.triple,B:r.double,room:r.room,dates:[S0.checkin,S0.checkout].filter(Boolean).join(' – '),season:S0.season||''})})};
+ fromRates(store.get('hhRates',null),L('ریٹ کارڈ (موجودہ)','Rate Card (current)','بطاقة الأسعار (الحالية)'));
+ Object.entries(store.get('hhLists',{})||{}).forEach(([n,x])=>fromRates(x,L('محفوظ ریٹ لسٹ: ','Saved rate list: ','قائمة محفوظة: ')+n));
+ const fromBro=(d,label)=>{if(!d||!d.pk)return;d.pk.forEach((p,i)=>{const r=p.r||[];[['mk','mkName','mkDist','mdName'],['md','mdName','mdDist','mkName']].forEach(([c,nk,dk,ok])=>{if(!p[nk])return;out.push({label,page:i+1,c,name:String(p[nk]),dist:p[dk]||'',unit:'pkg',with:p[ok]||'',S:r[0],Q:r[1],T:r[2],B:r[3],dates:String(d.c&&d.c.dates||'').split('\n')[0].trim(),nights:d.c&&d.c.nights||''})})})};
+ fromBro(store.get('hh-brochure-v2',null),L('پیکج بروشر (موجودہ)','Package Brochure (current)','كتيب الباقات (الحالي)'));
+ (store.get('hh-batch-v1',[])||[]).forEach(it=>fromBro(it&&it.data,L('بروشر بیچ: ','Brochure batch: ','دفعة كتيبات: ')+(it&&it.name||'')));
+ lib().forEach(h=>out.push({label:L('محفوظ ہوٹل لسٹ','Saved hotel list','الفنادق المحفوظة'),c:h.c,name:h.name,dist:h.dist,unit:'room',S:h.S,P:h.P,Q:h.Q,T:h.T,B:h.B,meal:h.meal,f:h.f}));
+ (store.get('hhQuotes',[])||[]).forEach(q=>(q.hotels||[]).forEach(h=>out.push({label:L('کوٹیشن ','Quotation ','العرض ')+q.no+(q.cn?' — '+q.cn:''),c:h.c,name:h.name,dist:h.dist,unit:'room',S:h.S,P:h.P,Q:h.Q,T:h.T,B:h.B,dates:q.date})));
+ return out}
+const ppn=x=>{const q=parseFloat(x.Q);if(isNaN(q)||!q)return null;return x.unit==='room'?q/4:x.unit==='pp'?q:null};
+let FRES=[];
+function findUI(){const q=$('fq').value.trim().toLowerCase(),c=$('fc').value;
+ if(q.length<2){$('fres').innerHTML=`<div class="empty card">${L('کم از کم دو حروف لکھیں۔','Type at least two letters.','اكتب حرفين على الأقل.')}</div>`;return}
+ const words=q.split(/\s+/);FRES=findSources().filter(x=>(!c||x.c===c)&&words.every(w=>x.name.toLowerCase().includes(w)));
+ if(!FRES.length){$('fres').innerHTML=`<div class="empty card">${L('یہ ہوٹل کسی لسٹ، ووچر یا بروشر میں نہیں ملا۔','This hotel was not found in any list, voucher or brochure.','لم يُعثر على هذا الفندق.')}</div>`;return}
+ const vals=FRES.map(ppn).filter(x=>x!=null),min=vals.length?Math.min(...vals):null;
+ $('fres').innerHTML=`<p class="note">${FRES.length} ${L('نتیجے','results','نتيجة')}</p>`+FRES.map((x,i)=>{const unit=x.unit==='pp'?L('ریٹ فی کس فی رات','rate per person / night','السعر للفرد / لليلة')+' ('+esc(x.cur||'SAR')+')':x.unit==='room'?L('ریٹ فی کمرہ فی رات (ریال)، شیئرنگ فی بیڈ','rate per room / night (SAR), sharing per bed','السعر للغرفة / لليلة (ريال)'):L('پیکج قیمت فی کس (روپے)','package price per person (Rs)','سعر الباقة للفرد (روبية)');
+  const cheap=min!=null&&ppn(x)===min&&vals.length>1;const val=k=>x.od?'On Demand':(x[k]===''||x[k]==null?'—':esc(isNaN(+x[k])?x[k]:num(+x[k])));
+  return `<div class="card" style="margin-bottom:10px;${cheap?'border:2px solid #1f9d55':''}"><h3>${esc(x.name)} <small class="note">— ${CITY[x.c][LI()]}${x.dist?' • '+esc(x.dist):''}</small>${cheap?`<span style="margin-inline-start:auto;background:#1f9d55;color:#fff;border-radius:12px;padding:2px 10px;font-size:13px">${L('سب سے سستا','Cheapest','الأرخص')}</span>`:''}</h3>
+  <p class="note" style="margin:0 0 6px">${esc(x.label)}${x.page?' • '+L('صفحہ / پیکج نمبر ','page / package ','صفحة / باقة ')+x.page:''}${x.dates?' • '+esc(x.dates):''}${x.season?' • '+esc(x.season):''}${x.with?' • '+L('ساتھ والا ہوٹل: ','paired with: ','مع: ')+esc(x.with):''}${x.nights?' • '+esc(x.nights):''}</p>
+  <div class="sum" style="margin-top:4px">${[['S',L('شیئرنگ','Sharing','مشترك')],['P',L('کوئنٹ','Quint','خماسي')],['Q',L('کواڈ','Quad','رباعي')],['T',L('ٹرپل','Triple','ثلاثي')],['B',L('ڈبل','Double','ثنائي')]].map(([k,n])=>`<div>${n}<b>${val(k)}</b></div>`).join('')}</div>
+  <p class="note" style="margin:6px 0">${unit}${x.room?' • '+L('پورا کمرہ: ','full room: ','الغرفة كاملة: ')+esc(x.room):''}</p>
+  <div class="btns" style="margin:6px 0 0">${x.unit!=='pkg'?`<button class="sm" data-fadd="${i}">${L('کوٹیشن میں ڈالیں','Add to quotation','أضف إلى العرض')}</button>`:''}${waBtn('https://wa.me/?text='+encodeURIComponent(fText(x)),L('واٹس ایپ پر ریٹ بھیجیں','Send rate on WhatsApp','إرسال السعر واتساب'))}</div></div>`}).join('')}
+function fText(x){const u=x.unit==='pp'?'per person per night ('+(x.cur||'SAR')+')':x.unit==='room'?'per room per night (SAR)':'package price per person (PKR)';
+ return [`*${x.name}* — ${CITY[x.c][1]}${x.dist?' ('+x.dist+')':''}`,x.dates?'Dates: '+x.dates:'',x.with?'With: '+x.with:'',`Sharing: ${x.S||'—'} | Quint: ${x.P||'—'} | Quad: ${x.Q||'—'} | Triple: ${x.T||'—'} | Double: ${x.B||'—'}`,u,coName()+'  '+coPhone()].filter(Boolean).join('\n')}
+$('fq').addEventListener('input',findUI);$('fc').addEventListener('change',findUI);
+$('fres').addEventListener('click',e=>{const i=e.target.dataset.fadd;if(i==null)return;const x=FRES[+i];if(!x)return;
+ const n=k=>{const a=parseFloat(x[k]);return isNaN(a)?0:a};const div=x.unit==='pp'&&x.cur&&x.cur!=='SAR'?(v('sar')||1):1;
+ const rates=x.unit==='pp'?{S:n('S')/div,P:n('P')*5/div,Q:n('Q')*4/div,T:n('T')*3/div,B:n('B')*2/div}:{S:n('S'),P:n('P'),Q:n('Q'),T:n('T'),B:n('B')};
+ let h=H.find(s=>s.c===x.c&&!s.name);if(!h){h={c:x.c,name:'',dist:'',n:'',S:0,P:0,Q:0,T:0,B:0,meal:'none',f:0};H.push(h)}Object.assign(h,{name:x.name,dist:x.dist},rates,{auto:x.unit==='pp'});if(x.meal&&x.meal!=='none'){h.meal=x.meal;h.f=x.f}
+ hotelsUI();render();tab('q');$('msgQ').textContent=L('"'+x.name+'" کوٹیشن میں آ گیا — اس کی راتیں لکھ دیں۔','"'+x.name+'" added to the quotation — enter its nights.','أُضيف "'+x.name+'" — أدخل الليالي.')});
+
+/* ---------- home tiles ---------- */
+const IC=k=>window.ZH&&ZH.icon?ZH.icon(k):'';
+function tiles(){const all=recs(),by={};all.forEach(r=>{const k=(r.rPhone||'').replace(/\D/g,'')||(r.rName||'').trim().toLowerCase();const e=by[k]||(by[k]={t:0,p:0,n:r.rName,ph:r.rPhone,due:''});e.t=+r.rTotal||e.t;e.p+=+r.rNow||0;if(r.rDue)e.due=r.rDue});
+ const due=Object.values(by).reduce((s,e)=>s+Math.max(e.t-e.p,0),0),td=today(),cq=CR.items,fuL=cq.filter(crmDueQ),fu=fuL.length;
+ const ck=new Set(Object.keys(by));cq.forEach(q=>ck.add(pk92(q.Mobile)?pk92(q.Mobile).replace(/^92/,'0'):'n:'+(q.CustomerName||'').toLowerCase()));
+ const act=new Set(Object.entries(by).filter(([k,e])=>e.t-e.p>0).map(([k])=>k));cq.filter(q=>q.Status==='Confirmed').forEach(q=>act.add(pk92(q.Mobile)||q.ID));
+ const T=Object.values(by).reduce((s,e)=>s+e.t,0),Rc=Object.values(by).reduce((s,e)=>s+e.p,0);
+ let net=0;try{const p0=$('aPer').value,c0=$('aCo').value;$('aPer').value='all';$('aCo').value='all';net=accCalc().net;$('aPer').value=p0;$('aCo').value=c0}catch(e){}
+ const K=[['crm',L('کل کلائنٹس','Total clients','إجمالي العملاء'),String(ck.size),''],['q',L('جاری پیکجز','Active packages','الباقات النشطة'),String(act.size),''],['r',L('کل رقم','Total amount','إجمالي المبلغ'),pkU(T),''],['h',L('کل وصولی','Total received','إجمالي المستلم'),pkU(Rc),'ok'],['acc',net>=0?L('خالص منافع','Net profit','صافي الربح'):L('خالص نقصان','Net loss','صافي الخسارة'),pkU(Math.abs(net)),net>=0?'ok':'due']];
+ $('kpis').innerHTML=K.map(([k,t,v,c])=>`<div class="kpi ${c}"><div class="ki">${IC(k)}</div><span>${t}</span><b>${esc(v)}</b></div>`).join('');
+ $('hDate').textContent=new Date().toLocaleDateString(UL==='en'?'en-GB':UL==='ar'?'ar-u-ca-gregory-nu-latn':'ur-PK-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(UL!=='ar'?'  •  '+new Date().toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}):'');
+ const T0=[['crm',L('کلائنٹ مینجمنٹ (CRM)','Client management (CRM)','إدارة العملاء'),'Client Management',L('انکوائریاں، فالو اپ، ایجنٹ','Enquiries, follow-ups, agents','الاستفسارات والمتابعة'),cq.length+' • '+L('فالو اپ: ','due: ','مستحق: ')+fu],
+ ['q',L('عمرہ پیکج کوٹیشن','Umrah package quotation','عرض باقة العمرة'),'Umrah Packages',L('قیمت، راتوں کی جانچ، کوٹیشن','Pricing, night checks, quotation','التسعير والعرض'),totN()+' '+L('راتیں','nights','ليلة')],
+ ['v',L('ٹریول واؤچر','Travel voucher','قسيمة السفر'),'Travel Voucher',L('فلائٹ، ہوٹل، مسافر، رابطے','Flights, hotels, passengers','الرحلات والفنادق'),paxList().length+' '+L('مسافر','passengers','مسافر')],
+ ['r',L('وصولی رسید','Payment receipt','إيصال الاستلام'),'Receipt Management',L('نقد/ادھار، قسطیں','Cash/credit, instalments','نقد/آجل'),all.length+' '+L('رسیدیں','receipts','إيصال')],
+ ['h',L('کلائنٹ حساب','Client accounts','حسابات العملاء'),'Client Accounts',L('کس سے کتنا لینا ہے','Who owes how much','من عليه كم'),pkU(due)],
+ ['acc',L('منافع و نقصان','Profit & Loss','الأرباح والخسائر'),'Profit & Loss',L('آمدن، اخراجات، سپلائر','Income, expenses, suppliers','الدخل والمصروفات'),''],
+ ['find',L('ہوٹل تلاش','Hotel search','بحث الفنادق'),'Hotel Search',L('ہر لسٹ سے ریٹ','Rates from every list','الأسعار من كل القوائم'),''],
+ ['lib',L('محفوظ ہوٹل لسٹ','Saved hotel list','الفنادق المحفوظة'),'Hotel List',L('محفوظ ہوٹل اور ریٹ','Saved hotels & rates','الفنادق والأسعار'),lib().length+' '+L('ہوٹل','hotels','فندق')],
+ ['@rates',L('ریٹ کارڈ','Rate Card','بطاقة الأسعار'),'Rate Card',L('ووچر سے ریٹ لسٹ بروشر','Rate brochures from vouchers','كتيبات الأسعار'),''],
+ ['@brochure',L('پیکج بروشر','Package Brochure','كتيب الباقات'),'Package Brochure',L('پیکج بروشر اپنے ڈیزائن میں','Package brochures','كتيبات الباقات'),''],
+ ['bk',L('بیک اپ اور حفاظت','Backup & security','النسخ والأمان'),'Backup & Security',L('اکاؤنٹ اور فائل بیک اپ','Account & file backup','نسخ الحساب والملف'),'']];
+ $('tiles').innerHTML=T0.map(([k,t,en,d,s])=>{const inner=`<span class="ti">${IC(k)}</span><span><b>${t}</b>${UL!=='en'?`<i>${en}</i>`:''}<span>${d}</span>${s?`<em>${esc(s)}</em>`:''}</span>`;return k[0]==='@'?`<a class="tile" href="${k==='@rates'?'rates':'brochure'}/index.html">${inner}</a>`:`<button class="tile" data-go="${k}">${inner}</button>`}).join('');
+ const od=Object.values(by).filter(e=>e.due&&e.due<=td&&e.t-e.p>0);
+ $('homeFU').innerHTML=`<h3>${L('آج کے کام','Today\'s tasks','مهام اليوم')}</h3>`+((fuL.length||od.length)?'<ul style="margin:0;padding-inline-start:18px">'+fuL.slice(0,6).map(q=>`<li><a href="#c-crm" data-fq="${esc(q.ID)}" style="color:var(--head)">${esc(q.CustomerName)}</a> <span class="note">— ${L('فالو اپ','follow-up','متابعة')} ${esc(dU(q.NextFollowUp))}</span></li>`).join('')+od.slice(0,4).map(e=>`<li style="color:var(--red)">${esc(e.n)} <span class="note">— ${L('باقی','due','متبقٍ')} ${esc(pkU(e.t-e.p))}</span></li>`).join('')+'</ul>':`<p class="note" style="margin:0">${L('آج کوئی فالو اپ یا واجب الادا رقم نہیں۔','No follow-ups or overdue balances today.','لا متابعات اليوم.')}</p>`);
+ if(window.ZH)ZH.setBell(fu+od.length)}
+$('homeFU').addEventListener('click',e=>{const a=e.target.closest('[data-fq]');if(a){e.preventDefault();CR.cur=a.dataset.fq;CR.view='det';tab('crm');crmUI()}});
+/* global search (header) */
+function gsUI(){const q=$('gsq').value.trim().toLowerCase();if(q.length<2){$('gsres').innerHTML=`<div class="empty card">${L('کم از کم دو حروف لکھیں۔','Type at least two letters.','اكتب حرفين على الأقل.')}</div>`;return}
+ const has=s=>String(s||'').toLowerCase().includes(q)||(/\d{3,}/.test(q)&&String(s||'').replace(/\D/g,'').includes(q.replace(/\D/g,'')));
+ const cq=CR.items.filter(x=>has(x.CustomerName)||has(x.Mobile)||has(x.ID)||has(x.Route));
+ const rc={};recs().forEach(r=>{if(has(r.rName)||has(r.rPhone)){const k=(r.rPhone||'').replace(/\D/g,'')||r.rName;const e=rc[k]||(rc[k]={n:r.rName,ph:r.rPhone,t:0,p:0});e.t=+r.rTotal||e.t;e.p+=+r.rNow||0}});
+ const ht=findSources().filter(x=>has(x.name));const seen=new Set(),hu=ht.filter(x=>{const k=x.c+NM(x.name);if(seen.has(k))return false;seen.add(k);return true});
+ let h='';
+ h+=`<div class="card" style="margin-bottom:14px"><h3>${L('انکوائریاں (CRM)','Enquiries (CRM)','الاستفسارات')} <span class="note">${cq.length}</span></h3>${cq.length?qTable(cq.slice(0,50),CR.admin):`<div class="empty">—</div>`}</div>`;
+ h+=`<div class="card" style="margin-bottom:14px"><h3>${L('کلائنٹ حساب','Client accounts','حسابات العملاء')} <span class="note">${Object.keys(rc).length}</span></h3>${Object.keys(rc).length?`<table><thead><tr><th>${L('کلائنٹ','Client','العميل')}</th><th>${L('فون','Phone','الهاتف')}</th><th>${L('کل','Total','الكل')}</th><th>${L('باقی','Balance','المتبقي')}</th></tr></thead><tbody>`+Object.values(rc).map(e=>`<tr><td>${esc(e.n)}</td><td class="n">${esc(e.ph||'')}</td><td class="n">${pkU(e.t)}</td><td class="n" style="color:${e.t-e.p>0?'var(--red)':'var(--em)'}">${pkU(Math.max(e.t-e.p,0))}</td></tr>`).join('')+'</tbody></table>':`<div class="empty">—</div>`}</div>`;
+ h+=`<div class="card"><h3>${L('ہوٹل','Hotels','الفنادق')} <span class="note">${hu.length}</span></h3>${hu.length?hu.slice(0,30).map(x=>`<button class="alt sm" data-gh="${esc(x.name)}" style="margin:3px">${esc(x.name)} — ${CITY[x.c][LI()]}</button>`).join(''):`<div class="empty">—</div>`}</div>`;
+ $('gsres').innerHTML=h}
+$('gsq').addEventListener('input',gsUI);
+$('gsres').addEventListener('click',e=>{const t=e.target.closest('[data-qid],[data-gh]');if(!t)return;if(t.dataset.qid){CR.cur=t.dataset.qid;CR.view='det';tab('crm');crmUI()}if(t.dataset.gh){$('fq').value=t.dataset.gh;tab('find')}});
+window.addEventListener('zh-search',e=>{$('gsq').value=e.detail||'';tab('gs');gsUI();if(!e.detail)$('gsq').focus()});
+window.addEventListener('zh-bell',()=>{if(CR.items.some(crmDueQ)){tab('crm');CR.view='fu';crmUI()}else tab('h')});
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)tab(b.dataset.go)});
+
+/* ---------- language & company ---------- */
+function applyUi(){document.documentElement.lang=UL;document.documentElement.dir=UL==='en'?'ltr':'rtl';
+ document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.ur==null)el.dataset.ur=el.textContent;el.textContent=UL==='en'?el.dataset.en:UL==='ar'?el.dataset.ar:el.dataset.ur});
+ const keep={cbT:$('cbT').value,rMethod:$('rMethod').value,rType:$('rType').value};
+ $('cbT').innerHTML=TYPES.map(t=>`<option value="${t[0]}">${t[1][LI()]}</option>`).join('');
+ $('rMethod').innerHTML=METH.map(m=>`<option value="${m[0]}">${m[1][LI()]}</option>`).join('');
+ $('rType').innerHTML=PTYPE.map(m=>`<option value="${m[0]}">${m[1][LI()]}</option>`).join('');
+ Object.entries(keep).forEach(([k,x])=>{if(x)$(k).value=x});
+ $('round').options[0].text=L('نہیں','No','لا');$('air').options[$('air').options.length-1].text=L('دوسری','Other','أخرى');hotelsUI();libUI();tpUI();crmSelects();accSelects();tiles()}
+function setUi(l){UL=l;try{localStorage.setItem('hhUiLang',JSON.stringify(l))}catch(e){}cloudSoon();applyUi();render();rRender();ledger();crmUI();accUI();if(!$('t-find').hidden)findUI()}
+const redraw=()=>{if($('qImg').src)drawQuote(false);if($('rImg').src)drawReceipt(false);if($('vImg').src)drawVoucher(false);if($('pImg').src)drawPL(false)};
+function setSlip(l){SL=l;store.set('hhSlipLang',l);document.querySelectorAll('.slipLang').forEach(s=>s.value=l);render();rRender();redraw()}
+document.querySelectorAll('.slipLang').forEach(s=>s.addEventListener('change',e=>setSlip(e.target.value)));
+window.addEventListener('zh-change',e=>{const d=e.detail;if(d.CO!==CO){CO=d.CO;try{localStorage.setItem('hhCo',JSON.stringify(CO))}catch(x){}cloudSoon();render();rRender();redraw()}if(d.UL!==UL)setUi(d.UL)});
+window.addEventListener('zh-tab',e=>tab(e.detail));
+window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#c-','');if(h&&TABS.includes(h))tab(h)});
+
+/* ---------- tabs & events ---------- */
+const TABS=['home','gs','crm','q','v','r','h','acc','find','lib','bk'];
+function tab(t){if(!TABS.includes(t))t='home';if(CR.mode==='cloud'&&!CR.admin)t='crm';TABS.forEach(x=>$('t-'+x).hidden=x!==t);if(window.ZH)ZH.setActive(t);if(t==='crm')crmUI();if(t==='acc')accUI();if(t==='find')findUI();if(t==='gs')gsUI();
+ if(t==='h')ledger();if(t==='lib')libUI();if(t==='tp')tpUI();if(t==='home')tiles();if(t==='r'&&!$('rName').value.trim()&&$('cn').value.trim())fillFromQuote();if(t==='r'&&!$('rImg').src)drawReceipt(false);if(t==='v'&&!$('vImg').src)drawVoucher(false);
+ try{history.replaceState(null,'','#'+(t==='home'?'':'c-'+t))}catch(e){}window.scrollTo(0,0)}
+const qIn=e=>{if(e.target.dataset.h==null&&e.target.dataset.pick==null&&!e.target.classList.contains('slipLang'))render()};
+['t-q','t-v'].forEach(id=>{$(id).addEventListener('input',qIn);$(id).addEventListener('change',qIn)});
+$('t-r').addEventListener('input',e=>{if(e.target.classList.contains('slipLang'))return;if(e.target.id==='rType')typeTouched=true;rRender()});
+$('t-r').addEventListener('change',e=>{if(e.target.classList.contains('slipLang'))return;if(e.target.id==='rType')typeTouched=true;if(e.target.id==='rPhone'||e.target.id==='rName')autoPrev();rRender()});
+$('mkQ1').addEventListener('click',()=>drawQuote(true).then(()=>{libAdd(segs().map(h=>({...h,src:'quote'})));const QH=store.get('hhQuotes',[]);QH.push({no:PRE()+'-Q-'+String(v('qNo')).padStart(4,'0'),date:today(),cn:$('cn').value,cp:$('cp').value,total:group(calc()),hotels:segs().map(h=>({c:h.c,name:h.name,dist:h.dist,S:h.S,P:h.P,Q:h.Q,T:h.T,B:h.B,n:h.n}))});store.set('hhQuotes',QH.slice(-300));$('qNo').value=v('qNo')+1;render()}).catch(e=>$('msgQ').textContent='Error: '+e.message));
+$('mkV').addEventListener('click',()=>drawVoucher(true).catch(e=>$('msgV').textContent='Error: '+e.message));
+$('toV').addEventListener('click',()=>{tab('v');drawVoucher(false)});
+function fillFromQuote(){const o=calc(),g=group(o),Sd=sched();$('rName').value=$('cn').value;$('rPhone').value=$('cp').value;if(g!=null)$('rTotal').value=g;
+ $('rDesc').value=S('umrahPkg')+' — '+partsS()+(Sd.N?', '+Sd.N+' '+S('nights'):'')+($('tdate').value?', '+S('travel')+' '+dfmt($('tdate').value)+(Sd.ret?' '+S('to')+' '+dfmt(Sd.ret):''):'')+' ('+airName()+')';autoPrev();rRender()}
+$('toR').addEventListener('click',()=>{newRec();fillFromQuote();tab('r');$('msgR').textContent=L('کوٹیشن کی تفصیل بھر دی — "آج وصول" رقم لکھیں۔','Filled from quotation — enter the amount received today.','تمت التعبئة — أدخل المبلغ المستلم.')});
+$('fromQ').addEventListener('click',fillFromQuote);
+$('mkR').addEventListener('click',()=>{if(!$('rName').value.trim()){$('msgR').textContent=L('پہلے کلائنٹ کا نام لکھیں۔','Enter the client name first.','أدخل اسم العميل أولًا.');return}saveRec();drawReceipt(true).catch(e=>$('msgR').textContent='Error: '+e.message)});
+$('newR').addEventListener('click',()=>{newRec();drawReceipt(false);$('msgR').textContent=L('نئی رسید — نمبر خود لگ گیا۔','New receipt — number set automatically.','إيصال جديد.')});
+async function copy(t,m){try{await navigator.clipboard.writeText(t);$(m).textContent=L('میسج کاپی ہو گیا — واٹس ایپ میں پیسٹ کریں۔','Message copied — paste it in WhatsApp.','تم نسخ الرسالة.')}catch(e){$(m).textContent=L('کاپی نہیں ہو سکا، "واٹس ایپ پر بھیجیں" استعمال کریں۔','Could not copy — use "Send on WhatsApp".','تعذّر النسخ.')}}
+$('cpyQ').addEventListener('click',()=>copy(qText(),'msgQ'));$('cpyR').addEventListener('click',()=>copy(rText(),'msgR'));
+let armed=false;
+$('rsQ').addEventListener('click',()=>{const btn=$('rsQ');if(!armed){armed=true;btn.dataset.keep=btn.textContent;btn.textContent=L('یقین ہے؟ دوبارہ دبائیں','Sure? Tap again','متأكد؟ اضغط مجددًا');setTimeout(()=>{armed=false;btn.textContent=btn.dataset.keep},3000);return}
+ CLIENTK.concat(['notes','airO','trd','ksaC','vNote']).forEach(k=>$(k).value='');H=[{c:'mk',name:'',dist:'',n:'',S:0,P:0,Q:0,T:0,B:0,meal:'none',f:0},{c:'md',name:'',dist:'',n:'',S:0,P:0,Q:0,T:0,B:0,meal:'none',f:0}];hotelsUI();armed=false;btn.textContent=btn.dataset.keep;render()});
+
+/* ---------- start ---------- */
+document.querySelectorAll('.slipLang').forEach(s=>s.value=SL);
+applyUi();load();render();
+const d=store.get('hhRDraft',null);if(d&&d.rNo){rSet(d);typeTouched=true}else newRec();rRender();ledger();eForm(null);crmUI();accUI();crmInit();
+const h0=(location.hash||'').replace('#c-','');if(h0==='gs'){try{$('gsq').value=sessionStorage.getItem('zhQ')||''}catch(e){}}tab(TABS.includes(h0)?h0:'home');
+ready.then(()=>drawQuote(false));
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("./sw.js")}</script>
+<script src="./ai/config.js"></script><script src="./ai/lic.js"></script><script src="./ai/ui.js"></script>
+</body>
+</html>

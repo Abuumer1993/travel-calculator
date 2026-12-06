@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<script src="../ai/ai.js"></script><script src="../ai/boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ٹریول کیلکولیٹر — ریٹ کارڈ</title>
+<link rel="icon" type="image/png" href="../favicon.png?v=2"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0B2A5B">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Great+Vibes&family=Montserrat:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical work tool for a travel agent, calm and clear
+   IDEA: a hotel rate sheet printed on HH Travel & Tours letterhead
+   PICTURE: the live rate-list image itself, large, beside the editor
+   COLOUR and TYPE: HH navy #0b2457 and gold #d4a537 on white; Noto Nastaliq Urdu + Montserrat
+   LAYOUT: editor column + live preview; stacks on phone (preview first) */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0a1226);--card:light-dark(#fff,#111c38);--ink:light-dark(#0b2457,#e8ecf7);--mut:light-dark(#5b6785,#9aa6c4);--gold:#d4a537;--navy:#0b2457;--line:light-dark(#dfe4ef,#26345a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Nastaliq Urdu",Montserrat,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:14px max(4vw,14px);display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:22px;line-height:1.6;font-weight:700}
+header span{color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding:16px max(3vw,12px);max-width:1500px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#prevWrap{order:-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:18px;line-height:1.9;color:var(--ink);border-bottom:2px solid var(--gold);display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:14px;color:var(--mut)}
+input,select,textarea{width:100%;font:16px Montserrat,"Noto Nastaliq Urdu",sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+button{font:15px "Noto Nastaliq Urdu",Montserrat,sans-serif;min-height:44px;padding:4px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--navy);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.gold{background:var(--gold);color:var(--navy);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{font-size:14px;color:var(--mut)}
+.msg.err{color:#c0262d}
+.scroll{overflow-x:auto}
+table.ed{border-collapse:collapse;width:100%;min-width:980px;direction:ltr;font-family:Montserrat,sans-serif}
+.ed th{background:var(--navy);color:var(--gold);font-size:12px;padding:6px 4px;font-weight:800}
+.ed td{border-bottom:1px solid var(--line);padding:3px 2px}
+.ed input{min-height:38px;padding:4px 6px;font-size:14px;border-radius:6px}
+.ed input.r{text-align:center;width:64px}
+.ed td.n{font-weight:800;text-align:center;width:28px}
+.ed button{min-height:34px;padding:0 8px;font:13px 'Noto Nastaliq Urdu',Montserrat,sans-serif;border-width:1px;white-space:nowrap}
+.ed tr.od input.r{opacity:.35}
+.od-t{display:flex;gap:4px;align-items:center;font-size:12px;white-space:nowrap;color:#b3121b;font-weight:800}
+.od-t input{width:20px;min-height:20px}
+#prevWrap{position:relative}
+#prevWrap .card{position:sticky;top:10px}
+#cv{width:100%;height:auto;border-radius:8px;box-shadow:0 6px 24px rgba(11,36,87,.25);background:#fff}
+#imgModal{position:fixed;inset:0;background:rgba(5,12,30,.9);display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px;z-index:9;gap:10px;color:#fff}
+#imgModal img{max-width:100%;max-height:80vh;border-radius:6px}
+#pages button{min-height:38px;font-size:14px}#pages button.on{background:var(--gold);color:var(--navy);font-weight:700}
+.ed select{min-height:38px;padding:2px 4px;font-size:13px;width:92px}
+.tag{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><h1>HH Travel &amp; Tours — <span>ہوٹل ریٹ لسٹ میکر</span></h1></header>
+<main>
+<section>
+  <div class="card">
+    <h2>۱۔ ہول سیلر کا واؤچر AI سے پڑھوائیں</h2>
+    <p class="msg">ریٹ لسٹ کی تصویر یا PDF منتخب کریں، پھر "AI سے پڑھیں" دبائیں۔</p>
+    <div class="row">
+      <label style="flex:1 1 220px">واؤچر کی تصویر (گیلری سے، ایک ساتھ کئی چن سکتے ہیں)<input type="file" id="file" accept="image/*" multiple></label>
+      <label style="flex:1 1 220px">یا PDF فائل<input type="file" id="pdfFile" accept="application/pdf,.pdf" multiple></label>
+    </div>
+    <div id="pasteBox" contenteditable="true" inputmode="none" style="margin-top:10px;border:2px dashed var(--gold);border-radius:12px;padding:14px;min-height:70px;text-align:center;color:var(--mut);font-size:15px;line-height:2">موبائل پر "Choose files" نہ کھلے تو: گیلری میں واؤچر کی تصویر کھول کر Copy کریں، پھر یہاں انگلی دبا کر رکھیں اور Paste دبائیں</div>
+    <p class="msg" id="pasteMsg"></p>
+    <div class="row">
+      <select id="addMode" style="width:auto"><option value="replace">پرانی لسٹ کی جگہ</option><option value="append">پرانی لسٹ کے نیچے شامل</option></select>
+      <button class="gold" id="readBtn">AI سے پڑھیں</button>
+    </div>
+    <p class="msg" id="aiMsg"></p>
+  </div>
+
+  <div class="card">
+    <h2>۲۔ لسٹ کی تفصیل</h2>
+    <div class="grid">
+      <div><label>کمپنی (کس کا بروشر)</label><select id="company"><option value="hh">HH Travel &amp; Tours</option><option value="sky">The SkyKing Travel &amp; Tours</option></select></div>
+      <div><label>مکہ اور مدینہ کے ہوٹل</label><select id="layout"><option value="split">الگ الگ بروشر</option><option value="combined">ایک ہی بروشر میں اکٹھے</option></select></div>
+      <div><label>ایک بروشر میں کتنے ہوٹل (اکٹھے میں آدھے مکہ، آدھے مدینہ)</label><input id="perPage" type="number" min="2" max="24" inputmode="numeric" dir="ltr"></div>
+      <div><label>ہر بروشر میں ہوٹلوں کی ترتیب</label><select id="sortBy"><option value="">جیسے واؤچر میں ہے</option><option value="price">سستے سے مہنگا</option><option value="dist">حرم سے قریب سے دور</option><option value="star">5 اسٹار سے اکانومی</option></select></div>
+      <div><label>بروشر پر "Rates valid till" لائن</label><select id="validOn"><option value="1">دکھائیں</option><option value="0">نہ دکھائیں</option></select></div>
+    </div>
+    <h2 style="font-size:16px;margin-top:12px">تاریخیں</h2>
+    <div class="grid">
+      <div><label>ہوٹل ریٹس کب سے (چیک اِن)</label><input id="checkin" type="date" dir="ltr"></div>
+      <div><label>کب تک (چیک آؤٹ)</label><input id="checkout" type="date" dir="ltr"></div>
+    </div>
+    <p class="msg" id="monthNote"></p>
+    <details style="margin-top:6px"><summary class="msg" style="cursor:pointer">مہینے یا نیچے والی لائن خود بدلنی ہو تو یہاں کھولیں</summary>
+    <div class="grid" style="margin-top:8px">
+      <div><label>شمسی مہینہ (اوپر)</label><select id="gm1"><option value="">—</option><option value="JANUARY">جنوری (January)</option><option value="FEBRUARY">فروری (February)</option><option value="MARCH">مارچ (March)</option><option value="APRIL">اپریل (April)</option><option value="MAY">مئی (May)</option><option value="JUNE">جون (June)</option><option value="JULY">جولائی (July)</option><option value="AUGUST">اگست (August)</option><option value="SEPTEMBER">ستمبر (September)</option><option value="OCTOBER">اکتوبر (October)</option><option value="NOVEMBER">نومبر (November)</option><option value="DECEMBER">دسمبر (December)</option></select></div>
+      <div><label>دوسرا شمسی مہینہ (اگر ہو)</label><select id="gm2"><option value="">—</option><option value="JANUARY">جنوری (January)</option><option value="FEBRUARY">فروری (February)</option><option value="MARCH">مارچ (March)</option><option value="APRIL">اپریل (April)</option><option value="MAY">مئی (May)</option><option value="JUNE">جون (June)</option><option value="JULY">جولائی (July)</option><option value="AUGUST">اگست (August)</option><option value="SEPTEMBER">ستمبر (September)</option><option value="OCTOBER">اکتوبر (October)</option><option value="NOVEMBER">نومبر (November)</option><option value="DECEMBER">دسمبر (December)</option></select></div>
+      <div><label>شمسی سال</label><input id="gy" dir="ltr" inputmode="numeric" placeholder="2027"></div>
+      <div><label>قمری مہینہ (نیچے)</label><select id="hm1"><option value="">—</option><option value="Muharram">محرم (Muharram)</option><option value="Safar">صفر (Safar)</option><option value="Rabi ul Awwal">ربیع الاول (Rabi ul Awwal)</option><option value="Rabi us Sani">ربیع الثانی (Rabi us Sani)</option><option value="Jumada al Ula">جمادی الاولیٰ (Jumada al Ula)</option><option value="Jumada al Ukhra">جمادی الثانیہ (Jumada al Ukhra)</option><option value="Rajab">رجب (Rajab)</option><option value="Shaban">شعبان (Shaban)</option><option value="Ramadan">رمضان (Ramadan)</option><option value="Shawwal">شوال (Shawwal)</option><option value="Dhul Qadah">ذوالقعدہ (Dhul Qadah)</option><option value="Dhul Hijjah">ذوالحجہ (Dhul Hijjah)</option></select></div>
+      <div><label>دوسرا قمری مہینہ (اگر ہو)</label><select id="hm2"><option value="">—</option><option value="Muharram">محرم (Muharram)</option><option value="Safar">صفر (Safar)</option><option value="Rabi ul Awwal">ربیع الاول (Rabi ul Awwal)</option><option value="Rabi us Sani">ربیع الثانی (Rabi us Sani)</option><option value="Jumada al Ula">جمادی الاولیٰ (Jumada al Ula)</option><option value="Jumada al Ukhra">جمادی الثانیہ (Jumada al Ukhra)</option><option value="Rajab">رجب (Rajab)</option><option value="Shaban">شعبان (Shaban)</option><option value="Ramadan">رمضان (Ramadan)</option><option value="Shawwal">شوال (Shawwal)</option><option value="Dhul Qadah">ذوالقعدہ (Dhul Qadah)</option><option value="Dhul Hijjah">ذوالحجہ (Dhul Hijjah)</option></select></div>
+      <div><label>قمری سال</label><input id="hy" dir="ltr" inputmode="numeric" placeholder="1448"></div>
+      <div><label>ٹیبل کے نیچے چھوٹی لائن</label><input id="note" dir="ltr"></div>
+    </div></details>
+  </div>
+
+  <div class="card">
+    <h2>نوٹس / قواعد و ضوابط</h2>
+    <div class="grid"><div><label>بروشر پر نوٹس کس زبان میں</label><select id="notesLang"><option value="en">صرف انگلش</option><option value="ur">صرف اردو</option><option value="both">انگلش اور اردو دونوں</option><option value="none">نوٹس نہ دکھائیں</option></select></div></div>
+    <p class="msg">ہر نوٹ نئی لائن میں لکھیں۔ جو نوٹ نہیں چاہیے وہ لائن مٹا دیں۔</p>
+    <label>انگلش نوٹس</label><textarea id="notesEn" dir="ltr" rows="7"></textarea>
+    <label style="margin-top:8px">اردو نوٹس</label><textarea id="notesUr" dir="rtl" rows="7" style="font-family:'Noto Nastaliq Urdu',serif;line-height:2.2"></textarea>
+    <div class="row" style="margin-top:8px"><button class="ghost" id="notesReset">اصل نوٹس واپس لائیں</button></div>
+  </div>
+
+  <div class="card">
+    <h2>۳۔ کرنسی اور پرافٹ</h2>
+    <div class="grid">
+      <div><label>واؤچر کے ریٹ کس کرنسی میں ہیں</label><select id="srcCur"><option>SAR</option><option>PKR</option></select></div>
+      <div><label>بروشر پر ریٹ دکھائیں</label><select id="outCur"><option>SAR</option><option>PKR</option></select></div>
+      <div><label>آج کا ریٹ: 1 ریال = ? روپے</label><input id="fx" type="number" step="0.01" inputmode="decimal" dir="ltr"></div>
+      <div><label>روپے گول کریں</label><select id="round"><option value="1">1</option><option value="10">10</option><option value="50" selected>50</option><option value="100">100</option></select></div>
+      <div><label>پرافٹ کس کرنسی میں</label><select id="pCur"><option>SAR</option><option>PKR</option></select></div>
+      <div><label>پرافٹ فی بندہ (شیئرنگ سے ڈبل)</label><input id="pPer" type="number" inputmode="decimal" dir="ltr"></div>
+      <div><label>پرافٹ پورا کمرہ (ROOM)</label><input id="pRoom" type="number" inputmode="decimal" dir="ltr"></div>
+    </div>
+    <p class="msg" id="fxNote"></p>
+    <p class="msg">ریال کا ریٹ یہ ایپ خود انٹرنیٹ سے نہیں لے سکتی۔ <a href="https://www.google.com/search?q=1+SAR+to+PKR" target="_blank" rel="noopener" style="color:var(--gold)">آج کا ریٹ گوگل پر دیکھیں</a> اور اوپر لکھ دیں، ایپ اسے یاد رکھے گی۔</p>
+  </div>
+
+  <div class="card">
+    <h2>۴۔ ہوٹل اور ریٹ</h2>
+    <p class="msg">کوئی ریٹ دستیاب نہ ہو تو خانہ خالی چھوڑیں یا N/A لکھیں۔ پورے ہوٹل کا ریٹ نہ ہو تو "On Demand" پر نشان لگائیں۔ ریٹ واؤچر والے لکھیں، پرافٹ خود لگ جائے گا۔</p>
+    <div class="scroll" dir="ltr"><table class="ed"><thead><tr><th>#</th><th>CITY</th><th>FROM</th><th>TO</th><th>WHOLESALER</th><th>HOTEL</th><th>LOCATION</th><th>STAR</th><th>DISTANCE / SHUTTLE</th><th>SHARING</th><th>QUAD</th><th>TRIPLE</th><th>DOUBLE</th><th>ROOM</th><th>ON DEMAND</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="row" style="margin-top:10px"><button id="addRow">+ نیا ہوٹل</button><button id="dupBtn">ڈبل ہوٹل چیک کریں</button><button class="ghost" id="clearAll">ساری لسٹ صاف کریں</button></div>
+    <p class="msg" id="dupMsg"></p>
+    <p class="msg" id="expMsg"></p>
+  </div>
+
+  <div class="card">
+    <h2>محفوظ لسٹیں</h2>
+    <p class="msg">پوری لسٹ (ہوٹل، ریٹ، تاریخیں) ایک نام سے محفوظ کریں، اگلی بار صرف ریٹ بدل کر بروشر بنائیں۔ لسٹ اسی موبائل/کمپیوٹر میں محفوظ رہتی ہے۔</p>
+    <div class="row"><input id="lsName" placeholder="مثلاً: نومبر لسٹ" style="flex:1 1 200px"><button class="gold" id="lsSave">محفوظ کریں</button></div>
+    <div class="row" style="margin-top:8px"><select id="lsPick" style="flex:1 1 200px"></select><button id="lsLoad">کھولیں</button><button class="ghost" id="lsDel">حذف</button></div>
+    <p class="msg" id="lsMsg"></p>
+  </div>
+</section>
+
+<section id="prevWrap">
+  <div class="card">
+    <h2>بروشر</h2>
+    <div class="row" id="pages" style="margin-bottom:10px"></div>
+    <canvas id="cv" width="1414" height="2000"></canvas>
+    <div class="row" style="margin-top:10px">
+      <span class="tag">یہ بروشر:</span>
+      <button class="gold" data-dl="jpg">JPG</button>
+      <button class="gold" data-dl="png">PNG</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="tag">سارے بروشر ایک فائل میں:</span>
+      <button class="gold" data-dl="pdf">PDF</button>
+      <button class="gold" data-dl="zip">ZIP (تصویریں)</button>
+      <select id="zipFmt" style="width:auto"><option value="jpg">ZIP میں JPG</option><option value="png">ZIP میں PNG</option></select>
+      <button class="ghost" id="showBtn">تصویر کھولیں</button>
+    </div>
+    <p class="msg" id="dlMsg"></p>
+  </div>
+</section>
+</main>
+<div id="imgModal"><img id="bigImg" alt="ریٹ لسٹ"><p class="msg" style="color:#fff">تصویر پر انگلی دبا کر رکھیں اور Save کریں</p><button id="closeModal">بند کریں</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{const THEMES={gold:{sky:false,light:true,LW:'#ffffff',LB:'#e6f0fb',tx:'#0b2457',l1:'#a8761a',a:'243,210,122',p1:'#fff3c4',p2:'#e7bd52',p3:'#c4952f',p4:'#b8862a',p5:'#ffe9a8',p6:'#fff6d8',G:'#d4a537',ga:'212,165,55',gb:'231,189,82',dA:'#fffdf6',dB:'#f6ecd4',star:'#c8901a',od:'#9e1016',ink:'#0b2457',unit:'#8a1c1c'},
+ sky:{sky:true,light:true,LW:'#ffffff',LB:'#e8eef9',l1:'#2a5bb0',a:'27,69,150',p1:'#4f7fd0',p2:'#1f4fa0',p3:'#163d82',p4:'#0b2457',p5:'#5b86d4',p6:'#1b4596',G:'#1b4596',ga:'27,69,150',gb:'31,79,160',dA:'#ffffff',dB:'#e8eef9',star:'#d4a537',od:'#ffffff',ink:'#ffffff',unit:'#d6e4ff',tx:'#0b2457'}};
+let T=THEMES.gold;
+
+const $=id=>document.getElementById(id);
+const W=2828,H=4000,NAVY='#0b2457';
+const COLS=['sharing','quad','triple','double','room'];
+const SAMPLE={perPage:'10',season:'3rd Ashra: تیسرا عشرہ',checkin:'26 FEB',checkout:'11 MAR',note:'',notesLang:'en',srcCur:'SAR',outCur:'SAR',fx:'',round:'50',pCur:'SAR',pPer:'0',pRoom:'0',
+rows:[['MANAZIL AL MARJAN','SHAHRA ASLAM','Shuttle Service','45','56','75','113','225'],['DAR AJYAL 1','SUMALIA LADIES GATE SIDE','750M','51','63','75','112','225'],['RAGHAT 8','QURBAN ROAD','800M','51','63','82','120','240'],['SAFA TOWER','QURBAN ROAD','700M','','','','','',1],['ABDULAH FOUZAN','QURBAN ROAD','600M','55','68','91','137','275'],['KARAM AL DAHABIYA','QURBAN ROAD','550M','61','76','101','152','305'],['DIYAR SAFA','MASJID BILAL SIDE','700M','52','65','87','130','260'],['NOZAL FALALH AWALI','OPPOSITE ALBAIK','600M','60','75','100','150','300'],['ALKARAM ALJADID','BABUL ISLAM SIDE','400M','73','91','122','183','365'],['ELAF QUBA','QUBA ROAD','400M','75','93','122','180','360'],['ROH TIBAH','MARKAZIA','100M','95','118','155','230','460'],['WADIYAR AL MADINA','BABUL ISLAM SIDE','600M','72','90','120','180','360'],['MARKAZIA','MARKAZIA','200M','N/A','118','155','230','460']]
+ .map(r=>({city:'MADINA',name:r[0],location:r[1],distance:r[2],sharing:r[3],quad:r[4],triple:r[5],double:r[6],room:r[7],od:!!r[8]}))};
+const FIELDS=['sortBy','validOn','company','notesLang','notesEn','notesUr','layout','perPage','gm1','gm2','gy','hm1','hm2','hy','checkin','checkout','note','srcCur','outCur','fx','round','pCur','pPer','pRoom'];
+let S;
+try{S=JSON.parse(localStorage.getItem('hhRates')||'null')}catch(e){}
+if(!S||!S.rows)S=JSON.parse(JSON.stringify(SAMPLE));
+S.rows.forEach(r=>{if(!r.city)r.city=S.city==='MAKKAH'?'MAKKAH':'MADINA'});if(!S.perPage)S.perPage='10';if(!S.layout)S.layout='split';if(S.autoM===undefined)S.autoM=true;if(!S.company)S.company='hh';if(S.sortBy===undefined)S.sortBy='';if(S.validOn===undefined)S.validOn='1';S.rows.forEach(r=>{if(r.ci===undefined){r.ci='';r.co='';r.src=''}});
+const DEF_EN="Hotel rates are subject to availability and may change at any time without prior notice.\nRates are per person per night; the ROOM rate is for the full room.\nHotel voucher rates are not linked with the visa issuance date.\nThe hotel voucher must be made at least 72 hours in advance.\nAny new tax imposed by the Government of Pakistan or Saudi Arabia will be added to the voucher without prior notice.",DEF_UR="ہوٹلز کے ریٹس دستیابی سے مشروط ہیں اور کسی بھی وقت بغیر پیشگی اطلاع تبدیل ہو سکتے ہیں۔\nریٹس فی بندہ فی رات ہیں، جبکہ ROOM کا ریٹ پورے کمرے کا ہے۔\nہوٹل واؤچر کے ریٹس کا ویزہ جاری ہونے کی تاریخ سے کوئی تعلق نہیں۔\nہوٹل واؤچر کم از کم 72 گھنٹے پہلے بنانا ہوگا۔\nپاکستانی یا سعودی حکومت کی طرف سے کسی بھی نئے ٹیکس کی صورت میں وہ بغیر پیشگی اطلاع واؤچر میں شامل ہوگا۔";
+if(S.notesEn===undefined||S.notesV!==2){S.notesEn=DEF_EN;S.notesUr=DEF_UR;if(!S.notesLang)S.notesLang='en';S.notesV=2;if(/per person per night/i.test(S.note||''))S.note=''}
+S.rows.forEach(r=>{if(r.cat===undefined){r.cat='';const m=String(r.distance||'').match(/^\s*(\d)\s*-?\s*star\s*/i);if(m){r.cat=m[1]+' STAR';r.distance=r.distance.slice(m[0].length)}}});
+let pg=0;
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem('hhRates',JSON.stringify(S))}catch(e){}}
+
+const GMN=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const HMN=['Muharram','Safar','Rabi ul Awwal','Rabi us Sani','Jumada al Ula','Jumada al Ukhra','Rajab','Shaban','Ramadan','Shawwal','Dhul Qadah','Dhul Hijjah'];
+function parseD(t){
+  t=String(t||'').trim().toUpperCase();if(!t)return null;
+  {const m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12)}
+  let d,m,y;let a=t.match(/(\d{1,2})[\s\-\/\.]*([A-Z]{3,})[\s\-\/\.,]*(\d{2,4})?/);
+  if(a){d=+a[1];m=GMN.findIndex(x=>x.startsWith(a[2].slice(0,3)));y=a[3]?+a[3]:0}
+  else{a=t.match(/(\d{1,2})[\-\/\.](\d{1,2})(?:[\-\/\.](\d{2,4}))?/);if(!a)return null;d=+a[1];m=+a[2]-1;y=a[3]?+a[3]:0}
+  if(m<0||m>11||!d)return null;if(y&&y<100)y+=2000;
+  if(!y){const now=new Date();y=now.getFullYear();if(new Date(y,m,d)<new Date(now.getTime()-90*864e5))y++}
+  return new Date(y,m,d,12);
+}
+function hijD(dt){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(dt);return {d:+p.find(x=>x.type==='day').value,m:+p.find(x=>x.type==='month').value-1}}catch(e){return null}}
+function ashraOf(ci,co){const a=parseD(ci),b=parseD(co);if(!a||!b)return '';const cnt={};
+  for(let t=a.getTime();t<b.getTime();t+=864e5){const x=hijD(new Date(t));if(x&&x.m===8){const k=x.d<=10?1:x.d<=20?2:3;cnt[k]=(cnt[k]||0)+1}}
+  let n=Object.keys(cnt).map(Number).filter(k=>cnt[k]>=2).sort();if(!n.length)n=Object.keys(cnt).map(Number).sort();if(!n.length)return '';const nm={1:'1st',2:'2nd',3:'3rd'};
+  return 'RAMADAN · '+(n.length===3?'1st, 2nd & 3rd':n.map(k=>nm[k]).join(' & '))+' ASHRA'}
+function hij(dt){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{month:'numeric',year:'numeric'}).formatToParts(dt);
+  return {m:+p.find(x=>x.type==='month').value-1,y:parseInt(p.find(x=>x.type==='year').value)}}catch(e){return null}}
+const UMN=['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر','محرم','صفر','ربیع','جمادی','رجب','شعبان','رمضان','شوال','ذوالقعدہ','ذوالحجہ'];
+function monthy(s){s=String(s||'');if(!s.trim())return false;if(/ASHRA|عشر|DAYS|SEASON|سیزن/i.test(s))return false;
+  const U=s.toUpperCase();return GMN.some(m=>U.includes(m.slice(0,3)))||HMN.some(m=>U.includes(m.toUpperCase().slice(0,4)))||UMN.some(m=>s.includes(m))}
+function fd(t){const d=parseD(t);if(!d)return String(t||'').trim().toUpperCase();return d.getDate()+' '+GMN[d.getMonth()].slice(0,3)}
+function iso(t){const d=parseD(t);if(!d)return '';return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function autoMonths(){
+  const a=parseD(S.checkin),b=parseD(S.checkout)||a;if(!a)return false;
+  const g1=GMN[a.getMonth()],g2=GMN[b.getMonth()];
+  S.gm1=g1;S.gm2=g2!==g1?g2:'';S.gy=a.getFullYear()===b.getFullYear()?String(a.getFullYear()):a.getFullYear()+' – '+b.getFullYear();
+  const h1=hij(a),h2=hij(b);
+  if(h1){S.hm1=HMN[h1.m];S.hm2=h2&&h2.m!==h1.m?HMN[h2.m]:'';S.hy=h2&&h2.y!==h1.y?h1.y+' – '+h2.y:String(h1.y)}
+  ['gm1','gm2','gy','hm1','hm2','hy'].forEach(f=>{if($(f))$(f).value=S[f]||''});
+  return true;
+}
+function monthNoteUpd(){const jn=(a,b)=>[a,b].filter(Boolean).join(' – ');const g=[jn(S.gm1,S.gm2),S.gy].filter(Boolean).join(' '),hh=[jn(S.hm1,S.hm2),S.hy?S.hy+' AH':''].filter(Boolean).join(' ');const el=$('monthNote');if(el)el.textContent=(g||hh)?`بروشر پر مہینے: ${hh}  |  ${g}`:''}
+function fillForm(){FIELDS.forEach(f=>{$(f).value=(f==='checkin'||f==='checkout')?iso(S[f]):(S[f]??'')});renderRows();monthNoteUpd()}
+function renderRows(){
+  $('rows').innerHTML=S.rows.map((r,i)=>`<tr class="${r.od?'od':''}" data-i="${i}">
+  <td class="n">${i+1}</td>
+  <td><select data-k="city"><option value="MAKKAH" ${r.city==='MAKKAH'?'selected':''}>مکہ</option><option value="MADINA" ${r.city!=='MAKKAH'?'selected':''}>مدینہ</option></select></td>
+  <td><input data-k="ci" type="date" value="${esc(r.ci||'')}" style="width:140px"></td>
+  <td><input data-k="co" type="date" value="${esc(r.co||'')}" style="width:140px"></td>
+  <td><input data-k="src" value="${esc(r.src||'')}" style="width:120px" placeholder="—"></td>
+  <td><input data-k="name" value="${esc(r.name)}"></td>
+  <td><input data-k="location" value="${esc(r.location)}"></td>
+  <td><select data-k="cat">${['','ECONOMY','3 STAR','4 STAR','5 STAR'].map(c=>`<option value="${c}" ${(r.cat||'')===c?'selected':''}>${c||'—'}</option>`).join('')}</select></td>
+  <td><input data-k="distance" value="${esc(r.distance)}" style="width:110px"></td>
+  ${COLS.map(c=>`<td><input class="r" data-k="${c}" value="${esc(r[c])}" inputmode="decimal"></td>`).join('')}
+  <td><label class="od-t"><input type="checkbox" data-k="od" ${r.od?'checked':''}>On Demand</label></td>
+  <td style="white-space:nowrap"><button data-a="up" title="ہوٹل کو اوپر لے جائیں">▲ اوپر</button> <button data-a="dn" title="ہوٹل کو نیچے لے جائیں">▼ نیچے</button> <button data-a="del" title="ہوٹل ہٹا دیں">✕ حذف</button></td></tr>`).join('');
+}
+$('rows').addEventListener('input',e=>{
+  const t=e.target,tr=t.closest('tr');if(!tr)return;const r=S.rows[+tr.dataset.i];
+  if(t.dataset.k==='od'){r.od=t.checked;tr.classList.toggle('od',r.od)}else r[t.dataset.k]=t.value;
+  changed();
+});
+$('rows').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=+b.closest('tr').dataset.i,a=b.dataset.a;
+  if(a==='del')S.rows.splice(i,1);
+  if(a==='up'&&i>0)[S.rows[i-1],S.rows[i]]=[S.rows[i],S.rows[i-1]];
+  if(a==='dn'&&i<S.rows.length-1)[S.rows[i+1],S.rows[i]]=[S.rows[i],S.rows[i+1]];
+  renderRows();changed();
+});
+$('addRow').onclick=()=>{const pp0=pages()[pg]||{};S.rows.push({ci:pp0.ci||'',co:pp0.co||'',src:'',cat:'',city:(pp0.cities||['MADINA']).slice(-1)[0],name:'',location:'',distance:'',sharing:'',quad:'',triple:'',double:'',room:'',od:false});renderRows();changed()};
+let clearArm=false;
+$('clearAll').onclick=e=>{if(!clearArm){clearArm=true;e.target.textContent='یقین ہے؟ دوبارہ دبائیں';setTimeout(()=>{clearArm=false;e.target.textContent='ساری لسٹ صاف کریں'},3000);return}S.rows=[];renderRows();changed()};
+FIELDS.forEach(f=>$(f).addEventListener('input',()=>{
+  S[f]=$(f).value;
+  if(['gm1','gm2','gy','hm1','hm2','hy'].includes(f))S.autoM=false;
+  if(f==='checkin'||f==='checkout'){S.autoM=true;autoMonths()}if(f==='fx')S.fxDate=new Date().toLocaleDateString('en-GB');changed()}));
+
+/* ---------- price ---------- */
+function price(raw,isRoom){
+  const t=String(raw??'').trim();
+  if(!t||/^n\s*\/?\s*a$/i.test(t))return {txt:'N/A',na:true};
+  const num=parseFloat(t.replace(/,/g,''));
+  if(isNaN(num))return {txt:t};
+  const fx=parseFloat(S.fx)||0;
+  const needFx=S.srcCur!==S.outCur||(S.pCur!==S.outCur&&(+S.pPer||+S.pRoom));
+  if(needFx&&!fx)return {txt:'?',na:true};
+  const sar=S.srcCur==='SAR'?num:num/fx;
+  const p=parseFloat(isRoom?S.pRoom:S.pPer)||0;
+  const pS=!p?0:(S.pCur||'SAR')==='SAR'?p:p/fx;
+  const tot=sar+pS;
+  if(S.outCur==='SAR')return {txt:String(Math.round(tot))};
+  const st=+S.round||1;return {txt:(Math.round(tot*fx/st)*st).toLocaleString('en-US')};
+}
+function fxNote(){
+  const fx=parseFloat(S.fx);
+  $('fxNote').textContent=(S.srcCur!==S.outCur||S.pCur!==S.outCur)&&!fx?'⚠ ریال اور روپے کا آج کا ریٹ لکھیں، ورنہ بروشر پر "?" آئے گا۔':(fx?`1 SAR = ${fx} PKR`+(S.fxDate?` (آخری بار لکھا: ${S.fxDate})`:''):'');
+}
+
+/* ---------- drawing ---------- */
+const cv=$('cv'),cx=cv.getContext('2d',{willReadFrequently:true});
+const bg=new Image();bg.src='bg2.jpg';
+const skyBg=new Image();skyBg.src='sky_blank.jpg';skyBg.onload=()=>draw();
+const skyLogo=new Image();skyLogo.src='sky_logo.png';skyLogo.onload=()=>draw();
+const SKY_C=[['M.Shahbaz','0323-4138641','shahbaz.skyking@gmail.com','Lahore Branch'],['M.Asim Ashraf','0326-4407712','asim.skyking@gmail.com','Lahore Branch'],['Mehmood ul Hassan','0323-6264593','mhnhassan192021@gmail.com','Lahore Branch']];
+const SKYRED='#e2462a';
+function redGrad(y1,y2){const g=cx.createLinearGradient(0,y1,0,y2);g.addColorStop(0,'#ff8a5c');g.addColorStop(.5,'#e2462a');g.addColorStop(1,'#a82a14');return g}
+function drawSkyHead(){const T0=T;T=THEMES.gold;try{drawSkyHead0()}finally{T=T0}}
+function drawSkyHead0(){
+  if(skyLogo.complete&&skyLogo.naturalWidth){const lw=780,lh=lw*skyLogo.height/skyLogo.width;cx.drawImage(skyLogo,70,415-lh/2,lw,lh)}
+  const tx=1410;
+  /* onion-dome arch behind the title */
+  cx.save();const ag=goldGrad(40,700);
+  const arch=(o,lw,col)=>{cx.beginPath();cx.moveTo(tx-560-o,250);
+    cx.bezierCurveTo(tx-560-o,150-o,tx-260-o,140-o,tx-130,100-o);cx.quadraticCurveTo(tx-30,70-o,tx,30-o);cx.quadraticCurveTo(tx+30,70-o,tx+130,100-o);
+    cx.bezierCurveTo(tx+260+o,140-o,tx+560+o,150-o,tx+560+o,250);cx.lineWidth=lw;cx.strokeStyle=col;cx.stroke()};
+  arch(0,7,ag);arch(16,2.5,'rgba('+T.ga+',.6)');
+  diamond(tx,10,18,ag);diamond(tx-560,272,14,ag);diamond(tx+560,272,14,ag);cx.restore();
+  /* hanging lanterns */
+  if(lantL&&lantR){const s2=.78;cx.drawImage(lantL,tx-640-lantL.width*s2/2,0,lantL.width*s2,lantL.height*s2);cx.drawImage(lantR,tx+640-lantR.width*s2/2,0,lantR.width*s2,lantR.height*s2)}
+  /* UMRAH: gold with 3D extrusion like the company brochure */
+  cx.save();cx.textAlign='center';cx.textBaseline='alphabetic';cx.direction='ltr';
+  let fs=260;cx.font=`900 ${fs}px Cinzel,serif`;while(cx.measureText('UMRAH').width>1080&&fs>120){fs-=4;cx.font=`900 ${fs}px Cinzel,serif`}
+  const by=370;
+  for(let d=14;d>0;d-=2){cx.fillStyle=d>8?'#5e4210':'#8a6418';cx.fillText('UMRAH',tx+d*.35,by+d)}
+  cx.shadowColor='rgba(0,0,0,.25)';cx.shadowBlur=18;cx.shadowOffsetY=10;
+  const g=cx.createLinearGradient(0,by-fs*.75,0,by);g.addColorStop(0,'#fff1a8');g.addColorStop(.35,'#f5c935');g.addColorStop(.7,'#d9a11c');g.addColorStop(1,'#a8740e');
+  cx.fillStyle=g;cx.fillText('UMRAH',tx,by);cx.shadowColor='transparent';
+  cx.lineWidth=3;cx.strokeStyle='rgba(255,248,214,.8)';cx.strokeText('UMRAH',tx,by);
+  /* PACKAGES: navy serif with soft light edge */
+  let f2=170;cx.font=`700 ${f2}px Cinzel,serif`;while(cx.measureText('PACKAGES').width>1080&&f2>80){f2-=4;cx.font=`700 ${f2}px Cinzel,serif`}
+  const b2=by+f2+20;
+  cx.fillStyle='rgba(255,255,255,.9)';cx.fillText('PACKAGES',tx+3,b2+4);
+  cx.shadowColor='rgba(11,36,87,.3)';cx.shadowBlur=10;cx.shadowOffsetY=6;cx.fillStyle='#14213d';cx.fillText('PACKAGES',tx,b2);cx.shadowColor='transparent';
+  {const pw2=cx.measureText('PACKAGES').width/2,ly=b2-f2*.35;cx.fillStyle='#1b4596';diamond(tx-pw2-30,ly,16,'#1b4596');diamond(tx+pw2+30,ly,16,'#1b4596')}
+  /* year + plane swoosh */
+  const yr=(S.hy||'').trim();
+  if(yr){cx.font='700 76px Cinzel,serif';cx.fillStyle='#1b4596';cx.fillText(yr.replace(/\s*–\s*/,' – ')+' HJ',tx-70,b2+105)}
+  cx.restore();
+  const sy=b2=>0;
+  cx.save();cx.strokeStyle='#1b4596';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(tx+60,by+f2+150);cx.quadraticCurveTo(tx+260,by+f2+175,tx+420,by+f2+90);cx.stroke();
+  cx.translate(tx+430,by+f2+82);cx.rotate(-.55);cx.fillStyle=NAVY;
+  cx.beginPath();cx.ellipse(0,0,40,9,0,0,7);cx.fill();
+  cx.beginPath();cx.moveTo(-6,0);cx.lineTo(-22,-34);cx.lineTo(-10,-34);cx.lineTo(14,0);cx.lineTo(-10,34);cx.lineTo(-22,34);cx.closePath();cx.fill();
+  cx.beginPath();cx.moveTo(-30,0);cx.lineTo(-42,-16);cx.lineTo(-34,-16);cx.lineTo(-22,0);cx.lineTo(-34,16);cx.lineTo(-42,16);cx.closePath();cx.fill();cx.restore();
+}
+const CALL=new Path2D('M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z');
+function phoneIcon(x,y,r){cx.save();
+  cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=r*.14;cx.strokeStyle='#0b1220';cx.stroke();
+  cx.beginPath();cx.arc(x,y,r*.76,0,7);cx.fillStyle='#0b1220';cx.fill();
+  const s=r*1.0/24*1.25;cx.translate(x-12*s,y-12*s);cx.scale(s,s);cx.fillStyle='#fff';cx.fill(CALL);cx.restore()}
+function drawFoot(C){
+  const AG=C.grad,AC=C.acc,AL=C.line;
+  const fy=3600;
+  cx.save();cx.beginPath();cx.moveTo(0,fy+60);cx.bezierCurveTo(W*.3,fy-60,W*.7,fy+90,W,fy-10);cx.lineTo(W,H);cx.lineTo(0,H);cx.closePath();
+  const g=cx.createLinearGradient(0,fy,0,H);g.addColorStop(0,T.light?T.LW:'#16357a');g.addColorStop(1,T.light?T.LB:'#061637');cx.fillStyle=g;cx.fill();cx.restore();
+  cx.beginPath();cx.moveTo(0,fy+60);cx.bezierCurveTo(W*.3,fy-60,W*.7,fy+90,W,fy-10);cx.lineWidth=14;cx.strokeStyle=AG(fy-40,fy+60);cx.stroke();cx.beginPath();cx.moveTo(0,fy+84);cx.bezierCurveTo(W*.3,fy-36,W*.7,fy+114,W,fy+14);cx.lineWidth=4;cx.strokeStyle=T.light?'rgba(27,69,150,.6)':'rgba(255,255,255,.8)';cx.stroke();
+  const cw3=880,gap3=(W-cw3*3)/4;
+  C.list.forEach(([nm,ph,em,br,ic],k)=>{const x=gap3+k*(cw3+gap3),y=3712,hh3=214;
+    /* card: gold frame, cream body, shine */
+    cx.save();cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=22;cx.shadowOffsetY=8;rr(x-8,y-8,cw3+16,hh3+16,(hh3+16)/2);cx.fillStyle=AG(y-8,y+hh3+8);cx.fill();cx.restore();
+    rr(x,y,cw3,hh3,hh3/2);const cg2=cx.createLinearGradient(0,y,0,y+hh3);cg2.addColorStop(0,'#ffffff');cg2.addColorStop(1,C.cardBot);cx.fillStyle=cg2;cx.fill();
+    rr(x+10,y+10,cw3-20,hh3-20,(hh3-20)/2);cx.lineWidth=2;cx.strokeStyle='rgba(11,36,87,.35)';cx.stroke();
+    cx.save();rr(x,y,cw3,hh3,hh3/2);cx.clip();const shn=cx.createLinearGradient(0,y,0,y+hh3*.45);shn.addColorStop(0,'rgba(255,255,255,.9)');shn.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=shn;cx.fillRect(x,y,cw3,hh3*.45);cx.restore();
+    /* icon with gold ring */
+    const ix2=x+hh3/2,iy2=y+hh3/2;cx.beginPath();cx.arc(ix2,iy2,92,0,7);cx.fillStyle=AG(iy2-92,iy2+92);cx.fill();
+    if(ic==='pin')pinIcon(ix2,iy2,80);else if(ic==='mail')mailIcon(ix2,iy2,80);else phoneIcon(ix2,iy2,80);
+    const tc=x+hh3-10+(cw3-hh3+10-30)/2,tw2=cw3-hh3-50;
+    fitText(ph,tc,y+80,tw2,96,800,'Montserrat',NAVY);
+    cx.fillStyle=AL;cx.fillRect(tc-tw2*.38,y+112,tw2*.76,3);diamond(tc,y+113,9,AC);
+    fitText(em,tc,y+150,tw2,50,700,'Montserrat','#24324f');
+    /* name tab */
+    const tw=580,tx=tc-tw/2,ty=y-62;cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=10;rr(tx,ty,tw,80,40);const tg=cx.createLinearGradient(0,ty,0,ty+80);tg.addColorStop(0,T.light?T.LW:'#2a54a0');tg.addColorStop(1,T.light?T.LB:'#081c45');cx.fillStyle=tg;cx.fill();cx.restore();
+    rr(tx,ty,tw,80,40);cx.lineWidth=4;cx.strokeStyle=AG(ty,ty+80);cx.stroke();
+    diamond(tx+34,ty+40,12,AC);diamond(tx+tw-34,ty+40,12,AC);
+    fitText(nm,tx+tw/2,ty+42,tw-120,46,700,'Montserrat',T.tx);
+    /* branch tab */
+    const bw4=400,bx4=tc-bw4/2,by4=y+hh3-20;cx.save();cx.shadowColor='rgba(0,0,0,.3)';cx.shadowBlur=8;rr(bx4,by4,bw4,62,31);cx.fillStyle=AG(by4,by4+62);cx.fill();cx.restore();
+    rr(bx4+6,by4+6,bw4-12,50,25);cx.lineWidth=2;cx.strokeStyle=C.tabLine;cx.stroke();
+    fitText(br,bx4+bw4/2,by4+33,bw4-60,36,800,'Montserrat',C.tabInk)});
+}
+function drawSkyFoot(){drawFoot({grad:navyGrad,acc:'#1b4596',line:'rgba(27,69,150,.75)',tabInk:'#ffffff',tabLine:'rgba(255,255,255,.6)',cardBot:'#eef2fa',list:SKY_C})}
+const HH_C=[['Mehmood ul Hassan','0323-6264593','WhatsApp / Call','Lahore','phone'],['Mehmood ul Hassan','0336-4476376','mehmood.hhtravel@gmail.com','Lahore','phone'],['Office Address','Mayo Hospital, Lahore','Mohalla Jamia Masjid Toheed, near Laundry Department','Lahore','pin']];
+function drawHHFoot(){
+  cx.fillStyle='#ffffff';cx.fillRect(0,3566,W,H-3566);
+  const fy=3665;
+  const wave=(o)=>{cx.beginPath();cx.moveTo(0,fy+40+o);cx.bezierCurveTo(W*.25,fy+40+o,W*.32,fy-70+o,W*.5,fy-70+o);cx.bezierCurveTo(W*.68,fy-70+o,W*.75,fy+40+o,W,fy+40+o)};
+  cx.save();wave(0);cx.lineTo(W,H);cx.lineTo(0,H);cx.closePath();const g=cx.createLinearGradient(0,fy-70,0,H);g.addColorStop(0,'#f3f8ff');g.addColorStop(1,'#d9e7f8');cx.fillStyle=g;cx.shadowColor='rgba(11,36,87,.2)';cx.shadowBlur=30;cx.fill();cx.restore();
+  wave(0);cx.lineWidth=16;cx.strokeStyle=realGold(fy-80,fy+50);cx.stroke();
+  wave(26);cx.lineWidth=3;cx.strokeStyle='rgba(243,210,122,.7)';cx.stroke();
+  diamond(W/2,fy-70,26,realGold(fy-96,fy-44));
+  /* faint lattice */
+  cx.save();cx.beginPath();wave(30);cx.lineTo(W,H);cx.lineTo(0,H);cx.closePath();cx.clip();cx.globalAlpha=.12;cx.fillStyle='#c8901a';
+  for(let yy=fy-60;yy<H;yy+=46)for(let xx=((yy/46)%2?23:0);xx<W;xx+=46){cx.beginPath();cx.moveTo(xx,yy-9);cx.lineTo(xx+6,yy);cx.lineTo(xx,yy+9);cx.lineTo(xx-6,yy);cx.fill()}cx.restore();
+  const cy2=3862;
+  const ring=(x,y)=>{cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=14;cx.beginPath();cx.arc(x,y,84,0,7);cx.fillStyle=realGold(y-84,y+84);cx.fill();cx.restore()};
+  /* section 1: phone */
+  ring(130,cy2);phoneIcon(130,cy2,72);
+  fitText('Mehmood ul Hassan',240,cy2-58,780,66,800,'Montserrat',NAVY,'left');
+  cx.fillStyle='rgba(184,134,42,.8)';cx.fillRect(240,cy2-14,760,3);
+  fitText('0323-6264593',240,cy2+50,370,72,800,'Montserrat','#a8761a','left');
+  fitText('0336-4476376',630,cy2+50,370,72,800,'Montserrat','#a8761a','left');
+  /* separators */
+  const sep=(x)=>{const sg=cx.createLinearGradient(0,cy2-120,0,cy2+120);sg.addColorStop(0,'rgba(243,210,122,0)');sg.addColorStop(.5,'rgba(184,134,42,1)');sg.addColorStop(1,'rgba(243,210,122,0)');cx.fillStyle=sg;cx.fillRect(x-2,cy2-130,4,260);diamond(x,cy2,14,realGold(cy2-14,cy2+14))};
+  sep(1050);sep(1950);
+  /* section 2: address */
+  ring(1180,cy2);pinIcon(1180,cy2,72);
+  {const AL=['Mohalla Jamia Masjid Toheed, near','Laundry Department, Mayo','Hospital, Lahore.'];cx.font='600 46px Montserrat';const mx=Math.max(...AL.map(t=>cx.measureText(t).width));const f=Math.min(46,46*620/mx);AL.forEach((t,i)=>fitText(t,1290,cy2-62+i*62,640,f,600,'Montserrat',NAVY,'left'))}
+  /* section 3: email */
+  ring(2080,cy2);mailIcon2(2080,cy2,72);
+  fitText('mehmood.hhtravel',2190,cy2-34,600,66,700,'Montserrat',NAVY,'left');
+  fitText('@gmail.com',2190,cy2+40,600,66,700,'Montserrat','#a8761a','left');
+}
+function mailIcon2(x,y,r){cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=r*.14;cx.strokeStyle='#0b1220';cx.stroke();
+  cx.beginPath();cx.arc(x,y,r*.76,0,7);cx.fillStyle='#0b1220';cx.fill();
+  const w=r*.9,hh=r*.62;cx.fillStyle='#fff';rr(x-w/2,y-hh/2,w,hh,6);cx.fill();cx.strokeStyle='#0b1220';cx.lineWidth=r*.07;cx.beginPath();cx.moveTo(x-w/2+4,y-hh/2+4);cx.lineTo(x,y+hh*.08);cx.lineTo(x+w/2-4,y-hh/2+4);cx.stroke();cx.restore()}
+function pinIcon(x,y,r){cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=r*.14;cx.strokeStyle='#0b1220';cx.stroke();
+  cx.beginPath();cx.arc(x,y,r*.76,0,7);cx.fillStyle='#0b1220';cx.fill();
+  const s=r*.42;cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y-s*.35,s*.62,Math.PI*.85,Math.PI*2.15);cx.lineTo(x,y+s*.95);cx.closePath();cx.fill();
+  cx.beginPath();cx.arc(x,y-s*.35,s*.25,0,7);cx.fillStyle='#0b1220';cx.fill();cx.restore()}
+function mailIcon(x,y,r){phoneIcon(x,y,r)}
+let logo=null,ribbon=null,lantL=null,lantR=null;
+function cutLight(sx,sy,sw,sh2){const c=document.createElement('canvas');c.width=sw;c.height=sh2;const g=c.getContext('2d');g.drawImage(bg,sx,sy,sw,sh2,0,0,sw,sh2);
+  const d=g.getImageData(0,0,sw,sh2),p=d.data;for(let k=0;k<p.length;k+=4){const r=p[k],gg=p[k+1],b=p[k+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(r+gg+b)/3,sat=mx?(mx-mn)/mx:0;
+  if(sat<.2&&l>200)p[k+3]=Math.max(0,Math.min(255,Math.round((245-l)*6)))}g.putImageData(d,0,0);return c}
+
+function buildRibbon(){
+  const sx=860,sy=800,sw=1120,sh2=430;const c=document.createElement('canvas');c.width=sw;c.height=sh2;const g=c.getContext('2d');
+  const P=[[872,1005],[905,950],[940,912],[1000,880],[1340,858],[1395,830],[1418,808],[1441,830],[1496,858],[1840,880],[1900,912],[1935,950],[1968,1005],[1935,1060],[1900,1098],[1840,1130],[1496,1152],[1441,1185],[1418,1212],[1395,1185],[1340,1152],[1000,1130],[940,1098],[905,1060]];
+  g.beginPath();P.forEach(([x,y],k)=>k?g.lineTo(x-sx,y-sy):g.moveTo(x-sx,y-sy));g.closePath();g.clip();
+  g.drawImage(bg,sx,sy,sw,sh2,0,0,sw,sh2);
+  const d=g.getImageData(0,0,sw,sh2),p=d.data;
+  for(let k=0;k<p.length;k+=4){const r=p[k],gg=p[k+1],b=p[k+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(r+gg+b)/3,sat=mx?(mx-mn)/mx:0;
+    if(l>205&&sat<.18)p[k+3]=Math.min(p[k+3],Math.max(0,Math.round((235-l)*8)))}
+  g.putImageData(d,0,0);ribbon=c;
+}
+
+const URDU='"Noto Nastaliq Urdu"';
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
+function fitText(t,x,y,maxW,size,weight,fam,color,align='center'){
+  let s=size;cx.font=`${weight} ${s}px ${fam}`;
+  while(cx.measureText(t).width>maxW&&s>14){s-=2;cx.font=`${weight} ${s}px ${fam}`}
+  cx.fillStyle=color;cx.textAlign=align;cx.textBaseline='middle';cx.fillText(t,x,y);
+}
+function realGold(y1,y2){const g=cx.createLinearGradient(0,y1,0,y2);g.addColorStop(0,'#fff0b8');g.addColorStop(.45,'#e9c25a');g.addColorStop(1,'#b8862a');return g}
+function navyGrad(y1,y2){const g=cx.createLinearGradient(0,y1,0,y2);g.addColorStop(0,'#3a6cc4');g.addColorStop(.5,'#1b4596');g.addColorStop(1,'#0b2457');return g}
+function goldGrad(y1,y2){return T.sky?navyGrad(y1,y2):realGold(y1,y2)}
+
+function pill(x,y,w,h,text){
+  rr(x,y,w,h,h/2);cx.fillStyle=NAVY;cx.fill();cx.lineWidth=7;cx.strokeStyle=goldGrad(y,y+h);cx.stroke();
+  fitText(text,x+w/2,y+h/2+4,w-80,58,700,`Montserrat,${URDU},sans-serif`,'#fff');
+}
+function nv(v){const n=parseFloat(String(v??'').replace(/,/g,''));return isNaN(n)?null:n}
+function fillFromRoom(r){const R=nv(r.room);if(R!==null){[['double',2],['triple',3],['quad',4]].forEach(([k,n])=>{if(nv(r[k])===null)r[k]=String(Math.ceil(R/n))})}
+  const Q=nv(r.quint);if(Q!==null&&nv(r.sharing)===null)r.sharing=String(Math.ceil(Q/5))}
+function rowCI(r){return iso(r.ci)||iso(S.checkin)||''}
+function rowCO(r){return iso(r.co)||iso(S.checkout)||''}
+function rateNum(r){const v=COLS.map(c=>parseFloat(String(r[c]||'').replace(/,/g,''))).filter(x=>!isNaN(x));return r.od||!v.length?1e9:Math.min(...v)}
+function distNum(r){const t=String(r.distance||'');if(/shuttle/i.test(t))return 5e4;const m=t.match(/([\d.]+)\s*(KM|K\.M|M)?/i);if(!m)return 9e4;return parseFloat(m[1])*(/K/i.test(m[2]||'')?1000:1)}
+function starNum(r){const n=parseInt(r.cat);return /ECO/i.test(r.cat||'')?1:n?10-n:9}
+function sorted(rs){const k=S.sortBy;if(!k)return rs;const f=k==='price'?rateNum:k==='dist'?distNum:starNum;return rs.map((r,i)=>[r,i]).sort((a,b)=>f(a[0])-f(b[0])||a[1]-b[1]).map(x=>x[0])}
+function todayIso(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function expired(r){const co=rowCO(r);return !!co&&co<todayIso()}
+function purgeExpired(){const n0=S.rows.length;S.rows=S.rows.filter(r=>!expired(r));return n0-S.rows.length}
+function periods(){const m=new Map();S.rows.filter(r=>!expired(r)).forEach(r=>{const k=rowCI(r)+'|'+rowCO(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});
+  return [...m.entries()].sort((a,b)=>(a[0]||'9').localeCompare(b[0]||'9')).map(([k,rs])=>{const [ci,co]=k.split('|');return {ci,co,rows:rs}})}
+function citySeq(city){const out=[];periods().forEach(per=>{const rs=sorted(per.rows.filter(r=>(r.city==='MAKKAH'?'MAKKAH':'MADINA')===city));rs.forEach((r,j)=>out.push({r,city,num:j+1,ci:per.ci,co:per.co}))});return out}
+function withStrips(items){const P=new Set(items.map(x=>x.ci+'|'+x.co));if(P.size<2&&!items.some(x=>ashraOf(x.ci,x.co)))return items;const out=[];let last=null;
+  items.forEach(x=>{const k=x.city+'|'+x.ci+'|'+x.co;if(k!==last){out.push({per:1,city:x.city,ci:x.ci,co:x.co,ash:ashraOf(x.ci,x.co)});last=k}out.push(x)});return out}
+function mkPage(it,pageNo,parts){const cs=[...new Set(it.map(x=>x.city))];const cis=it.map(x=>x.ci).filter(Boolean).sort(),cos=it.map(x=>x.co).filter(Boolean).sort();
+  return {city:cs.length>1?'MAKKAH & MADINA':(cs[0]||'MADINA'),cities:cs,items:withStrips(it),part:pageNo,parts,ci:cis[0]||'',co:cos[cos.length-1]||''}}
+function pages(){
+  const pp=Math.max(2,Math.min(24,parseInt(S.perPage)||10)),out=[];
+  const A=citySeq('MAKKAH'),B=citySeq('MADINA');
+  if(S.layout==='combined'){
+    const grp=[];let a=0,b=0;const ha=Math.ceil(pp/2),hb=pp-ha;
+    while(a<A.length||b<B.length){let na=Math.min(ha,A.length-a),nb=Math.min(hb,B.length-b);let sp=pp-na-nb;const ea=Math.min(sp,A.length-a-na);na+=ea;sp-=ea;nb+=Math.min(sp,B.length-b-nb);
+      grp.push(A.slice(a,a+na).concat(B.slice(b,b+nb)));a+=na;b+=nb}
+    grp.forEach((it,i)=>out.push(mkPage(it,i+1,grp.length)));
+  }else[A,B].forEach(seq=>{const n=Math.ceil(seq.length/pp);for(let k=0;k<n;k++)out.push(mkPage(seq.slice(k*pp,k*pp+pp),k+1,n))});
+  return out;
+}
+const UR={MAKKAH:'مکہ',MADINA:'مدینہ','MAKKAH & MADINA':'مکہ و مدینہ'};
+function renderPages(){
+  const P=pages();if(pg>=P.length)pg=Math.max(0,P.length-1);
+  $('pages').innerHTML=P.map((p,i)=>`<button class="${i===pg?'on':'ghost'}" data-p="${i}">${p.ci?esc(fd(p.ci)+(p.co?' – '+fd(p.co):''))+' · ':''}${UR[p.city]}${p.parts>1?' '+p.part:''} (${p.items.filter(x=>!x.per).length})</button>`).join('');
+}
+$('pages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pg=+b.dataset.p;renderPages();draw()});
+function wrapLines(t,maxW){const ws=t.split(/\s+/),out=[];let cur='';ws.forEach(w=>{const n=cur?cur+' '+w:w;if(cx.measureText(n).width>maxW&&cur){out.push(cur);cur=w}else cur=n});if(cur)out.push(cur);return out}
+function layCol(items,colW,fs,ur){cx.font=ur?`500 ${fs}px "Noto Nastaliq Urdu",serif`:`600 ${fs}px Montserrat,sans-serif`;
+  const lh=ur?fs*2.05:fs*1.38,gap=fs*(ur?.15:.42);let hgt=0;const L=items.map(t=>{const ls=wrapLines(t,colW-fs*1.4);hgt+=ls.length*lh+gap;return ls});return {L,lh,gap,hgt}}
+function c0fs(en,ur){return en&&ur?32:34}
+function drawNotes(by,bh,en,ur){
+  const bx=90,bw=2648;
+  cx.save();cx.shadowColor='rgba(11,36,87,.45)';cx.shadowBlur=36;cx.shadowOffsetY=10;
+  rr(bx,by,bw,bh,36);const g=cx.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,T.light?T.LW:'#14357a');g.addColorStop(1,T.light?T.LB:'#071a40');cx.fillStyle=g;cx.fill();cx.restore();
+  rr(bx,by,bw,bh,36);cx.lineWidth=9;cx.strokeStyle=goldGrad(by,by+bh);cx.stroke();
+  rr(bx+15,by+15,bw-30,bh-30,26);cx.lineWidth=2.5;cx.strokeStyle='rgba('+T.a+',.7)';cx.stroke();
+  /* title pill on top edge */
+  const tt=en&&ur?'TERMS & CONDITIONS  •  قواعد و ضوابط':ur?'قواعد و ضوابط':'TERMS & CONDITIONS';
+  const pw=en&&ur?1050:760,ph2=76,px2=W/2-pw/2,py2=by-ph2/2;
+  cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=12;rr(px2,py2,pw,ph2,ph2/2);const pg2=cx.createLinearGradient(0,py2,0,py2+ph2);pg2.addColorStop(0,T.p1);pg2.addColorStop(.55,T.p2);pg2.addColorStop(1,T.p4);cx.fillStyle=pg2;cx.fill();cx.restore();
+  rr(px2+8,py2+8,pw-16,ph2-16,(ph2-16)/2);cx.lineWidth=2;cx.strokeStyle='rgba(11,36,87,.5)';cx.stroke();
+  fitText(tt,W/2,py2+ph2/2+3,pw-90,40,800,`Montserrat,"Noto Nastaliq Urdu",sans-serif`,T.ink);
+  /* columns */
+  const ix=bx+60,iw=bw-120,iy=by+56,ih=bh-82,gutter=80;
+  let cols;
+  if(en&&ur)cols=[{items:en,ur:false},{items:ur,ur:true}];
+  else{const it=en||ur,half=Math.ceil(it.length/2);cols=[{items:it.slice(0,half),ur:!!ur},{items:it.slice(half),ur:!!ur}];if(ur)cols.reverse()}
+  const cw2=(iw-gutter)/2;
+  let fs=c0fs(en,ur),lays;
+  for(;fs>=18;fs-=1){lays=cols.map(c=>layCol(c.items,cw2,fs,c.ur));if(lays.every(l=>l.hgt<=ih))break}
+  cx.strokeStyle='rgba('+T.a+',.55)';cx.lineWidth=2;cx.beginPath();cx.moveTo(W/2,iy+10);cx.lineTo(W/2,iy+ih-10);cx.stroke();
+  cols.forEach((c,k)=>{const lay=lays[k],x0=ix+k*(cw2+gutter),mxH=Math.max(...lays.map(l=>l.hgt));let y=iy+(ih-mxH)/2;
+    let num=(en&&ur)?0:(k===0?0:cols[0].items.length);if(ur&&!en)num=k===1?0:cols[1].items.length;
+    cx.font=c.ur?`500 ${fs}px "Noto Nastaliq Urdu",serif`:`600 ${fs}px Montserrat,sans-serif`;
+    lay.L.forEach((ls,j)=>{
+      ls.forEach((line,li)=>{const yy=y+lay.lh*(li+.5);
+        if(li===0){cx.fillStyle=T.l1;cx.font=`700 ${fs*.8}px Montserrat,sans-serif`;cx.textBaseline='middle';cx.direction='ltr';cx.textAlign='center';cx.fillText('✦',c.ur?x0+cw2-fs*.45:x0+fs*.45,yy+(c.ur?fs*.15:0));
+          cx.font=c.ur?`500 ${fs}px "Noto Nastaliq Urdu",serif`:`600 ${fs}px Montserrat,sans-serif`}
+        cx.fillStyle=T.tx;cx.textBaseline='middle';
+        const av=cw2-fs*1.4,last=li===ls.length-1,wds=line.split(' ');
+        if(last||wds.length<2){if(c.ur){cx.direction='rtl';cx.textAlign='right';cx.fillText(line,x0+cw2-fs*1.4,yy)}else{cx.direction='ltr';cx.textAlign='left';cx.fillText(line,x0+fs*1.4,yy)}}
+        else{const wsz=wds.map(w=>cx.measureText(w).width),sp=(av-wsz.reduce((p,q)=>p+q,0))/(wds.length-1);
+          if(c.ur){cx.direction='rtl';cx.textAlign='right';let x=x0+cw2-fs*1.4;wds.forEach((w,q)=>{cx.fillText(w,x,yy);x-=wsz[q]+sp})}
+          else{cx.direction='ltr';cx.textAlign='left';let x=x0+fs*1.4;wds.forEach((w,q)=>{cx.fillText(w,x,yy);x+=wsz[q]+sp})}}
+      });
+      y+=ls.length*lay.lh+lay.gap});
+    cx.direction='ltr';
+  });
+}
+function badgePath(x,y,w,hgt){const p=new Path2D();
+  p.moveTo(x,y+hgt/2);
+  p.bezierCurveTo(x+w*.04,y+hgt*.30,x+w*.08,y+hgt*.18,x+w*.15,y+hgt*.14);
+  p.lineTo(x+w*.38,y+hgt*.12);p.quadraticCurveTo(x+w*.5,y-hgt*.06,x+w*.62,y+hgt*.12);
+  p.lineTo(x+w*.85,y+hgt*.14);
+  p.bezierCurveTo(x+w*.92,y+hgt*.18,x+w*.96,y+hgt*.30,x+w,y+hgt/2);
+  p.bezierCurveTo(x+w*.96,y+hgt*.70,x+w*.92,y+hgt*.82,x+w*.85,y+hgt*.86);
+  p.lineTo(x+w*.62,y+hgt*.88);p.quadraticCurveTo(x+w*.5,y+hgt*1.06,x+w*.38,y+hgt*.88);
+  p.lineTo(x+w*.15,y+hgt*.86);
+  p.bezierCurveTo(x+w*.08,y+hgt*.82,x+w*.04,y+hgt*.70,x,y+hgt/2);p.closePath();return p}
+function diamond(x,y,r,fill){cx.beginPath();cx.moveTo(x,y-r);cx.lineTo(x+r*.62,y);cx.lineTo(x,y+r);cx.lineTo(x-r*.62,y);cx.closePath();cx.fillStyle=fill;cx.fill()}
+function drawBadge(page){
+  const w=780,hgt=520,x=1995,y=415-hgt/2,c=x+w/2;
+  const outer=badgePath(x,y,w,hgt);
+  cx.save();cx.shadowColor='rgba(11,36,87,.45)';cx.shadowBlur=36;cx.shadowOffsetY=14;
+  const rg=cx.createRadialGradient(c,y+hgt*.45,40,c,y+hgt*.5,w*.6);rg.addColorStop(0,T.light?T.LW:'#2a58a8');rg.addColorStop(.55,T.light?T.LW:'#123574');rg.addColorStop(1,T.light?T.LB:'#061637');
+  cx.fillStyle=rg;cx.fill(outer);cx.restore();
+  cx.lineWidth=16;cx.strokeStyle=goldGrad(y-20,y+hgt+20);cx.stroke(outer);
+  cx.lineWidth=4;cx.strokeStyle=T.p1;cx.stroke(outer);
+  const ins=24,inner=badgePath(x+ins*1.6,y+ins,w-ins*3.2,hgt-ins*2);
+  cx.lineWidth=3;cx.strokeStyle='rgba('+T.a+',.85)';cx.stroke(inner);
+  cx.save();cx.setLineDash([2,14]);cx.lineCap='round';cx.lineWidth=6;cx.strokeStyle='rgba('+T.a+',.55)';cx.stroke(badgePath(x+ins*2.8,y+ins*1.9,w-ins*5.6,hgt-ins*3.8));cx.restore();
+  /* faint lattice pattern inside */
+  cx.save();cx.clip(inner);cx.globalAlpha=.10;cx.fillStyle=T.l1;
+  for(let yy=y;yy<y+hgt;yy+=44)for(let xx=x+((yy-y)/44%2?22:0);xx<x+w;xx+=44){cx.beginPath();cx.moveTo(xx,yy-9);cx.lineTo(xx+6,yy);cx.lineTo(xx,yy+9);cx.lineTo(xx-6,yy);cx.fill()}
+  cx.globalAlpha=1;const sh=cx.createLinearGradient(0,y,0,y+hgt*.5);sh.addColorStop(0,'rgba(255,255,255,.16)');sh.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=sh;cx.fillRect(x,y,w,hgt*.5);cx.restore();
+  /* second outer outline */
+  cx.lineWidth=3;cx.strokeStyle='rgba('+T.ga+',.9)';cx.stroke(badgePath(x-16,y-14,w+32,hgt+28));
+  /* sparkles */
+  const spark=(sx,sy,r)=>{cx.save();cx.translate(sx,sy);cx.fillStyle=T.p1;cx.beginPath();for(let i=0;i<4;i++){cx.rotate(Math.PI/2);cx.moveTo(0,0);cx.quadraticCurveTo(r*.18,r*.18,0,r);cx.quadraticCurveTo(-r*.18,r*.18,0,0)}cx.fill();cx.restore()};
+  spark(x+w*.2,y+hgt*.2,26);spark(x+w*.8,y+hgt*.78,22);spark(x+w*.84,y+hgt*.22,16);spark(x+w*.16,y+hgt*.8,16);
+  /* ornaments */
+  const pk=y-hgt*.06+hgt*.09;
+  diamond(c,y-30,30,goldGrad(y-60,y));
+  cx.save();cx.beginPath();cx.arc(c,y-92,30,0,7);cx.fillStyle=goldGrad(y-122,y-62);cx.fill();cx.globalCompositeOperation='destination-out';cx.beginPath();cx.arc(c+13,y-99,26,0,7);cx.fill();cx.restore();
+  cx.save();cx.translate(c+20,y-104);cx.fillStyle=T.l1;cx.beginPath();for(let i=0;i<10;i++){const r=i%2?5:12,a=-Math.PI/2+i*Math.PI/5;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.fill();cx.restore();
+  diamond(c,y+hgt+30,30,goldGrad(y+hgt,y+hgt+60));cx.beginPath();cx.arc(c,y+hgt+72,9,0,7);cx.fillStyle=T.G;cx.fill();
+  [[x-14,1],[x+w+14,-1]].forEach(([tx2])=>{cx.beginPath();cx.arc(tx2,y+hgt/2,13,0,7);cx.fillStyle=goldGrad(y+hgt/2-13,y+hgt/2+13);cx.fill()});
+  /* text */
+  cx.save();cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=8;cx.shadowOffsetY=3;
+  fitText('HOTEL RATE LIST',c,y+hgt*.33,w*.62,66,900,'Cinzel,serif',T.sky?T.p6:T.light?'#a8761a':goldGrad(y+hgt*.26,y+hgt*.40));
+  cx.restore();
+  const dy=y+hgt*.47;cx.fillStyle=T.G;cx.fillRect(c-230,dy-2,190,4);cx.fillRect(c+40,dy-2,190,4);diamond(c,dy,20,goldGrad(dy-20,dy+20));
+  diamond(c-250,dy,9,T.G);diamond(c+250,dy,9,T.G);
+  cx.save();cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=10;cx.shadowOffsetY=4;
+  const two=page.cities.length>1;
+  fitText(two?'MAKKAH • MADINA':page.city,c,y+hgt*(two?.65:.67),w*.66,two?80:124,900,'Cinzel,serif',T.tx);
+  cx.restore();
+}
+function monthsFor(ci,co){const a=parseD(ci),b=parseD(co)||a;if(!a)return {};const o={};
+  const g1=GMN[a.getMonth()],g2=GMN[b.getMonth()];o.gm1=g1;o.gm2=g2!==g1?g2:'';o.gy=a.getFullYear()===b.getFullYear()?String(a.getFullYear()):a.getFullYear()+' – '+b.getFullYear();
+  const h1=hij(a),h2=hij(b);if(h1){o.hm1=HMN[h1.m];o.hm2=h2&&h2.m!==h1.m?HMN[h2.m]:'';o.hy=h2&&h2.y!==h1.y?h1.y+' – '+h2.y:String(h1.y)}return o}
+let FULL=false;const PREV=(Math.min(screen.width,screen.height)<900||/Android|iPhone/i.test(navigator.userAgent))?0.4:0.5;
+function draw(page){{const sc=FULL?1:PREV,w=Math.round(W*sc),hh=Math.round(H*sc);if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}cx.setTransform(sc,0,0,sc,0,0)}const P0=pages();page=page||P0[pg];const S0=S;
+  if(page&&page.ci&&!(page.ci===iso(S0.checkin)&&page.co===iso(S0.checkout)&&!S0.autoM)){S=Object.assign({},S0,{checkin:page.ci,checkout:page.co},monthsFor(page.ci,page.co))}
+  try{draw0(page)}finally{S=S0}}
+function draw0(page){
+  const P=pages();page=page||P[pg]||{city:'MADINA',cities:['MADINA'],items:[],part:1,parts:1};
+  T=S.company==='sky'?THEMES.sky:THEMES.gold;
+  cx.direction="ltr";cx.clearRect(0,0,W,H);
+  const isSky=S.company==='sky';
+  if(isSky){if(skyBg.complete&&skyBg.naturalWidth)cx.drawImage(skyBg,0,0,W,H);else{cx.fillStyle='#fff';cx.fillRect(0,0,W,H)}drawSkyHead()}
+  else{
+  if(bg.complete&&bg.naturalWidth)cx.drawImage(bg,0,0,W,H);else{cx.fillStyle='#fff';cx.fillRect(0,0,W,H)}
+  /* smaller logo */
+  if(logo){cx.save();cx.fillStyle='#fff';cx.beginPath();cx.arc(418,407,402,0,7);cx.fill();cx.restore();
+    const ls=.82,lw=logo.width*ls;cx.save();cx.shadowColor='rgba(11,36,87,.3)';cx.shadowBlur=20;cx.shadowOffsetY=6;cx.drawImage(logo,400-lw/2,415-lw/2,lw,lw);cx.restore()}
+  /* cover TRAVEL BY banner */
+  cx.save();const cg=cx.createLinearGradient(2000,0,2200,0);cg.addColorStop(0,'rgba(255,255,255,0)');cg.addColorStop(1,'rgba(255,255,255,1)');
+  cx.fillStyle=cg;cx.fillRect(2000,0,200,860);cx.fillStyle='#fff';cx.fillRect(2200,0,W-2200,860);
+  const vg=cx.createLinearGradient(0,860,0,1000);vg.addColorStop(0,'rgba(255,255,255,1)');vg.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=vg;cx.fillRect(2000,860,W-2000,140);cx.restore();
+  {const yr=(S.hy||'').trim();if(yr){cx.save();cx.shadowColor='rgba(255,255,255,.9)';cx.shadowBlur=6;fitText(yr+' HJ',1418,748,380,60,700,'Cinzel,serif','#8a5a1c');cx.restore()}}
+  }
+  /* info band covers the middle ribbon */
+  const bY=795,bH=170,bX=90,bW=2648;
+  cx.save();cx.shadowColor='rgba(11,36,87,.45)';cx.shadowBlur=40;cx.shadowOffsetY=12;
+  rr(bX,bY,bW,bH,40);const bgd=cx.createLinearGradient(0,bY,0,bY+bH);bgd.addColorStop(0,T.light?T.LW:'#14357a');bgd.addColorStop(1,T.light?T.LB:'#081c45');cx.fillStyle=bgd;cx.fill();cx.restore();
+  rr(bX,bY,bW,bH,40);cx.lineWidth=10;cx.strokeStyle=goldGrad(bY,bY+bH);cx.stroke();
+  rr(bX+16,bY+16,bW-32,bH-32,30);cx.lineWidth=2.5;cx.strokeStyle='rgba('+T.a+',.7)';cx.stroke();
+  drawBadge(page);
+  /* band content: two boxes only — months | check-in/out */
+  const jn=(a,b)=>[a,b].filter(Boolean).join(' – ');
+  const gLine=[jn(S.gm1,S.gm2),S.gy].filter(Boolean).join(' ').trim();
+  const hLine=[jn(S.hm1,S.hm2),S.hy].filter(Boolean).join(' ').trim();
+  const season=monthy(S.season)?'':(S.season||'').trim();
+  const boxes=[];
+  const hM=jn(S.hm1,S.hm2),gM=jn(S.gm1,S.gm2);
+  if(hM||S.hy)boxes.push('h');
+  if(gM||S.gy)boxes.push('g');
+  if(S.checkin||S.checkout)boxes.push('d');
+  const gap=50,n2=Math.max(boxes.length,1),bw2=boxes.length>1?(bW-100-gap*(n2-1))/n2:1500,bh2=bH-50,by2=bY+25;
+  let bx2=boxes.length>1?bX+50:W/2-bw2/2;
+  boxes.forEach(k=>{
+    cx.save();cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=14;cx.shadowOffsetY=5;
+    rr(bx2,by2,bw2,bh2,bh2/2);const g=cx.createLinearGradient(0,by2,0,by2+bh2);g.addColorStop(0,T.light?T.LW:'#1d4590');g.addColorStop(1,T.light?T.LB:'#0a2257');cx.fillStyle=g;cx.fill();cx.restore();
+    rr(bx2,by2,bw2,bh2,bh2/2);cx.lineWidth=6;cx.strokeStyle=goldGrad(by2,by2+bh2);cx.stroke();
+    rr(bx2+10,by2+10,bw2-20,bh2-20,(bh2-20)/2);cx.lineWidth=2;cx.strokeStyle='rgba('+T.a+',.6)';cx.stroke();
+    const c=bx2+bw2/2,mw=bw2-80,m1=by2+bh2*.36,m2=by2+bh2*.7;
+    cx.save();cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=6;
+    const pair=(a,b,y)=>{cx.font='800 58px Montserrat';const aw=cx.measureText(a+(b?'  ':'')).width,bw3=b?cx.measureText(b).width:0;const sc=Math.min(1,mw/(aw+bw3));const x0=c-(aw+bw3)*sc/2;
+      fitText(a,x0,y,aw*sc,58*sc,800,'Montserrat',T.tx,'left');if(b)fitText(b,x0+aw*sc,y,bw3*sc+2,58*sc,800,'Montserrat',T.l1,'left')};
+    const my=by2+bh2/2+2;
+    if(k==='h')pair(hM.toUpperCase(),S.hy?S.hy+' AH':'',my);
+    else if(k==='g')pair(gM,S.gy,my);
+    else{
+      const a1=fd(S.checkin),a2=fd(S.checkout);
+      fitText([a1,a2].filter(Boolean).join('  \u2013  '),c,by2+bh2/2+2,mw,62,800,'Montserrat',T.tx);
+    }
+    cx.restore();
+    bx2+=bw2+gap});
+  /* hide old ribbon remains between band and table */
+  if(!isSky){cx.save();const top0=1020;const wg=cx.createLinearGradient(0,bY+bH,0,top0);wg.addColorStop(0,'rgba(255,255,255,.95)');wg.addColorStop(1,'rgba(255,255,255,.95)');cx.fillStyle=wg;cx.fillRect(850,bY+bH,1140,top0-bY-bH);cx.restore();}
+  /* season: small pill under the band */
+  if(false&&season){const sw=Math.min(1100,Math.max(520,season.length*34+160)),sh3=64,sx3=W/2-sw/2,sy3=bY+bH-sh3/2+2;
+    cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=10;rr(sx3,sy3,sw,sh3,sh3/2);const sg=cx.createLinearGradient(0,sy3,0,sy3+sh3);sg.addColorStop(0,T.p1);sg.addColorStop(.55,T.p2);sg.addColorStop(1,T.p4);cx.fillStyle=sg;cx.fill();cx.restore();
+    fitText(season,W/2,sy3+sh3/2+2,sw-70,38,800,`Montserrat,${URDU},sans-serif`,T.ink)}
+  /* table */
+  const multi=page.cities.length>1;
+  const L=[];let lc=null;page.items.forEach(it=>{if(multi&&it.city!==lc){L.push({sec:it.city});lc=it.city}if(it.per)L.push({sec:'D',d:1,ci:it.ci,co:it.co,ash:it.ash});else L.push(it)});
+  const nSec=L.filter(x=>x.sec).length,nRow=L.length-nSec;
+  const X0=90,TW=2648,top=1012,hh=124,pad=22;
+  const NL=S.notesLang||'none';
+  const enL=String(S.notesEn||'').split('\n').map(s=>s.trim()).filter(Boolean),urL=String(S.notesUr||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  const showEn=(NL==='en'||NL==='both')&&enL.length,showUr=(NL==='ur'||NL==='both')&&urL.length;
+  let boxH=0;
+  if(showEn||showUr){const cw2=(2648-120-80)/2;let need;
+    if(showEn&&showUr)need=Math.max(layCol(enL,cw2,32,false).hgt,layCol(urL,cw2,32,true).hgt);
+    else{const it=showEn?enL:urL,half=Math.ceil(it.length/2);need=Math.max(layCol(it.slice(0,half),cw2,34,!showEn).hgt,layCol(it.slice(half),cw2,34,!showEn).hgt)}
+    boxH=Math.min(700,Math.max(200,need+100))}
+  const boxY=3565-boxH;
+  const noteH=(S.note||(S.validOn!=='0'&&S.checkout))?100:0,bottom=(boxH?boxY-40:3540)-noteH;
+  const rh=Math.min(205,(bottom-top-hh-pad*2)/Math.max(nRow+nSec*.55,1)),sh=rh*.55;
+  const ix=X0+pad,iw=TW-pad*2;
+  let yy=top+pad+hh;L.forEach(x=>{x.y=yy;x.h=x.sec?sh:rh;yy+=x.h});
+  const cw=[124,1100,430];const rw=(iw-cw.reduce((a,b)=>a+b))/5;for(let i=0;i<5;i++)cw.push(rw);
+  const xs=[ix];cw.forEach(w=>xs.push(xs[xs.length-1]+w));
+  const tH=yy+pad-top,ty=top+pad;
+  /* outer frame */
+  cx.save();cx.shadowColor='rgba(11,36,87,.45)';cx.shadowBlur=40;cx.shadowOffsetY=14;
+  rr(X0,top,TW,tH,34);const fg=cx.createLinearGradient(0,top,0,top+tH);fg.addColorStop(0,T.light?T.LW:'#0e2a63');fg.addColorStop(1,T.light?T.LB:'#071a40');cx.fillStyle=fg;cx.fill();cx.restore();
+  rr(X0,top,TW,tH,34);cx.lineWidth=10;cx.strokeStyle=goldGrad(top,top+tH);cx.stroke();
+  rr(X0+14,top+14,TW-28,tH-28,26);cx.lineWidth=2.5;cx.strokeStyle='rgba('+T.a+',.7)';cx.stroke();
+  /* corner ornaments */
+  const corner=(x,y,sx,sy)=>{cx.save();cx.translate(x,y);cx.scale(sx,sy);cx.strokeStyle=T.l1;cx.fillStyle=T.l1;cx.lineWidth=5;
+    cx.beginPath();cx.moveTo(0,90);cx.quadraticCurveTo(0,0,90,0);cx.stroke();
+    cx.beginPath();cx.moveTo(12,70);cx.quadraticCurveTo(14,14,70,12);cx.stroke();
+    cx.beginPath();cx.arc(30,30,10,0,7);cx.fill();
+    cx.beginPath();cx.moveTo(100,0);cx.lineTo(116,-10);cx.lineTo(132,0);cx.lineTo(116,10);cx.fill();
+    cx.beginPath();cx.moveTo(0,100);cx.lineTo(-10,116);cx.lineTo(0,132);cx.lineTo(10,116);cx.fill();cx.restore()};
+  corner(X0-4,top-4,1,1);corner(X0+TW+4,top-4,-1,1);corner(X0-4,top+tH+4,1,-1);corner(X0+TW+4,top+tH+4,-1,-1);
+  const G=10,cr=Math.min(24,rh*.17);
+  const tile=(x,y,w,hgt,c1,c2,stroke,lw,rad)=>{cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=10;cx.shadowOffsetY=3;
+    rr(x,y,w,hgt,rad??cr);const g=cx.createLinearGradient(0,y,0,y+hgt);g.addColorStop(0,c1);g.addColorStop(1,c2);cx.fillStyle=g;cx.fill();cx.restore();
+    if(stroke){rr(x,y,w,hgt,rad??cr);cx.lineWidth=lw||2.5;cx.strokeStyle=stroke;cx.stroke()}
+    cx.save();rr(x+3,y+3,w-6,hgt*.42,rad??cr);cx.clip();const s=cx.createLinearGradient(0,y,0,y+hgt*.45);s.addColorStop(0,'rgba(255,255,255,.18)');s.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=s;cx.fillRect(x,y,w,hgt*.45);cx.restore()};
+  /* header tiles */
+  const heads=['#',(multi?'':page.city+' ')+'HOTEL & LOCATION','CATEGORY / DISTANCE','SHARING','QUAD','TRIPLE','DOUBLE','ROOM'];
+  heads.forEach((h,i)=>{const x=xs[i]+G/2,w=cw[i]-G,cxm=xs[i]+cw[i]/2;
+    tile(x,ty+G/2,w,hh-G,T.p1,T.p3,T.p6,3,28);
+    if(i>=3){fitText(h,cxm,ty+hh*.38,w-24,44,800,'Montserrat',T.ink);fitText(S.outCur,cxm,ty+hh*.74,w-24,30,800,'Montserrat',T.unit)}
+    else fitText(h,cxm,ty+hh/2+2,w-24,46,800,'Montserrat',T.ink)});
+  const fs=Math.min(56,rh*.36);
+  let ri=0;
+  L.forEach(x=>{const y=x.y;
+    if(x.d){const dt='RATES  '+[fd(x.ci),fd(x.co)].filter(Boolean).join('  –  ');
+      cx.strokeStyle='rgba('+T.ga+',.7)';cx.lineWidth=2;cx.setLineDash([10,8]);
+      if(x.ash){const sw=iw*.78,sx=ix+(iw-sw)/2,yy=y+G/2+2,hh2=sh-G-4;
+        cx.beginPath();cx.moveTo(ix+20,y+sh/2);cx.lineTo(sx-12,y+sh/2);cx.moveTo(sx+sw+12,y+sh/2);cx.lineTo(ix+iw-20,y+sh/2);cx.stroke();cx.setLineDash([]);
+        cx.save();cx.shadowColor='rgba(0,0,0,.3)';cx.shadowBlur=10;rr(sx,yy,sw,hh2,hh2/2);const gg=cx.createLinearGradient(0,yy,0,yy+hh2);gg.addColorStop(0,'#1f8a4c');gg.addColorStop(1,'#0b5a2e');cx.fillStyle=gg;cx.fill();cx.restore();
+        rr(sx,yy,sw,hh2,hh2/2);cx.lineWidth=5;cx.strokeStyle=realGold(yy,yy+hh2);cx.stroke();
+        const cr=hh2*.32,cxm=sx+hh2*.75,cym=yy+hh2/2;cx.save();cx.beginPath();cx.arc(cxm,cym,cr,0,7);cx.fillStyle='#f3d27a';cx.fill();cx.globalCompositeOperation='destination-out';cx.beginPath();cx.arc(cxm+cr*.42,cym-cr*.22,cr*.86,0,7);cx.fill();cx.restore();
+        cx.font='800 40px Montserrat';const w1=cx.measureText(x.ash).width,w2=cx.measureText('   |   '+dt).width;const sc=Math.min(1,Math.min(46,hh2*.5)/40,(sw-hh2*1.8)/(w1+w2));let tx2=sx+sw/2-(w1+w2)*sc/2+hh2*.35;
+        fitText(x.ash,tx2,yy+hh2/2+2,w1*sc+2,40*sc,800,'Montserrat','#f3d27a','left');fitText('   |   '+dt,tx2+w1*sc,yy+hh2/2+2,w2*sc+2,40*sc,800,'Montserrat','#ffffff','left');return}
+      const t='✦  '+dt+'  ✦';const sx=ix+iw*.3,sw=iw*.4;
+      cx.beginPath();cx.moveTo(ix+30,y+sh/2);cx.lineTo(sx-16,y+sh/2);cx.moveTo(sx+sw+16,y+sh/2);cx.lineTo(ix+iw-30,y+sh/2);cx.stroke();cx.setLineDash([]);
+      rr(sx,y+G/2+4,sw,sh-G-8,(sh-G-8)/2);cx.fillStyle=T.LW||'#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle=T.p2;cx.stroke();
+      fitText(t,ix+iw/2,y+sh/2+3,sw-60,Math.min(46,sh*.48),800,'Montserrat',T.sky?NAVY:'#8a5a12');return}
+    if(x.sec){const sx=ix+iw*.22,sw=iw*.56;tile(sx,y+G/2,sw,sh-G,T.p5,T.p3,T.p6,3,(sh-G)/2);
+      fitText('✦  '+x.sec+' HOTELS  ✦',ix+iw/2,y+sh/2+3,sw-80,Math.min(60,sh*.6),900,'Cinzel,serif',T.ink);
+      cx.strokeStyle=T.p2;cx.lineWidth=3;cx.beginPath();cx.moveTo(ix+30,y+sh/2);cx.lineTo(sx-20,y+sh/2);cx.moveTo(sx+sw+20,y+sh/2);cx.lineTo(ix+iw-30,y+sh/2);cx.stroke();return}
+    const r=x.r,mid=y+rh/2+2,alt=ri++%2;
+    const c1=T.light?T.LW:(alt?'#1d4590':'#173c82'),c2=T.light?(alt?'#dde6f5':T.LB):(alt?'#0d2a62':'#0a2257');
+    /* number badge */
+    const bx2=xs[0]+cw[0]/2,rad=Math.min(cw[0],rh)/2-12;
+    cx.save();cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=8;cx.beginPath();cx.arc(bx2,mid,rad,0,7);cx.fillStyle=goldGrad(mid-rad,mid+rad);cx.fill();cx.restore();
+    cx.beginPath();cx.arc(bx2,mid,rad-6,0,7);cx.lineWidth=2;cx.strokeStyle=NAVY;cx.stroke();
+    fitText(String(x.num),bx2,mid+1,rad*1.4,Math.min(fs*1.05,rad*1.1),800,'Montserrat',T.ink);
+    /* hotel tile */
+    tile(xs[1]+G/2,y+G/2,cw[1]-G,rh-G,c1,c2,'rgba('+T.gb+',.9)',2.5);
+    if(r.location){
+      fitText((r.name||'').toUpperCase(),xs[1]+cw[1]/2,mid-rh*.13,cw[1]-84,fs*1.25,800,`Montserrat,${URDU}`,T.tx);
+      fitText('◆ '+(r.location||'').toUpperCase()+' ◆',xs[1]+cw[1]/2,mid+rh*.27,cw[1]-84,fs*.58,600,`Montserrat,${URDU}`,T.l1);
+    }else fitText((r.name||'').toUpperCase(),xs[1]+cw[1]/2,mid,cw[1]-84,fs*1.25,800,`Montserrat,${URDU}`,T.tx);
+    /* distance tile */
+    tile(xs[2]+G/2,y+G/2,cw[2]-G,rh-G,T.dA,T.dB,'rgba('+T.gb+',.9)',2.5);
+    const dist=String(r.distance||'').trim(),dc=xs[2]+cw[2]/2,cat=String(r.cat||'').toUpperCase();
+    const dTxt=/shuttle/i.test(dist)?'SHUTTLE SERVICE':dist.toUpperCase();
+    const catLine=()=>{const n=parseInt(cat);if(n)fitText('★'.repeat(n)+'  '+n+' STAR',dc,mid-rh*.17,cw[2]-40,fs*.7,800,'Montserrat',T.star);else fitText(cat,dc,mid-rh*.17,cw[2]-40,fs*.7,800,'Montserrat',T.tx)};
+    if(cat&&dTxt){catLine();fitText(dTxt,dc,mid+rh*.19,cw[2]-40,fs*.78,800,'Montserrat',T.l1)}
+    else if(cat){const n=parseInt(cat);fitText(n?'★'.repeat(n)+' '+n+' STAR':cat,dc,mid,cw[2]-40,fs*.85,800,'Montserrat',n?T.star:T.tx)}
+    else fitText(dTxt,dc,mid,cw[2]-40,fs*.88,800,'Montserrat',T.l1);
+    if(r.od){const ox=xs[3]+G/2,ow=xs[8]-xs[3]-G;tile(ox,y+G/2,ow,rh-G,T.p5,T.p3,T.p6,3);
+      fitText('✦  ON DEMAND  ✦',ox+ow/2,mid+2,ow-80,Math.min(78,rh*.48),900,'Montserrat',T.od)}
+    else COLS.forEach((c,ci)=>{const p=price(r[c],c==='room'),i=ci+3;
+      tile(xs[i]+G/2,y+G/2,cw[i]-G,rh-G,c1,c2,'rgba('+T.gb+',.9)',2.5);
+      fitText(p.txt,xs[i]+cw[i]/2,mid,cw[i]-34,p.na?fs*.85:fs*1.1,800,'Montserrat',p.na?'#9fb0d6':T.tx)});
+  });
+  {const vt=(S.validOn!=='0'&&S.checkout)?'RATES VALID TILL '+fd(S.checkout)+(parseD(S.checkout)?' '+parseD(S.checkout).getFullYear():''):'';const ln=[vt,S.note].filter(Boolean).join('   •   ');if(ln)fitText(ln,W/2,top+tH+44,TW-100,38,800,`Montserrat,${URDU}`,T.light||!T.sky?NAVY:NAVY)}
+  if(boxH)drawNotes(boxY,boxH,showEn?enL:null,showUr?urL:null);
+  if(isSky)drawSkyFoot();else drawHHFoot();
+}
+$('notesReset').onclick=()=>{S.notesEn=DEF_EN;S.notesUr=DEF_UR;$('notesEn').value=S.notesEn;$('notesUr').value=S.notesUr;changed()};
+let tmr;function changed(){save();monthNoteUpd();fxNote();renderPages();clearTimeout(tmr);tmr=setTimeout(()=>draw(),60)}
+bg.onload=()=>{try{buildRibbon();{const r=394,c=document.createElement('canvas');c.width=c.height=r*2;const g=c.getContext('2d');g.beginPath();g.arc(r,r,r,0,7);g.clip();g.drawImage(bg,418-r,407-r,r*2,r*2,0,0,r*2,r*2);logo=c}lantL=cutLight(850,0,210,295);lantR=cutLight(1775,0,215,295)}catch(e){}draw()};
+document.fonts.load('900 60px Cinzel').then(()=>Promise.all(['40px "Great Vibes"','800 40px Montserrat','700 40px Montserrat','700 40px "Noto Nastaliq Urdu"'].map(f=>document.fonts.load(f)))).finally(()=>draw());
+
+/* ---------- AI reading ---------- */
+async function fileToBlobs(f){
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+    if(!window.pdfjsLib)throw new Error('PDF نہیں کھل سکی، اس کی تصویر (اسکرین شاٹ) بھیجیں');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const out=[];
+    for(let p=1;p<=Math.min(pdf.numPages,4);p++){const pg=await pdf.getPage(p);const vp=pg.getViewport({scale:2});
+      const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}
+    return out;
+  }
+  return [await window.ZH.img(f,2000)];
+}
+const PROMPT=`You are reading a hotel rate list (voucher) from a Pakistani Umrah wholesaler. Read every hotel row very carefully, exactly as written.
+Return ONLY JSON, no other text, in this shape:
+{"wholesaler":"","season":"","checkin":"","checkout":"","currency":"SAR" or "PKR","hotels":[{"city":"MAKKAH" or "MADINA","checkin":"","checkout":"","name":"","location":"","category":"","distance":"","sharing":"","quad":"","triple":"","double":"","room":"","onDemand":false,"periods":[]}]}
+Rules:
+- Keep hotel names, locations and distances exactly as printed (keep spelling, use capitals as printed).
+- Rates: copy the number only. If a cell says N/A or is empty write "N/A".
+- Map columns: SHARING (also 5 bed / 6 bed / sharing), QUAD (4 bed), TRIPLE (3 bed), DOUBLE (2 bed), ROOM (full room). Missing columns = "".
+- If a hotel row says "On Demand" (or ON DIMAND, any spelling) across its rates, set onDemand true and leave its rates "".
+- category: hotel class if shown anywhere for that hotel (stars like ★★★★, "4 Star", "5*", "3 STAR", "Economy", "Eco"). Return exactly one of "ECONOMY", "3 STAR", "4 STAR", "5 STAR" or "". Do NOT put star/category words in distance; distance is only the distance (e.g. "500M") or "Shuttle Service".
+- season: ONLY an Ashra / special season label if printed (e.g. "3rd Ashra" with any Urdu beside it, "Last 10 Days", "Hajj Season"). NEVER put month names or dates here. If there is no such label, season = "". checkin / checkout like "26 FEB".
+- checkin / checkout: the validity dates of this rate list, written as DD MMM YYYY (e.g. "26 FEB 2027"). Include the year if printed anywhere. If one voucher has different date ranges for different hotels or sections, put that range in the hotel's own checkin/checkout; otherwise leave the hotel's ones "".
+- MULTI-DATE COLUMNS: many vouchers have 2-3 date column groups (e.g. "CHECKOUT TILL 30 NOV", "30 NOV TILL 20 DEC", "20 DEC TILL 06 FEB", or Ramadan groups). Then for EVERY hotel fill "periods": one object per date group {"checkin":"DD MMM YYYY","checkout":"DD MMM YYYY","sharing":"","quad":"","triple":"","double":"","room":"","quint":""} and leave the hotel's top-level rates "". For a group that only says "till X"/"checkout till X", checkin = the "Vouchers from" date printed on the sheet (else ""). Give years so the groups are in chronological order (a list from NOV 2026 continues into 2027).
+- A column titled "DBL-TPL-QD" / "ROOM RATE" is the FULL ROOM price: put it in "room" and leave double/triple/quad "".
+- If a sharing cell says "Quint 360" (5-bed room price), put 360 in "quint" and leave "sharing" "".
+- Ignore labels like "RATE CHANGED", "NEW ADDITION", visa, transport and ziyarat prices; they are not hotels.
+- wholesaler: the company / agency name printed on the voucher (logo or header), or "".
+- currency: SAR unless the list clearly shows rupees (PKR / Rs).
+- city for EVERY hotel: one voucher may contain both Makkah and Madina hotels. Use the section heading / table title (Makkah, Makkah Hotels, Madina, Madinah, Medina) above that hotel. If no heading, judge from location: Ajyad, Ibrahim Khalil, Misfalah, Kudai, Jabal Omar, Aziziya, Haram (Makkah) = "MAKKAH"; Markazia, Qurban, Quba, Babul Islam, Sultana, Bilal, Shahra, Sumalia (Madina) = "MADINA".
+- Keep the hotels in the same order as the list.`;
+let sampleFn=null;let pasted=[];
+const PB=$('pasteBox'),PB0=PB.innerHTML;
+PB.addEventListener('paste',e=>{e.preventDefault();const it=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);
+  if(!it.length){$('pasteMsg').textContent='کاپی کی ہوئی چیز تصویر نہیں ہے۔ گیلری سے تصویر کاپی کر کے دوبارہ کوشش کریں۔';return}
+  pasted=pasted.concat(it);$('pasteMsg').textContent=`✔ ${pasted.length} تصویر لگ گئی۔ اب "AI سے پڑھیں" دبائیں۔`;PB.innerHTML=PB0});
+PB.addEventListener('input',()=>{PB.innerHTML=PB0});
+PB.addEventListener('drop',e=>{e.preventDefault();const it=[...(e.dataTransfer?.files||[])].filter(f=>f.type.startsWith('image/')||f.type==='application/pdf');if(it.length){pasted=pasted.concat(it);$('pasteMsg').textContent=`✔ ${pasted.length} فائل لگ گئی۔ اب "AI سے پڑھیں" دبائیں۔`}});
+PB.addEventListener('dragover',e=>e.preventDefault());
+(window.claude?.use?.('sample')||Promise.resolve(null)).then(s=>{sampleFn=s}).catch(()=>{});
+function normName(s){return String(s||'').toUpperCase().replace(/HOTEL|FUNDUQ|FUNDAQ|FUNDUK|AL[\s-]+/g,'').replace(/[^A-Z0-9]/g,'')}
+function dedupe(){const m=new Map(),drop=new Set(),notes=[];
+  S.rows.forEach((r,i)=>{const k=r.city+'|'+normName(r.name)+'|'+rowCI(r)+'|'+rowCO(r);if(!normName(r.name))return;
+    if(m.has(k)){const j=m.get(k),a=S.rows[j];const keepNew=rateNum(r)<rateNum(a);const lose=keepNew?j:i,win=keepNew?i:j;drop.add(lose);if(keepNew)m.set(k,i);
+      notes.push(`${S.rows[win].name}${S.rows[win].src?' ('+S.rows[win].src+')':''} رکھا، ${S.rows[lose].src||'دوسرا'} والا مہنگا تھا`)}else m.set(k,i)});
+  if(!drop.size)return '✔ کوئی ہوٹل ڈبل نہیں ملا۔';
+  S.rows=S.rows.filter((_,i)=>!drop.has(i));return `⚠ ${drop.size} ڈبل ہوٹل ملے، سستا ریٹ رکھ لیا: `+notes.join('؛ ')}
+$('dupBtn').onclick=()=>{$('dupMsg').textContent=dedupe();renderRows();changed()};
+function lsAll(){try{return JSON.parse(localStorage.getItem('hhLists')||'{}')}catch(e){return {}}}
+function lsRender(){const L=lsAll();$('lsPick').innerHTML=Object.keys(L).length?Object.keys(L).map(n=>`<option>${esc(n)}</option>`).join(''):'<option value="">کوئی محفوظ لسٹ نہیں</option>'}
+$('lsSave').onclick=()=>{const n=$('lsName').value.trim()||new Date().toLocaleDateString('en-GB');const L=lsAll();L[n]={rows:S.rows,checkin:S.checkin,checkout:S.checkout,srcCur:S.srcCur};
+  try{localStorage.setItem('hhLists',JSON.stringify(L));$('lsMsg').textContent=`✔ "${n}" محفوظ ہو گئی (${S.rows.length} ہوٹل)۔`}catch(e){$('lsMsg').textContent='محفوظ نہیں ہو سکی۔'}lsRender();$('lsPick').value=n};
+$('lsLoad').onclick=()=>{const n=$('lsPick').value,L=lsAll();if(!L[n])return;Object.assign(S,JSON.parse(JSON.stringify(L[n])));S.autoM=true;autoMonths();pg=0;fillForm();changed();$('lsMsg').textContent=`✔ "${n}" کھل گئی۔`};
+let lsArm=false;$('lsDel').onclick=e=>{const n=$('lsPick').value;if(!n)return;if(!lsArm){lsArm=true;e.target.textContent='یقین؟ دوبارہ';setTimeout(()=>{lsArm=false;e.target.textContent='حذف'},3000);return}
+  const L=lsAll();delete L[n];try{localStorage.setItem('hhLists',JSON.stringify(L))}catch(x){}lsRender();$('lsMsg').textContent=`"${n}" حذف ہو گئی۔`};
+lsRender();
+$('readBtn').onclick=async()=>{
+  const files=[...$('file').files,...$('pdfFile').files,...pasted];const msg=$('aiMsg');msg.className='msg';
+  if(!files.length){msg.textContent='پہلے واؤچر کی تصویر یا PDF منتخب کریں۔';return}
+  if(!sampleFn)sampleFn=await window.claude?.use?.('sample');
+  if(!sampleFn){msg.className='msg err';msg.textContent='AI اس وقت دستیاب نہیں۔ ریٹ ہاتھ سے لکھ سکتے ہیں۔';return}
+  $('readBtn').disabled=true;
+  try{
+    let all=[],first=null;
+    for(const [k,f] of files.entries()){
+      msg.textContent=`پڑھ رہا ہے… (${k+1} / ${files.length})`;
+      const blobs=await fileToBlobs(f);
+      let mx=4;try{const lm=await sampleFn.limits();if(lm&&lm.images&&lm.images.maxCount)mx=lm.images.maxCount}catch(x){}
+      const res=await sampleFn(PROMPT,{images:blobs.slice(0,mx),modelTier:'complex',cache:false});
+      const t=res.text||'';let j;try{j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(x){throw {code:'invalid_json',message:res.truncated?'truncated':'json'}}
+      if(!first)first=j;j.hotels=(j.hotels||[]).flatMap(x=>Array.isArray(x.periods)&&x.periods.length?x.periods.map(p=>Object.assign({},x,{checkin:p.checkin||x.checkin,checkout:p.checkout||x.checkout,sharing:p.sharing||'',quad:p.quad||'',triple:p.triple||'',double:p.double||'',room:p.room||'',quint:p.quint||''})):[x]);
+      (j.hotels||[]).forEach(x=>{x._ci=iso(x.checkin)||iso(j.checkin)||'';x._co=iso(x.checkout)||iso(j.checkout)||'';x._src=j.wholesaler||f.name||''});all=all.concat(j.hotels||[]);
+    }
+    const rows=all.map(h=>({ci:h._ci,co:h._co,src:String(h._src||'').slice(0,40),cat:(()=>{const c=String(h.category||'').toUpperCase();const n=c.match(/[345]/);return /ECO/.test(c)?'ECONOMY':n?n[0]+' STAR':''})(),city:/MAK|MEC/i.test(h.city||'')?'MAKKAH':'MADINA',name:h.name||'',location:h.location||'',distance:h.distance||'',sharing:h.sharing||'',quad:h.quad||'',triple:h.triple||'',double:h.double||'',room:h.room||'',quint:h.quint||'',od:!!h.onDemand}));
+    rows.forEach(fillFromRoom);
+    if($('addMode').value==='replace'){
+      S.rows=rows;
+      {const cis=rows.map(r=>r.ci).filter(Boolean).sort(),cos=rows.map(r=>r.co).filter(Boolean).sort();if(cis.length)S.checkin=cis[0];if(cos.length)S.checkout=cos[cos.length-1]}
+      if(first.currency)S.srcCur=first.currency==='PKR'?'PKR':'SAR';
+    }else S.rows=S.rows.concat(rows);
+    if(monthy(S.season))S.season='';
+    S.autoM=true;autoMonths();
+    const ex=purgeExpired();const dm=dedupe()+(ex?` 🗓 ${ex} ہوٹل پرانی تاریخ کے تھے، ہٹا دیے گئے۔`:'');fillForm();changed();pasted=[];$('pasteMsg').textContent='';pg=0;$('dupMsg').textContent=dm;
+    const mk=rows.filter(r=>r.city==='MAKKAH').length;if(mk&&mk<rows.length){S.layout='combined';$('layout').value='combined';changed()}msg.textContent=`✔ ${rows.length} ہوٹل پڑھ لیے گئے (مکہ ${mk}، مدینہ ${rows.length-mk})۔ ہر ہوٹل کا شہر ٹیبل میں چیک کر لیں۔ براہِ کرم ٹیبل میں نام اور ریٹ ایک بار ضرور چیک کر لیں۔`;
+  }catch(e){msg.className='msg err';msg.textContent=window.ZH&&ZH.aiErr?ZH.aiErr(e):('پڑھنے میں مسئلہ: '+(e?.message||e))}
+  $('readBtn').disabled=false;
+};
+
+/* ---------- download ---------- */
+async function makeBlob(page,fmt){FULL=true;try{draw(page);return await new Promise(r=>cv.toBlob(r,fmt==='png'?'image/png':'image/jpeg',.95))}finally{FULL=false}}
+function fname(p,ext){const pr=p.ci?'-'+[p.ci,p.co].filter(Boolean).map(x=>{const d=parseD(x);return d?d.getDate()+GMN[d.getMonth()].slice(0,3):''}).join('-'):'';return `${S.company==='sky'?'SkyKing':'HH'}-${p.city.replace(/ & /,'-')}${pr}${p.parts>1?'-'+p.part:''}.${ext}`}
+const OKMSG='✔ محفوظ ہو گیا — کمپیوٹر کے Downloads فولڈر میں دیکھیں (موبائل پر Files / Downloads میں)۔';
+function dlErr(e){return e?.code==='declined'?'آپ نے محفوظ کرنا منسوخ کر دیا۔':e?.code==='host_unavailable'?'یہ ایپ یہاں فائل محفوظ نہیں کر سکتی — "تصویر کھولیں" دبا کر محفوظ کریں یا براؤزر میں کھولیں۔':e?.msg||'ڈاؤن لوڈ نہیں ہو سکا — "تصویر کھولیں" دبا کر تصویر پر رائٹ کلک (موبائل پر انگلی دبا کر) Save کریں۔'}
+document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{
+  const fmt=b.dataset.dl,m=$('dlMsg'),P=pages();if(!P.length){m.textContent='لسٹ میں کوئی ہوٹل نہیں۔';return}
+  document.querySelectorAll('[data-dl]').forEach(x=>x.disabled=true);m.textContent='تیار ہو رہا ہے…';
+  try{
+    const d=await window.claude?.use?.('downloads');if(!d)throw{};
+    if(fmt==='jpg'||fmt==='png'){await d.save({filename:fname(P[pg],fmt),data:await makeBlob(P[pg],fmt)})}
+    else if(fmt==='zip'){if(!window.JSZip)throw{msg:'ZIP بنانے والا حصہ لوڈ نہیں ہوا، صفحہ دوبارہ کھولیں۔'};
+      const z=new JSZip(),zf=$('zipFmt').value;
+      for(let i=0;i<P.length;i++){m.textContent=`تیار ہو رہا ہے… ${i+1} / ${P.length}`;z.file(fname(P[i],zf),await makeBlob(P[i],zf))}
+      await d.save({filename:'HH-Hotel-Rates.zip',data:await z.generateAsync({type:'blob'})})}
+    else{if(!window.jspdf)throw{msg:'PDF بنانے والا حصہ لوڈ نہیں ہوا، صفحہ دوبارہ کھولیں۔'};
+      const pdf=new jspdf.jsPDF({unit:'px',format:[W/4,H/4],hotfixes:['px_scaling']});
+      for(let i=0;i<P.length;i++){m.textContent=`تیار ہو رہا ہے… ${i+1} / ${P.length}`;if(i)pdf.addPage([W/4,H/4]);FULL=true;try{draw(P[i]);pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,W/4,H/4)}finally{FULL=false}}
+      await d.save({filename:'HH-Hotel-Rates.pdf',data:pdf.output('blob')})}
+    m.textContent=OKMSG}catch(e){m.textContent=dlErr(e)}
+  document.querySelectorAll('[data-dl]').forEach(x=>x.disabled=false);draw();
+});
+$('showBtn').onclick=async()=>{const blob=await makeBlob(pages()[pg],'jpg');$('bigImg').src=URL.createObjectURL(blob);$('imgModal').style.display='flex'};
+$('closeModal').onclick=()=>{$('imgModal').style.display='none'};
+
+if(monthy(S.season))S.season='';['checkin','checkout'].forEach(f=>{if(S[f]&&!/^\d{4}-/.test(S[f])){const v=iso(S[f]);if(v)S[f]=v}});{const n=purgeExpired();if(n){save();setTimeout(()=>{const e=$('expMsg');if(e)e.textContent=`🗓 ${n} ہوٹل جن کی تاریخ گزر چکی تھی، لسٹ سے خود ہٹا دیے گئے۔`},0)}}
+if(S.autoM)autoMonths();fillForm();fxNote();renderPages();draw();
+}
+</script>
+<script src="../shell.js" data-root="../" data-active="rates"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("../sw.js")}</script>
+<script src="../ai/config.js"></script><script src="../ai/lic.js"></script><script src="../ai/ui.js"></script>
+</body>
+</html>
