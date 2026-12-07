@@ -233,6 +233,16 @@ button.bopen{width:100%;margin:8px 0;background:#1f7a4d;border-color:#1f7a4d;col
         <label>میرا منافع (ہر ریٹ پر، روپے)<input id="profit" inputmode="numeric"></label>
         <p class="hint">یہ رقم تمام پیکجز کے تمام ریٹ اور بچوں کے ریٹ پر جمع ہوتی ہے۔ ہول سیلر کا ریٹ صرف یہاں نظر آتا ہے، بروشر پر صرف کل ریٹ چھپتا ہے۔</p>
       </div>
+      <div class="rvbox" style="margin:10px 0">
+        <b>بروشر پر کون سے ریٹ دکھانے ہیں؟</b>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px">
+          <label style="display:flex;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="rv0" checked style="width:auto"> شیئرنگ</label>
+          <label style="display:flex;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="rv1" checked style="width:auto"> کواڈ</label>
+          <label style="display:flex;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="rv2" checked style="width:auto"> ٹرپل</label>
+          <label style="display:flex;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="rv3" checked style="width:auto"> ڈبل</label>
+        </div>
+        <p class="hint">جس ریٹ سے ✔ ہٹائیں گے وہ کسی پیکج پر نہیں چھپے گا۔ جس ریٹ کا خانہ خالی ہو وہ ویسے ہی نہیں چھپتا۔</p>
+      </div>
       <details>
         <summary>کمروں کے نام بدلیں</summary>
         <div class="grid4" style="margin-top:8px">
@@ -442,6 +452,8 @@ function blankPk(){return {mkName:"",mkDist:"",mdName:"",mdDist:"",r:["","","","
 function isNA(v){return /^\s*(n\s*\/\s*a|na|not\s*available|-|\u2013)\s*$/i.test(String(v==null?"":v));}
 function rateText(v,pr){return isNA(v)?L("N/A"):dash(money(num(v)+pr));}
 function hasRate(v){return num(v)!==null||isNA(v);}
+function rOn(k){var e=document.getElementById("rv"+k);return !e||e.checked;}
+(function(){try{var v=JSON.parse(localStorage.getItem("hh-brochure-rv")||"null");document.addEventListener("DOMContentLoaded",function(){[0,1,2,3].forEach(function(k){var e=document.getElementById("rv"+k);if(!e)return;if(v&&v.length===4)e.checked=!!v[k];e.addEventListener("change",function(){try{localStorage.setItem("hh-brochure-rv",JSON.stringify([0,1,2,3].map(rOn)))}catch(x){}if(typeof draw==="function")draw();});});});if(v&&typeof draw==="function")setTimeout(function(){try{draw()}catch(x){}},0);}catch(x){}})();
 function num(v){var n=parseInt(String(v).replace(/[^\d]/g,""),10);return isNaN(n)?null:n;}
 function money(n){return n.toLocaleString("en-US")+"/-";}
 function dash(s){return s.replace("/-","/–");}
@@ -729,7 +741,7 @@ function drawSingle(p){
   var pr=profit();
   ROWS.forEach(function(r,i){
     var lab=up($("rl"+i).value),sub=up($("rs"+i).value);
-    if(!hasRate(p.r[i]))return;
+    if(!hasRate(p.r[i])||!rOn(i))return;
     var mid=r.top+r.h/2;
     if(sub){
       var lw=i?60:74;
@@ -802,7 +814,7 @@ function drawMulti(list,first){
     x+=BW+g1;
     hotelCard(CARD_MK,x,y+(CARD_MD.h-CARD_MK.h)*s,s,p.mkName,p.mkDist);x+=CARD_MK.w*s+g2;
     hotelCard(CARD_MD,x,y,s,p.mdName,p.mdDist);x+=CARD_MD.w*s+g3;
-    var have=[0,1,2,3].filter(function(k){return hasRate(p.r[k]);}),bg=(h-4*bh)/3,by0=y+(h-(have.length*bh+(have.length-1)*bg))/2;
+    var have=[0,1,2,3].filter(function(k){return hasRate(p.r[k])&&rOn(k);}),bg=(h-4*bh)/3,by0=y+(h-(have.length*bh+(have.length-1)*bg))/2;
     have.forEach(function(k,j){
       var yy=by0+j*(bh+bg);
       piece(BAR,x,yy,t);
@@ -895,7 +907,7 @@ function skySingle(p){
   line(TS.nights,nightsOf(p),CX,757.6,19.38,NV,180);
 
   [691.3,737.4,784.7,830.9].forEach(function(cy,i){
-    if(!hasRate(p.r[i]))return;
+    if(!hasRate(p.r[i])||!rOn(i))return;
     line(TS.room,up($("rl"+i).value),92.5,cy,19.7,"#ffffff",104);
     line(TS.rate,rateText(p.r[i],pr),252.6,cy+1.2,30.29,OR,130);
   });
@@ -952,7 +964,7 @@ function skyMulti(list,first){
       block(TS.hotel,nm.lines,c[2],y+63*f,nm.size,nm.size*1.1,NV,172);
       line(TS.dist,up(c[5]),c[2],y+100*f,13.5*f,NV,172);
     });
-    var have=[0,1,2,3].filter(function(k){return hasRate(p.r[k]);}),lr=Math.min(28*f,(h-6)/4),y0=y+(h-have.length*lr)/2+lr/2;
+    var have=[0,1,2,3].filter(function(k){return hasRate(p.r[k])&&rOn(k);}),lr=Math.min(28*f,(h-6)/4),y0=y+(h-have.length*lr)/2+lr/2;
     have.forEach(function(k,j){
       var cy=y0+j*lr,ph2=Math.min(22*f,lr-3);
       rr(544,cy-ph2/2,76,ph2,5);ctx.fillStyle="#021d49";ctx.fill();
