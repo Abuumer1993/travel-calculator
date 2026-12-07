@@ -1587,7 +1587,7 @@ $("aiGo").addEventListener("click",function(){
   (isPdf(file)?pdfPages(file,2000,1).then(function(r){
     if(r.total>1)pdfNote=" اس PDF میں "+r.total+" صفحے ہیں، صرف پہلا پڑھا گیا۔ سب صفحے پڑھنے کے لیے یہ PDF \"کئی ہول سیلر بروشر ایک ساتھ\" والے خانے میں ڈالیں۔";
     return r.canvases[0]||null;
-  },function(){throw {code:"pdf"};}).then(function(c){if(!c)throw {code:"decode"};return canvasBlob(c,0.9);}):window.ZH.img(file,1800)).then(function(blob){
+  },function(){throw {code:"pdf"};}).then(function(c){if(!c)throw {code:"decode"};return canvasBlob(c,0.9);}):window.ZH.img(file,1400)).then(function(blob){
     return sample.json(PROMPT,{images:[blob],modelTier:"complex",cache:false});
   }).then(function(d){
     var note=applyRead(d),nb=checkAll(pk);
@@ -1893,7 +1893,7 @@ $("bFiles").addEventListener("change",function(){
   });
 });
 async function readOne(b){
-  var blob=await window.ZH.img(b.file,1800);
+  var blob=await window.ZH.img(b.file,1400);
   var d;
   try{d=await sample.json(PROMPT,{images:[blob],modelTier:"complex",cache:false});}
   catch(e){

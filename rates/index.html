@@ -741,12 +741,12 @@ async function fileToBlobs(f){
     if(!window.pdfjsLib)throw new Error('PDF نہیں کھل سکی، اس کی تصویر (اسکرین شاٹ) بھیجیں');
     pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const out=[];
-    for(let p=1;p<=Math.min(pdf.numPages,4);p++){const pg=await pdf.getPage(p);const vp=pg.getViewport({scale:2});
+    for(let p=1;p<=Math.min(pdf.numPages,4);p++){const pg=await pdf.getPage(p);const vp=pg.getViewport({scale:1.5});
       const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
       out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}
     return out;
   }
-  return [await window.ZH.img(f,2000)];
+  return [await window.ZH.img(f,1400)];
 }
 const PROMPT=`You are reading a hotel rate list (voucher) from a Pakistani Umrah wholesaler. Read every hotel row very carefully, exactly as written.
 Return ONLY JSON, no other text, in this shape:
