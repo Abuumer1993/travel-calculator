@@ -12,7 +12,7 @@
    '<p class="note" style="margin-top:0">AI سے واؤچر، ریٹ لسٹ اور بروشر خود پڑھوانے کے لیے یا تو اپنی Gemini چابی لگائیں، یا ایڈمن سے AI سروس منظور کروائیں (فیس کے بعد)۔ AI کے بغیر باقی ساری ایپ ویسے ہی چلتی ہے۔</p>'+
    '<p id="aiSvcN" class="alert good" hidden style="margin:0 0 8px"></p>'+
    '<div class="f c2"><div><label for="aiKey">اپنی Gemini API چابی</label><input id="aiKey" dir="ltr" type="password" autocomplete="off" placeholder="AIza..."></div>'+
-   '<div><label for="aiModel">ماڈل (خالی چھوڑیں تو خود بہتر لگے گا)</label><input id="aiModel" dir="ltr" placeholder="gemini-3.8-flash"></div></div>'+
+   '<div><label for="aiModel">ماڈل (خالی چھوڑیں تو خود بہتر لگے گا)</label><input id="aiModel" dir="ltr" placeholder="gemini-3.5-flash-lite"></div></div>'+
    '<div class="btns" style="margin-top:10px"><button type="button" id="aiSave">محفوظ کریں</button><button type="button" class="alt" id="aiTest">چابی آزمائیں</button><button type="button" class="alt" id="aiLic">لائسنس / ایڈمن پینل</button></div>'+
    '<p class="note" id="aiOut"></p>'+
    '<p class="note">چابی مفت بنتی ہے: aistudio.google.com/apikey پر جا کر «Create API key» دبائیں۔ بالکل مفت رکھنے کے لیے اس پراجیکٹ سے بلنگ (Billing) نہ جوڑیں۔ اپنی چابی لگی ہو تو وہی استعمال ہوگی؛ نہ ہو تو ایڈمن کی AI سروس (اگر منظور ہے)۔</p>'+

@@ -142,7 +142,7 @@ function zhAiErr(e){var c=(e&&e.code)||(e&&e.message==='empty'?'empty':''),m={de
  session_expired:L('دوبارہ لاگ اِن کریں، پھر کوشش کریں۔','Sign in again and retry.','سجّل الدخول مجددًا.'),
  sampling_disabled:L('اس اکاؤنٹ پر AI بند ہے۔','AI is turned off for this account.','الذكاء الاصطناعي معطّل.'),
  refused:L('AI نے یہ تصویر نہیں پڑھی۔ صاف سکرین شاٹ کے ساتھ دوبارہ کوشش کریں۔','AI declined this picture. Try a clear screenshot.','رُفضت الصورة.')};
- return (m[c]||L('پڑھنے میں مسئلہ آیا۔ دوبارہ کوشش کریں یا صاف تصویر ڈالیں۔','There was a problem reading. Try again or use a clearer picture.','حدثت مشكلة.'))+(c&&!m[c]?' ['+c+']':'')+(c&&m[c]?'':((e&&e.message&&!c)?' ('+String(e.message).slice(0,80)+')':''))}
+ return (m[c]||L('پڑھنے میں مسئلہ آیا۔ دوبارہ کوشش کریں یا صاف تصویر ڈالیں۔','There was a problem reading. Try again or use a clearer picture.','حدثت مشكلة.'))+(c&&!m[c]?' ['+c+']':'')+(c&&m[c]?'':((e&&e.message)?' ('+String(e.message).slice(0,200)+')':''))}
 window.ZH={only:function(k){onlyKeys=k;render()},setActive:function(k){cur=k;render()},setBell:function(n){if(n!==bell){bell=n;render()}},setUser:function(n,r){who={n:n||'',r:r||''};render()},lang:function(){return UL},icon:function(k){return ic(k)},img:zhImg,aiErr:zhAiErr};
 if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
 })();
