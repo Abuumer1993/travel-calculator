@@ -451,6 +451,8 @@ function blankPk(){return {mkName:"",mkDist:"",mdName:"",mdDist:"",r:["","","","
 /* a room the wholesaler marks "not available" */
 function isNA(v){return /^\s*(n\s*\/\s*a|na|not\s*available|-|\u2013)\s*$/i.test(String(v==null?"":v));}
 function rateText(v,pr){return isNA(v)?L("N/A"):dash(money(num(v)+pr));}
+/* paint over unused rate bars that are printed in the background picture, by stretching a clean strip of the same rows */
+function coverStrip(src,sx,x0,x1,y0,y1){var im=getImg(src);if(!ready(im))return;ctx.drawImage(im,sx*S,y0*S,2*S,(y1-y0)*S,x0*S,y0*S,(x1-x0)*S,(y1-y0)*S);}
 function hasRate(v){return num(v)!==null||isNA(v);}
 function rOn(k){var e=document.getElementById("rv"+k);return !e||e.checked;}
 (function(){try{var v=JSON.parse(localStorage.getItem("hh-brochure-rv")||"null");document.addEventListener("DOMContentLoaded",function(){[0,1,2,3].forEach(function(k){var e=document.getElementById("rv"+k);if(!e)return;if(v&&v.length===4)e.checked=!!v[k];e.addEventListener("change",function(){try{localStorage.setItem("hh-brochure-rv",JSON.stringify([0,1,2,3].map(rOn)))}catch(x){}if(typeof draw==="function")draw();});});});if(v&&typeof draw==="function")setTimeout(function(){try{draw()}catch(x){}},0);}catch(x){}})();
@@ -739,15 +741,17 @@ function drawSingle(p){
   line(T.nights,nightsOf(p),CX,731.99,20.06,"#00234c",190);
 
   var pr=profit();
-  ROWS.forEach(function(r,i){
+  var vis=[0,1,2,3].filter(function(k){return hasRate(p.r[k])&&rOn(k);});
+  if(vis.length<4)coverStrip("bg.jpg",18,36,526,ROWS[vis.length].top-3,ROWS[3].top+ROWS[3].h+5);
+  vis.forEach(function(i,j){
+    var r=ROWS[j];
     var lab=up($("rl"+i).value),sub=up($("rs"+i).value);
-    if(!hasRate(p.r[i])||!rOn(i))return;
     var mid=r.top+r.h/2;
     if(sub){
-      var lw=i?60:74;
+      var lw=j?60:74;
       line(T.room,lab,r.lx,mid-r.ls*0.62,r.ls,"#ffffff",lw);
       line(T.room,sub,r.lx,mid+r.ss*0.78,r.ss,"#ffffff",lw);
-    }else line(T.room,lab,r.lx,mid,r.ls*1.08,"#ffffff",i?60:74);
+    }else line(T.room,lab,r.lx,mid,r.ls*1.08,"#ffffff",j?60:74);
     line(T.rate,rateText(p.r[i],pr),r.rx,mid-0.6,r.rs,"#051a3b",r.rw);
   });
 
@@ -906,8 +910,9 @@ function skySingle(p){
   line(TS.route,up($("route").value),CX,730.6,19.93,NV,184);
   line(TS.nights,nightsOf(p),CX,757.6,19.38,NV,180);
 
-  [691.3,737.4,784.7,830.9].forEach(function(cy,i){
-    if(!hasRate(p.r[i])||!rOn(i))return;
+  var SKY_CY=[691.3,737.4,784.7,830.9],svis=[0,1,2,3].filter(function(k){return hasRate(p.r[k])&&rOn(k);});
+  if(svis.length<4)coverStrip("sky_bg.jpg",172,28,374,SKY_CY[svis.length]-23,SKY_CY[3]+23);
+  svis.forEach(function(i,j){var cy=SKY_CY[j];
     line(TS.room,up($("rl"+i).value),92.5,cy,19.7,"#ffffff",104);
     line(TS.rate,rateText(p.r[i],pr),252.6,cy+1.2,30.29,OR,130);
   });
