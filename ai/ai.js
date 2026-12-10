@@ -13,8 +13,8 @@ var PV={
  mistral:{name:"Mistral",vision:false,def:"mistral-small-latest",pref:["mistral-small-latest","open-mistral","mistral-small","ministral"],url:"https://api.mistral.ai/v1/chat/completions"},
  groq:{name:"Groq",vision:false,def:"openai/gpt-oss-120b",pref:["openai/gpt-oss-120b","llama-3.3-70b","llama-4","qwen","gpt-oss","llama"],url:"https://api.groq.com/openai/v1/chat/completions"},
  cerebras:{name:"Cerebras",vision:false,def:"llama-3.3-70b",pref:["gpt-oss-120b","llama-3.3-70b","qwen","llama"],url:"https://api.cerebras.ai/v1/chat/completions"},
- github:{name:"ChatGPT (GitHub)",vision:true,def:"openai/gpt-4.1-mini",url:"https://models.github.ai/inference/chat/completions"},
- sambanova:{name:"SambaNova",vision:false,def:"Meta-Llama-3.3-70B-Instruct",pref:["Llama-3.3-70B","Llama-4","gpt-oss","DeepSeek-V3","Qwen","Llama"],url:"https://api.sambanova.ai/v1/chat/completions"},
+ github:{nob:1,name:"ChatGPT (GitHub)",vision:true,def:"openai/gpt-4.1-mini",url:"https://models.github.ai/inference/chat/completions"},
+ sambanova:{nob:1,name:"SambaNova",vision:false,def:"Meta-Llama-3.3-70B-Instruct",pref:["Llama-3.3-70B","Llama-4","gpt-oss","DeepSeek-V3","Qwen","Llama"],url:"https://api.sambanova.ai/v1/chat/completions"},
  cohere:{name:"Cohere",vision:false,def:"command-a-03-2025",pref:["command-a","command-r-plus","command-r","command"],url:"https://api.cohere.ai/compatibility/v1/chat/completions"},
  deepseek:{name:"DeepSeek",vision:false,def:"deepseek-chat",url:"https://api.deepseek.com/chat/completions"},
  ollama:{name:"Ollama",vision:true,def:"qwen2.5vl:7b",local:true}};
@@ -27,10 +27,12 @@ var KS=[[/^(ghp_|github_pat_)/,"github"],[/^gsk_/,"groq"],[/^sk-or-/,"openrouter
 function fixKeys(){Object.keys(OLD).forEach(function(p){if(OLD[p].test(g("tc-"+p+"-model").trim()))st("tc-"+p+"-model","")});ORDER.forEach(function(p){if(p==="gemini"||p==="ollama")return;var k=g("tc-"+p+"-key").trim();if(!k)return;for(var i=0;i<KS.length;i++){var r=KS[i];if(r[0].test(k)&&r[1]!==p){if(!g("tc-"+r[1]+"-key").trim())st("tc-"+r[1]+"-key",k);st("tc-"+p+"-key","");return}}
  if(p==="claude"&&!/^sk-ant-/.test(k)){st("tc-claude-key","")}})}
 
-function has(p){return p==="gemini"?!!A.key():!!key(p)}
+/* GitHub and SambaNova refuse calls from a web page; only the Windows app (EXE) lets them through */
+var ISEXE=/Electron/i.test(navigator.userAgent);function okHere(p){return !(PV[p]&&PV[p].nob)||ISEXE}
+function has(p){return p==="gemini"?!!A.key():(!!key(p)&&okHere(p))}
 function b64(f){return new Promise(function(r,j){var n=new FileReader;n.onload=function(){r(String(n.result))};n.onerror=j;n.readAsDataURL(f)})}
 function txtOf(t){return typeof t==="string"?t:Array.isArray(t)?t.map(function(x){return x.content}).join("\n\n"):String(t)}
-async function call(p,t,e,again){e=e||{};var P=PV[p];if(!P.local&&!navigator.onLine)throw{code:"offline"};var k=key(p);if(!k)throw{code:"nokey",message:P.name};
+async function call(p,t,e,again){e=e||{};var P=PV[p];if(!okHere(p))throw{code:"exe_only",message:P.name};if(!P.local&&!navigator.onLine)throw{code:"offline"};var k=key(p);if(!k)throw{code:"nokey",message:P.name};
  var imgs=e.images?(e.images instanceof Blob?[e.images]:Array.from(e.images)).slice(0,10):[];
  if(imgs.length&&!P.vision)throw{code:"novision",message:P.name};
  var urls=[];for(var f of imgs)urls.push(await b64(f));
@@ -68,7 +70,7 @@ function cput(k,t){if(!t||t.length>60000)return;try{var c=JSON.parse(g("tc-aicac
 /* --- personal data warning before text goes to an AI --- */
 var SENS=/\b\d{5}-?\d{7}-?\d\b|\b[A-Z]{2}\d{7}\b|passport\s*(no|number|#)/i;
 var TXT="\n\nIMPORTANT: there is NO picture this time. The user pasted the brochure / voucher as TEXT below. Read every detail from this text instead of an image and answer in exactly the same JSON format as asked above.\n<<<TEXT\n";
-var SOFT={payment:1,busy:1,rate_limited:1,badkey:1,upstream_error:1,timeout:1,empty_completion:1,local_off:1,nokey:1,novision:1,invalid_json:1};
+var SOFT={exe_only:1,payment:1,busy:1,rate_limited:1,badkey:1,upstream_error:1,timeout:1,empty_completion:1,local_off:1,nokey:1,novision:1,invalid_json:1};
 var orig=A.sample;
 async function one(p,t,e,asJson){if(p==="gemini"){var r0=await orig(t,Object.assign({},e,{only:"gemini"}));return{r:asJson?pj(r0.text):r0,text:r0.text}}
  var r=await call(p,t,e);return{r:asJson?pj(r.text):r,text:r.text}}
@@ -235,7 +237,7 @@ async function ocr(blobs,onp){await loadTs();if(!tw){tw=await window.Tesseract.c
  var out=[];for(var b of blobs){var r=await tw.recognize(await bigger(b));out.push(r.data.text||"")}return out.join("\n\n")}
 
 fixKeys();
-A.ext={fixKeys:fixKeys,PV:PV,ORDER:ORDER,key:key,has:has,setKey:function(p,v){st("tc-"+p+"-key",v)},model:function(p){return g("tc-"+p+"-model")},setModel:function(p,v){st("tc-"+p+"-model",v)},
+A.ext={okHere:okHere,isExe:ISEXE,fixKeys:fixKeys,PV:PV,ORDER:ORDER,key:key,has:has,setKey:function(p,v){st("tc-"+p+"-key",v)},model:function(p){return g("tc-"+p+"-model")},setModel:function(p,v){st("tc-"+p+"-model",v)},
  test:function(p){return p==="gemini"?orig("Reply with the single word: OK",{only:"gemini"}):call(p,"Reply with the single word: OK")},avail:avail,pick:pick,setPick:function(v){st("tc-ai-pick",v)},isPro:isPro,
  readRates:readRates,readBrochure:readBrochure,goodRates:goodRates,goodBro:goodBro,ocr:ocr,lex:{user:userLex,set:function(a){st("tc-lex",JSON.stringify(a||[]))},all:lexAll,cityOf:cityOf,learn:learn},
  clearCache:function(){st("tc-aicache","")}};
