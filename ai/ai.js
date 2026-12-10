@@ -14,7 +14,7 @@ var PV={
  groq:{name:"Groq",vision:false,def:"llama-3.3-70b-versatile",url:"https://api.groq.com/openai/v1/chat/completions"},
  cerebras:{name:"Cerebras",vision:false,def:"llama-3.3-70b",url:"https://api.cerebras.ai/v1/chat/completions"},
  deepseek:{name:"DeepSeek",vision:false,def:"deepseek-chat",url:"https://api.deepseek.com/chat/completions"},
- ollama:{name:"میرا اپنا AI (لیپ ٹاپ)",vision:true,def:"qwen2.5vl:7b",local:true}};
+ ollama:{name:"Ollama",vision:true,def:"qwen2.5vl:7b",local:true}};
 var ORDER=["gemini","claude","openai","openrouter","mistral","groq","cerebras","deepseek","ollama"];
 function key(p){return g("tc-"+p+"-key").trim()}
 function model(p){return g("tc-"+p+"-model").trim()||PV[p].def}
@@ -62,7 +62,7 @@ async function run(t,e,asJson){e=e||{};
  if(window.__aiJSON!=null){var j=window.__aiJSON;learn(typeof j==="string"?j:JSON.stringify(j));return asJson?pj(j):{text:typeof j==="string"?j:JSON.stringify(j),by:"paste"}}
  if(window.__aiCapture){window.__aiCaptured=txtOf(t);throw{code:"captured"}}
  if(!isPro())throw{code:"pro"};
- var text=window.__aiText;if(text){if(SENS.test(text)&&!window.__aiSensOk&&!confirm("اس ٹیکسٹ میں شناختی کارڈ یا پاسپورٹ نمبر لگ رہے ہیں۔ یہ AI کمپنی کو جائیں گے۔ کیا پھر بھی بھیجنا ہے؟"))throw{code:"cancelled"};
+ var text=window.__aiText;if(text){if(SENS.test(text)&&!window.__aiSensOk&&!confirm(((window.ZH&&ZH.lang&&ZH.lang())||"ur")==="ur"?"اس ٹیکسٹ میں شناختی کارڈ یا پاسپورٹ نمبر لگ رہے ہیں۔ یہ AI کمپنی کو جائیں گے۔ کیا پھر بھی بھیجنا ہے؟":"This text seems to contain CNIC or passport numbers. They will go to the AI company. Send anyway?"))throw{code:"cancelled"};
   t=txtOf(t)+TXT+text+"\nTEXT>>>";e=Object.assign({},e);delete e.images}
  var imgs=e.images?(e.images instanceof Blob?[e.images]:Array.from(e.images)):[],vis=imgs.length>0;
  var first=e.only&&e.only!=="second"&&e.only!=="gemini"?e.only:pick(vis),list=[first].concat(avail(vis).filter(function(p){return p!==first}));
@@ -188,7 +188,9 @@ A.svc=function(){return false};
 /* ===== page helpers: AI picker, "read from text / picture without AI" box, Pro locks ===== */
 ;(function(){
 var PRO_TABS=["h","acc","find","lib"];
-function NM(p){var X=window.APP_AI&&window.APP_AI.ext;return p==="gemini"?"Gemini":(X&&X.PV[p]?X.PV[p].name:p)}
+function LG(){try{return(window.ZH&&ZH.lang&&ZH.lang())||localStorage.getItem("hh-ui-lang")||"ur"}catch(x){return"ur"}}
+function T(u,e,a){var l=LG();return l==="en"?e:l==="ar"?(a||e):u}
+function NM(p){var X=window.APP_AI&&window.APP_AI.ext;return p==="gemini"?"Gemini":p==="ollama"?T("میرا اپنا AI (لیپ ٹاپ)","My own AI (laptop)","ذكائي المحلي"):(X&&X.PV[p]?X.PV[p].name:p)}
 function $(i){return document.getElementById(i)}
 function blankFile(){return new Promise(function(r){var c=document.createElement("canvas");c.width=c.height=8;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,8,8);c.toBlob(function(b){r(new File([b],"text.jpg",{type:"image/jpeg"}))},"image/jpeg",.8)})}
 function css(){if($("tcProCss"))return;var s=document.createElement("style");s.id="tcProCss";s.textContent=
@@ -200,21 +202,20 @@ function css(){if($("tcProCss"))return;var s=document.createElement("style");s.i
  ".tcLock{max-width:520px;margin:30px auto;padding:26px;text-align:center;background:#fff;border:2px solid #C9A23F;border-radius:16px;box-shadow:0 8px 28px rgba(11,42,91,.12)}.tcLock h3{color:#0B2A5B;margin:0 0 8px}.tcLock button{margin:6px}"+
  ".tcLockPage{position:fixed;inset:0;z-index:7000;background:rgba(11,27,53,.55);display:none;align-items:center;justify-content:center;padding:16px}html.tcfree .tcLockPage{display:flex}.tcLockPage .tcLock{display:block;margin:0}";
  document.head.appendChild(s)}
-function lockBox(back){var d=document.createElement("div"),en=window.ZH&&ZH.lang&&ZH.lang()==="en";d.className="tcLock";d.setAttribute("translate","no");
- d.innerHTML=en?'<h3>⭐ This is a Pro feature</h3><p>AI and offline reading, Rate Card, Package Brochure, hotel list, client accounts and Profit &amp; Loss are in the yearly Pro version. Quotations, vouchers, receipts and CRM are free.</p><button type="button" class="tcBuy">Get Pro</button>'+(back?'<button type="button" class="alt tcBack">Back</button>':''):
- '<h3>⭐ یہ پرو فیچر ہے</h3><p>AI اور آف لائن پڑھائی، ریٹ کارڈ، پیکج بروشر، ہوٹل لسٹ، کلائنٹ حساب اور منافع و نقصان پرو ورژن (سالانہ) میں ہیں۔ کوٹیشن، واؤچر، رسید اور CRM مفت ہیں۔</p><button type="button" class="tcBuy">پرو ورژن لیں</button>'+(back?'<button type="button" class="alt tcBack">واپس</button>':'');
+function lockBox(back){var d=document.createElement("div");d.className="tcLock";d.setAttribute("translate","no");
+ d.innerHTML='<h3>'+T('⭐ یہ پرو فیچر ہے','⭐ This is a Pro feature','⭐ هذه ميزة احترافية')+'</h3><p>'+T('AI اور آف لائن پڑھائی، ریٹ کارڈ، پیکج بروشر، ہوٹل لسٹ، کلائنٹ حساب اور منافع و نقصان پرو ورژن (سالانہ) میں ہیں۔ کوٹیشن، واؤچر، رسید اور CRM مفت ہیں۔','AI and offline reading, Rate Card, Package Brochure, hotel list, client accounts and Profit & Loss are in the yearly Pro version. Quotations, vouchers, receipts and CRM are free.','القراءة بالذكاء الاصطناعي، بطاقة الأسعار، بروشور الباقات، قائمة الفنادق، حسابات العملاء والأرباح ضمن النسخة الاحترافية السنوية. عروض الأسعار والقسائم والإيصالات وCRM مجانية.')+'</p><button type="button" class="tcBuy">'+T('پرو ورژن لیں','Get Pro','احصل على النسخة الاحترافية')+'</button>'+(back?'<button type="button" class="alt tcBack">'+T('واپس','Back','رجوع')+'</button>':'');
  d.querySelector(".tcBuy").onclick=function(){window.FW_LIC&&window.FW_LIC.buy&&window.FW_LIC.buy()};var b=d.querySelector(".tcBack");if(b)b.onclick=back;return d}
 function locks(){
- PRO_TABS.forEach(function(t){var s=$("t-"+t);if(s&&!s.querySelector(":scope>.tcLock"))s.insertBefore(lockBox(),s.firstChild)});
+ PRO_TABS.forEach(function(t){var s=$("t-"+t);if(!s)return;var o=s.querySelector(":scope>.tcLock");if(o&&o.dataset.lg!==LG()){o.remove();o=null}if(!o){var lb=lockBox();lb.dataset.lg=LG();s.insertBefore(lb,s.firstChild)}});
  ["h","acc","find","lib","@rates","@brochure"].forEach(function(k){[].forEach.call(document.querySelectorAll('#zhSide .zi[data-zk="'+k+'"]'),function(z){if(!z.querySelector(".tcPB")){var i=document.createElement("i");i.className="tcPB";i.textContent="PRO";z.appendChild(i)}})});
  if(/\/(rates|brochure)\//.test(location.pathname)&&!document.querySelector(".tcLockPage")){var o=document.createElement("div");o.className="tcLockPage";o.appendChild(lockBox(function(){location.href="../index.html"}));document.body.appendChild(o)}}
 var BTN=["readBtn","aiGo","bRead"];
-function fillSel(s,vision){var X=window.APP_AI&&window.APP_AI.ext;if(!X||!s)return;var l=X.avail(vision),cur=X.pick(vision),h=l.map(function(p){return'<option value="'+p+'"'+(p===cur?" selected":"")+">"+NM(p)+" سے</option>"}).join("");if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}s.hidden=l.length<2}
+function fillSel(s,vision){var X=window.APP_AI&&window.APP_AI.ext;if(!X||!s)return;var l=X.avail(vision),cur=X.pick(vision),h=l.map(function(p){return'<option value="'+p+'"'+(p===cur?" selected":"")+">"+T(NM(p)+" سے","with "+NM(p),"عبر "+NM(p))+"</option>"}).join("");if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}s.hidden=l.length<2}
 function picker(){var X=window.APP_AI&&window.APP_AI.ext;if(!X)return;
  BTN.forEach(function(id){var b=$(id);if(!b)return;var s=$(id+"_pk");
-  if(!s){s=document.createElement("select");s.id=id+"_pk";s.className="tcPick";s.title="کس AI سے پڑھوانا ہے";s.onchange=function(){X.setPick(s.value);picker()};b.insertAdjacentElement("afterend",s)}
+  if(!s){s=document.createElement("select");s.id=id+"_pk";s.className="tcPick";s.title=T("کس AI سے پڑھوانا ہے","Which AI should read","أي ذكاء اصطناعي يقرأ");s.onchange=function(){X.setPick(s.value);picker()};b.insertAdjacentElement("afterend",s)}
   fillSel(s,true)});fillSel($("tcTxtPk"),false)}
-window.__aiNote=function(a,b){var m=$("tcTxtM")||$("aiMsg");if(m)setTimeout(function(){var t=$("aiMsg");if(t&&t.textContent.indexOf("("+b)<0)t.textContent+=" ("+a+" مصروف تھا، "+b+" سے پڑھا گیا)"},50)};
+window.__aiNote=function(a,b){var m=$("tcTxtM")||$("aiMsg");if(m)setTimeout(function(){var t=$("aiMsg");if(t&&t.textContent.indexOf("("+b)<0)t.textContent+=T(" ("+a+" مصروف تھا، "+b+" سے پڑھا گیا)"," ("+a+" was busy, read with "+b+")"," ("+a+" مشغول، تمت القراءة عبر "+b+")")},50)};
 /* answers copied from ChatGPT/Gemini web often carry markdown escapes, line-end backslashes and HTML entities — clean them */
 function cleanJS(t){t=String(t||"");var d=document.createElement("textarea");t=t.replace(/&(#x?[0-9a-f]+|nbsp|quot|amp|lt|gt|apos);/gi,function(m){d.innerHTML=m;return d.value});
  t=t.replace(/ /g," ").replace(/```(?:json)?/gi,"").replace(/\\[ \t]*(\r?\n)/g,"$1").replace(/\\[ \t]*$/,"").replace(/\\([^"\\\/bfnrtu])/g,"$1");
@@ -222,45 +223,46 @@ function cleanJS(t){t=String(t||"");var d=document.createElement("textarea");t=t
 var TXT2="\n\nIMPORTANT: there is NO picture. Below is the brochure / voucher as TEXT. Read every detail from it and answer in exactly the JSON format described above.\n<<<TEXT\n";
 function textBox(){var b=$("readBtn")||$("aiGo");if(!b||$("tcTxt"))return;var rates=!!$("readBtn"),X=window.APP_AI&&window.APP_AI.ext;if(!X)return;
  var d=document.createElement("details");d.className="tcTxt";d.id="tcTxt";d.setAttribute("translate","no");
- d.innerHTML='<summary>📋 ٹیکسٹ سے بھریں / بغیر AI پڑھیں</summary>'+
-  '<p class="m">'+(rates?'ہوٹلوں کے نام، تاریخیں اور ریٹ':'ہوٹل، فلائٹ، تاریخیں، وزن (بیگیج) اور پیکج ریٹ')+' والا پورا ٹیکسٹ (واٹس ایپ میسج وغیرہ) یہاں پیسٹ کریں۔ «بغیر AI بھریں» انٹرنیٹ اور چابی کے بغیر چلتا ہے؛ کچھ رہ جائے تو «AI سے بھریں» دبائیں۔</p>'+
-  '<textarea id="tcTxtIn" dir="auto" placeholder="یہاں ٹیکسٹ پیسٹ کریں…"></textarea>'+
-  '<div class="row"><button type="button" id="tcTxtOff">بغیر AI بھریں</button><button type="button" class="alt" id="tcOcr" title="اوپر چنی ہوئی تصویر سے لکھائی نکالے (انٹرنیٹ صرف پہلی بار)">تصویر سے لکھائی نکالیں (بغیر AI)</button></div>'+
-  '<div class="row"><button type="button" class="alt" id="tcTxtGo">AI سے بھریں</button><select id="tcTxtPk" class="tcPick" title="کس AI سے"></select></div>'+
+ var RT=rates?T('ہوٹلوں کے نام، تاریخیں اور ریٹ','hotel names, dates and rates','أسماء الفنادق والتواريخ والأسعار'):T('ہوٹل، فلائٹ، تاریخیں، وزن (بیگیج) اور پیکج ریٹ','hotels, flight, dates, baggage and package rates','الفنادق والرحلة والتواريخ والأمتعة وأسعار الباقات');
+ d.innerHTML='<summary>📋 '+T('ٹیکسٹ سے بھریں / بغیر AI پڑھیں','Fill from text / read without AI','التعبئة من النص / القراءة بدون ذكاء اصطناعي')+'</summary>'+
+  '<p class="m">'+T('میں والا پورا ٹیکسٹ (واٹس ایپ میسج وغیرہ) یہاں پیسٹ کریں۔ «بغیر AI بھریں» انٹرنیٹ اور چابی کے بغیر چلتا ہے؛ کچھ رہ جائے تو «AI سے بھریں» دبائیں۔'.replace('میں والا',RT+' والا'),'Paste the full text with '+RT+' (WhatsApp message etc.) here. «Fill without AI» works with no internet and no key; if something is missed press «Fill with AI».','الصق هنا النص الكامل ('+RT+'). «تعبئة بدون ذكاء» يعمل بلا إنترنت ولا مفتاح؛ وإن نقص شيء فاضغط «تعبئة بالذكاء».')+'</p>'+
+  '<textarea id="tcTxtIn" dir="auto" placeholder="'+T('یہاں ٹیکسٹ پیسٹ کریں…','Paste the text here…','الصق النص هنا…')+'"></textarea>'+
+  '<div class="row"><button type="button" id="tcTxtOff">'+T('بغیر AI بھریں','Fill without AI','تعبئة بدون ذكاء')+'</button><button type="button" class="alt" id="tcOcr" title="'+T('اوپر چنی ہوئی تصویر سے لکھائی نکالے (انٹرنیٹ صرف پہلی بار)','Takes the text out of the picture chosen above (internet needed only the first time)','يستخرج النص من الصورة المختارة أعلاه')+'">'+T('تصویر سے لکھائی نکالیں (بغیر AI)','Get text from picture (no AI)','استخراج النص من الصورة (بدون ذكاء)')+'</button></div>'+
+  '<div class="row"><button type="button" class="alt" id="tcTxtGo">'+T('AI سے بھریں','Fill with AI','تعبئة بالذكاء')+'</button><select id="tcTxtPk" class="tcPick" title="'+T('کس AI سے','Which AI','أي ذكاء')+'"></select></div>'+
   '<p class="m" id="tcTxtM"></p>'+
-  '<details style="margin-top:8px"><summary>AI نہ چلے؟ باہر والے AI سے کروائیں</summary>'+
-  '<p class="m">1) اوپر ٹیکسٹ پیسٹ کر کے «پرامپٹ کاپی کریں» دبائیں۔ 2) ChatGPT، Gemini یا Claude کی ویب سائٹ/ایپ میں پیسٹ کر کے بھیجیں۔ 3) جو جواب آئے اسے اس کے Copy بٹن سے کاپی کر کے نیچے والے خانے میں پیسٹ کریں اور «جواب سے بھریں» دبائیں۔</p>'+
-  '<div class="row"><button type="button" class="alt" id="tcTxtCp">پرامپٹ کاپی کریں</button></div>'+
-  '<textarea id="tcTxtJs" dir="ltr" placeholder="باہر والے AI کا جواب یہاں پیسٹ کریں…" style="margin-top:8px;min-height:90px"></textarea>'+
-  '<div class="row"><button type="button" class="alt" id="tcTxtJsGo">جواب سے بھریں</button></div></details>';
+  '<details style="margin-top:8px"><summary>'+T('AI نہ چلے؟ باہر والے AI سے کروائیں','AI not working? Use an outside AI','الذكاء لا يعمل؟ استخدم ذكاءً خارجيًا')+'</summary>'+
+  '<p class="m">'+T('1) اوپر ٹیکسٹ پیسٹ کر کے «پرامپٹ کاپی کریں» دبائیں۔ 2) ChatGPT، Gemini یا Claude کی ویب سائٹ/ایپ میں پیسٹ کر کے بھیجیں۔ 3) جو جواب آئے اسے اس کے Copy بٹن سے کاپی کر کے نیچے والے خانے میں پیسٹ کریں اور «جواب سے بھریں» دبائیں۔','1) Paste the text above and press «Copy prompt». 2) Paste it in the ChatGPT, Gemini or Claude website/app and send. 3) Copy its answer with its Copy button, paste it in the box below and press «Fill from answer».','1) الصق النص أعلاه واضغط «نسخ الطلب». 2) الصقه في موقع ChatGPT أو Gemini أو Claude وأرسله. 3) انسخ الجواب بزر النسخ والصقه في المربع أدناه ثم اضغط «التعبئة من الجواب».')+'</p>'+
+  '<div class="row"><button type="button" class="alt" id="tcTxtCp">'+T('پرامپٹ کاپی کریں','Copy prompt','نسخ الطلب')+'</button></div>'+
+  '<textarea id="tcTxtJs" dir="ltr" placeholder="'+T('باہر والے AI کا جواب یہاں پیسٹ کریں…','Paste the outside AI\'s answer here…','الصق جواب الذكاء الخارجي هنا…')+'" style="margin-top:8px;min-height:90px"></textarea>'+
+  '<div class="row"><button type="button" class="alt" id="tcTxtJsGo">'+T('جواب سے بھریں','Fill from answer','التعبئة من الجواب')+'</button></div></details>';
  var host=b.closest(".card,section,fieldset")||b.parentNode;host.appendChild(d);
  var M=function(t,bad){var m=$("tcTxtM");m.textContent=t;m.style.color=bad?"#a33":""};
- function done(prefix){var a=$("aiMsg"),t=a?a.textContent:"",bad=a&&/err|warn/.test(a.className)&&!/✔|بھر دیے|پڑھ لیے/.test(t);M(bad?"❌ "+t:(prefix||"")+(/^✔/.test(t)?t:"✔ "+(t||"ہو گیا")),bad)}
+ function done(prefix){var a=$("aiMsg"),t=a?a.textContent:"",bad=a&&/err|warn/.test(a.className)&&!/✔|بھر دیے|پڑھ لیے|filled|read/i.test(t);M(bad?"❌ "+t:(prefix||"")+(/^✔/.test(t)?t:"✔ "+(t||T("ہو گیا","Done","تم"))),bad)}
  $("tcTxtPk").onchange=function(){X.setPick(this.value)};
  async function viaPage(set,clear){var fi=$(rates?"file":"aiFile"),keep=fi.files&&fi.files.length?Array.from(fi.files):[],dt=new DataTransfer();dt.items.add(await blankFile());
   fi.files=dt.files;set();var btn=$(rates?"readBtn":"aiGo"),seen=false,t0=Date.now();btn.click();
   await new Promise(function(res){var iv=setInterval(function(){if(btn.disabled)seen=true;if((seen&&!btn.disabled)||(!seen&&Date.now()-t0>2500)||Date.now()-t0>6e5){clearInterval(iv);res()}},250)});
   clear();try{var d2=new DataTransfer();keep.forEach(function(f){d2.items.add(f)});fi.files=d2.files}catch(x){try{fi.value=""}catch(y){}}}
  function offFill(t){var j=rates?X.readRates(t):X.readBrochure(t),ok=rates?X.goodRates(j):X.goodBro(j);return{j:j,ok:ok,n:rates?j.hotels.length:j.packages.length}}
- async function runOff(t){var r=offFill(t);if(!r.ok){M((rates?"بغیر AI کوئی ہوٹل اور ریٹ نہیں پہچانا جا سکا۔":"بغیر AI کوئی پیکج (ہوٹل اور ریٹ) نہیں پہچانا جا سکا۔")+" «AI سے بھریں» دبائیں یا باہر والا طریقہ استعمال کریں۔",1);return false}
-  await viaPage(function(){window.__aiJSON=JSON.stringify(r.j)},function(){window.__aiJSON=null});done("بغیر AI: ");return true}
- $("tcTxtOff").onclick=async function(){var t=$("tcTxtIn").value.trim();if(t.length<10){M("پہلے ٹیکسٹ پیسٹ کریں۔",1);return}await runOff(t)};
+ async function runOff(t){var r=offFill(t);if(!r.ok){M((rates?T("بغیر AI کوئی ہوٹل اور ریٹ نہیں پہچانا جا سکا۔","No hotel and rate could be recognised without AI.","لم يُتعرّف على فندق وسعر بدون ذكاء."):T("بغیر AI کوئی پیکج (ہوٹل اور ریٹ) نہیں پہچانا جا سکا۔","No package (hotel and rate) could be recognised without AI.","لم يُتعرّف على باقة بدون ذكاء."))+T(" «AI سے بھریں» دبائیں یا باہر والا طریقہ استعمال کریں۔"," Press «Fill with AI» or use the outside-AI way."," اضغط «تعبئة بالذكاء» أو استخدم الطريقة الخارجية."),1);return false}
+  await viaPage(function(){window.__aiJSON=JSON.stringify(r.j)},function(){window.__aiJSON=null});done(T("بغیر AI: ","Without AI: ","بدون ذكاء: "));return true}
+ $("tcTxtOff").onclick=async function(){var t=$("tcTxtIn").value.trim();if(t.length<10){M(T("پہلے ٹیکسٹ پیسٹ کریں۔","Paste the text first.","الصق النص أولاً."),1);return}await runOff(t)};
  $("tcOcr").onclick=async function(){var fi=$(rates?"file":"aiFile"),f=fi&&fi.files&&fi.files[0];if(rates&&!f&&typeof pasted!=="undefined"&&pasted&&pasted.length)f=pasted[0];
-  if(!f||!/^image\//.test(f.type||"")){M("پہلے اوپر سے بروشر/واؤچر کی تصویر چنیں (PDF کے لیے AI والا بٹن استعمال کریں)۔",1);return}
-  M("تصویر سے لکھائی نکالی جا رہی ہے… پہلی بار چند MB ڈاؤن لوڈ ہوں گے، پھر انٹرنیٹ کے بغیر چلے گا۔");
-  try{var blob=window.ZH&&ZH.img?await ZH.img(f,2000):f;var t=await X.ocr([blob],function(s,p){M("لکھائی نکالی جا رہی ہے… "+(p?Math.round(p*100)+"%":""))});
-   $("tcTxtIn").value=t;if(!t.trim()){M("تصویر سے کوئی لکھائی نہیں ملی۔",1);return}await runOff(t)}
-  catch(e){M(e&&e.code==="ocr_load"?"لکھائی نکالنے والا پروگرام لوڈ نہیں ہو سکا — پہلی بار انٹرنیٹ چاہیے۔":"لکھائی نہیں نکل سکی: "+(e&&(e.message||e.code)||e),1)}};
- $("tcTxtGo").onclick=async function(){var t=$("tcTxtIn").value.trim();if(t.length<10){M("پہلے ٹیکسٹ پیسٹ کریں۔",1);return}
-  M("ٹیکسٹ AI سے پڑھا جا رہا ہے…");await viaPage(function(){window.__aiText=t},function(){window.__aiText=null});done()};
- $("tcTxtCp").onclick=async function(){var t=$("tcTxtIn").value.trim();if(t.length<10){M("پہلے اوپر والے خانے میں ٹیکسٹ پیسٹ کریں۔",1);return}
+  if(!f||!/^image\//.test(f.type||"")){M(T("پہلے اوپر سے بروشر/واؤچر کی تصویر چنیں (PDF کے لیے AI والا بٹن استعمال کریں)۔","First choose the brochure/voucher picture above (for a PDF use the AI button).","اختر صورة البروشور أولاً."),1);return}
+  M(T("تصویر سے لکھائی نکالی جا رہی ہے… پہلی بار چند MB ڈاؤن لوڈ ہوں گے، پھر انٹرنیٹ کے بغیر چلے گا۔","Getting text from the picture… the first time a few MB download, then it works offline.","جارٍ استخراج النص… في المرة الأولى يتم تنزيل بضعة ميغابايت."));
+  try{var blob=window.ZH&&ZH.img?await ZH.img(f,2000):f;var t=await X.ocr([blob],function(s,p){M(T("لکھائی نکالی جا رہی ہے… ","Getting text… ","جارٍ الاستخراج… ")+(p?Math.round(p*100)+"%":""))});
+   $("tcTxtIn").value=t;if(!t.trim()){M(T("تصویر سے کوئی لکھائی نہیں ملی۔","No text found in the picture.","لم يوجد نص في الصورة."),1);return}await runOff(t)}
+  catch(e){M(e&&e.code==="ocr_load"?T("لکھائی نکالنے والا پروگرام لوڈ نہیں ہو سکا — پہلی بار انٹرنیٹ چاہیے۔","The text reader could not load — internet is needed the first time.","تعذّر تحميل قارئ النص — يلزم الإنترنت أول مرة."):T("لکھائی نہیں نکل سکی: ","Could not get text: ","تعذّر الاستخراج: ")+(e&&(e.message||e.code)||e),1)}};
+ $("tcTxtGo").onclick=async function(){var t=$("tcTxtIn").value.trim();if(t.length<10){M(T("پہلے ٹیکسٹ پیسٹ کریں۔","Paste the text first.","الصق النص أولاً."),1);return}
+  M(T("ٹیکسٹ AI سے پڑھا جا رہا ہے…","AI is reading the text…","يقرأ الذكاء النص…"));await viaPage(function(){window.__aiText=t},function(){window.__aiText=null});done()};
+ $("tcTxtCp").onclick=async function(){var t=$("tcTxtIn").value.trim();if(t.length<10){M(T("پہلے اوپر والے خانے میں ٹیکسٹ پیسٹ کریں۔","Paste the text in the box above first.","الصق النص في المربع أعلاه أولاً."),1);return}
   window.__aiCaptured=null;await viaPage(function(){window.__aiCapture=true},function(){window.__aiCapture=false});
-  var pr=window.__aiCaptured;if(!pr){M("پرامپٹ نہیں بن سکا۔",1);return}
+  var pr=window.__aiCaptured;if(!pr){M(T("پرامپٹ نہیں بن سکا۔","Could not make the prompt.","تعذّر إنشاء الطلب."),1);return}
   var full=pr+TXT2+t+"\nTEXT>>>\n\nReply with ONLY the JSON, nothing else.";
-  try{await navigator.clipboard.writeText(full);M("✔ پرامپٹ کاپی ہو گیا۔ اب ChatGPT / Gemini / Claude میں پیسٹ کریں، اور اس کا جواب نیچے والے خانے میں ڈالیں۔")}
-  catch(x){$("tcTxtJs").value=full;M("خودکار کاپی نہیں ہو سکی — نیچے والے خانے میں پرامپٹ ڈال دیا ہے، اسے پورا کاپی کر لیں، پھر خانہ خالی کر کے جواب ڈالیں۔",1)}};
- $("tcTxtJsGo").onclick=async function(){var j=cleanJS($("tcTxtJs").value);if(!/[{[]/.test(j)){M("پہلے باہر والے AI کا جواب (JSON) پیسٹ کریں۔",1);return}
-  M("بھر رہا ہے…");await viaPage(function(){window.__aiJSON=j},function(){window.__aiJSON=null});done()};
+  try{await navigator.clipboard.writeText(full);M(T("✔ پرامپٹ کاپی ہو گیا۔ اب ChatGPT / Gemini / Claude میں پیسٹ کریں، اور اس کا جواب نیچے والے خانے میں ڈالیں۔","✔ Prompt copied. Paste it in ChatGPT / Gemini / Claude and put its answer in the box below.","✔ تم نسخ الطلب. الصقه في ChatGPT / Gemini / Claude وضع الجواب في المربع أدناه."))}
+  catch(x){$("tcTxtJs").value=full;M(T("خودکار کاپی نہیں ہو سکی — نیچے والے خانے میں پرامپٹ ڈال دیا ہے، اسے پورا کاپی کر لیں، پھر خانہ خالی کر کے جواب ڈالیں۔","Automatic copy failed — the prompt is in the box below; copy all of it, then empty the box and paste the answer.","تعذّر النسخ التلقائي — الطلب في المربع أدناه."),1)}};
+ $("tcTxtJsGo").onclick=async function(){var j=cleanJS($("tcTxtJs").value);if(!/[{[]/.test(j)){M(T("پہلے باہر والے AI کا جواب (JSON) پیسٹ کریں۔","Paste the outside AI's answer (JSON) first.","الصق جواب الذكاء الخارجي أولاً."),1);return}
+  M(T("بھر رہا ہے…","Filling…","جارٍ التعبئة…"));await viaPage(function(){window.__aiJSON=j},function(){window.__aiJSON=null});done()};
  picker()}
 document.addEventListener("DOMContentLoaded",function(){if(!window.TC_STANDALONE)return;css();locks();textBox();picker();setInterval(function(){css();textBox();picker();locks()},1500)});
 })();
