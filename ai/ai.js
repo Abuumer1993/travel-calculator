@@ -77,8 +77,8 @@ var w=function(t,e){return run(t,e,false)};Object.keys(orig).forEach(function(k)
 A.sample=w;
 
 /* ===== lexicon (offline knowledge of hotels / airlines / cities) ===== */
-var BUILT={MAKKAH:["SWISSOTEL MAKKAH","SWISSOTEL AL MAQAM","PULLMAN ZAMZAM MAKKAH","FAIRMONT MAKKAH CLOCK ROYAL TOWER","RAFFLES MAKKAH PALACE","HILTON SUITES MAKKAH","HILTON MAKKAH CONVENTION","HYATT REGENCY MAKKAH","CONRAD MAKKAH","JABAL OMAR MARRIOTT","LE MERIDIEN TOWERS MAKKAH","ANJUM HOTEL","DAR AL EIMAN ROYAL","DAR AL EIMAN GRAND","DAR AL GHUFRAN","AL SAFWAH ROYALE ORCHID","MAKKAH TOWERS","AL MARWA RAYHAAN","MOVENPICK HAJAR TOWER","ELAF KINDA","ELAF AJYAD","DAR AL TAWHID INTERCONTINENTAL","AL KISWAH TOWERS","LE MERIDIEN MAKKAH","EMAAR GRAND","EMAAR ELITE","EMAAR ROYAL","AL SHOHADA","SAJA MAKKAH","VOCO MAKKAH","ROTANA MAKKAH","ARAFAT ZAHBI","KHALIL AL SAFA","BIR BALILA","NADA AL AJYAD","LULUAT AL KHALIL","AL GHAZALI","SNOOD AJYAD","FUNDUQ BILAL","MAKAREM AJYAD","AJYAD MAKAREM","AL EIMAN ROYAL","RAYHAAN BY ROTANA","JOHARAT AL FATEH","WAHA DEYAFA","ZAMZAM TOWER","SAFWAT AL MAQAM","DIYAFA AL BAIT","AL AZIZIYA","KUDAI","MISFALAH","IBRAHIM KHALIL"],
- MADINA:["HALA TAIBAH","PULLMAN ZAMZAM MADINAH","ANWAR AL MADINAH MOVENPICK","DAR AL TAQWA","OBEROI MADINAH","THE OBEROI","LE MERIDIEN MADINAH","DAR AL IMAN INTERCONTINENTAL","SHAZA AL MADINAH","CROWNE PLAZA MADINAH","AL AQEEQ MADINAH","SAJA AL MADINAH","MILLENNIUM AL AQEEQ","TAIBA FRONT","ELAF TAIBA","DALLAH TAIBAH","AL HARAM HOTEL","GOLDEN TULIP AL ZAHABI","RUA AL HIJRAH","FRONTEL AL HARITHIA","LEADER AL MUNA KAREEM","ZOWAR INTERNATIONAL","MANAZIL AL MARJAN","DAR AJYAL","RAGHAT","SAFA TOWER","ABDULLAH FOUZAN","KARAM AL DAHABIYA","DIYAR SAFA","NOZAL FALAH AWALI","ALKARAM ALJADID","ELAF QUBA","MARKAZIA","QURBAN","QUBA","BABUL ISLAM","SULTANA","SHAHRA","SUMALIA","BILAL"]};
+var BUILT={MAKKAH:["SWISSOTEL MAKKAH","SWISSOTEL AL MAQAM","PULLMAN ZAMZAM MAKKAH","FAIRMONT MAKKAH CLOCK ROYAL TOWER","RAFFLES MAKKAH PALACE","HILTON SUITES MAKKAH","HILTON MAKKAH CONVENTION","HYATT REGENCY MAKKAH","CONRAD MAKKAH","JABAL OMAR MARRIOTT","LE MERIDIEN TOWERS MAKKAH","ANJUM HOTEL","DAR AL EIMAN ROYAL","DAR AL EIMAN GRAND","DAR AL GHUFRAN","AL SAFWAH ROYALE ORCHID","MAKKAH TOWERS","AL MARWA RAYHAAN","MOVENPICK HAJAR TOWER","ELAF KINDA","ELAF AJYAD","DAR AL TAWHID INTERCONTINENTAL","AL KISWAH TOWERS","LE MERIDIEN MAKKAH","EMAAR GRAND","EMAAR ELITE","EMAAR ROYAL","AL SHOHADA","SAJA MAKKAH","VOCO MAKKAH","ROTANA MAKKAH","ARAFAT ZAHBI","KHALIL AL SAFA","BIR BALILA","NADA AL AJYAD","LULUAT AL KHALIL","AL GHAZALI","SNOOD AJYAD","FUNDUQ BILAL","MAKAREM AJYAD","AJYAD MAKAREM","AL EIMAN ROYAL","RAYHAAN BY ROTANA","JOHARAT AL FATEH","WAHA DEYAFA","ZAMZAM TOWER","SAFWAT AL MAQAM","DIYAFA AL BAIT"],
+ MADINA:["HALA TAIBAH","PULLMAN ZAMZAM MADINAH","ANWAR AL MADINAH MOVENPICK","DAR AL TAQWA","OBEROI MADINAH","THE OBEROI","LE MERIDIEN MADINAH","DAR AL IMAN INTERCONTINENTAL","SHAZA AL MADINAH","CROWNE PLAZA MADINAH","AL AQEEQ MADINAH","SAJA AL MADINAH","MILLENNIUM AL AQEEQ","TAIBA FRONT","ELAF TAIBA","DALLAH TAIBAH","AL HARAM HOTEL","GOLDEN TULIP AL ZAHABI","RUA AL HIJRAH","FRONTEL AL HARITHIA","LEADER AL MUNA KAREEM","ZOWAR INTERNATIONAL","MANAZIL AL MARJAN","DAR AJYAL","RAGHAT","SAFA TOWER","ABDULLAH FOUZAN","KARAM AL DAHABIYA","DIYAR SAFA","NOZAL FALAH AWALI","ALKARAM ALJADID","ELAF QUBA"]};
 var AIRL=[["SAUDIA","SV"],["PIA","PK"],["AIRBLUE","PA"],["AIR BLUE","PA"],["SERENE","ER"],["SERENEAIR","ER"],["AIRSIAL","PF"],["AIR SIAL","PF"],["FLY JINNAH","9P"],["FLYJINNAH","9P"],["FLYNAS","XY"],["FLYADEAL","F3"],["EMIRATES","EK"],["QATAR","QR"],["ETIHAD","EY"],["GULF AIR","GF"],["OMAN AIR","WY"],["SALAMAIR","OV"],["KUWAIT","KU"],["JAZEERA","J9"],["AIR ARABIA","G9"],["FLYDUBAI","FZ"]];
 var AIRPORTS={LHE:"LAHORE",KHI:"KARACHI",ISB:"ISLAMABAD",MUX:"MULTAN",LYP:"FAISALABAD",PEW:"PESHAWAR",SKT:"SIALKOT",UET:"QUETTA",JED:"JEDDAH",MED:"MADINAH",DMM:"DAMMAM",RUH:"RIYADH",TIF:"TAIF"};
 function nrm(s){return String(s||"").toUpperCase().replace(/\bHOTEL\b|\bFUNDUQ\b/g," ").replace(/\bAL[\s\-]+/g,"AL").replace(/[^A-Z0-9]+/g,"")}
@@ -110,32 +110,73 @@ function labeled(line){var r={},m,re=new RegExp(LAB.source,"gi"),hit=0;while((m=
 function isCity(l,re){var t=l.toUpperCase().replace(/[^A-Z؀-ۿ ]/g," ").replace(/\s+/g," ").trim();return re.test(t)&&t.split(" ").length<=4}
 var MK=/(MAKK?AH|MECCA|MAKKA|MAKKAH MUKARRAMAH|مکہ|مكة)/,MD=/(MADIN+AH?|MEDINA|MADINAH|MADINA MUNAWWARAH|مدینہ|المدينة)/;
 function distOf(l){var m=l.match(/(\d[\d.,]*\s*(?:-\s*\d[\d.,]*\s*)?(?:M|MTR|MTRS|METER|METERS|METRE|KM)\b)/i);if(m)return m[1].toUpperCase().replace(/\s+/g,"");if(/SHUTTLE|SHUTL/i.test(l))return"SHUTTLE SERVICE";return""}
-function catOf(l){var m=l.match(/([3-5])\s*(?:\*|STAR|STARS)/i);if(m)return m[1]+" STAR";var s=(l.match(/★/g)||[]).length;if(s>=3&&s<=5)return s+" STAR";if(/ECONOMY|\bECO\b/i.test(l))return"ECONOMY";return""}
+function catOf(l){var m=l.match(/([3-5])\s*-?\s*(?:\*|STAR|STARS)/i);if(m)return m[1]+" STAR";var s=(l.match(/★/g)||[]).length;if(s>=3&&s<=5)return s+" STAR";if(/ECONOMY|\bECO\b/i.test(l))return"ECONOMY";return""}
 function stripTokens(l){return l.replace(new RegExp(RANGE.source,"ig")," ").replace(/(\d[\d.,]*\s*(?:-\s*\d[\d.,]*\s*)?(?:M|MTR|MTRS|METER|METERS|METRE|KM)\b)/ig," ").replace(/[3-5]\s*(?:\*|STARS?)/ig," ").replace(/★/g," ")}
-function nameOf(l){var s=stripTokens(l).replace(/\(.*?\)/g," ").replace(/\b(SHUTTLE(\s*SERVICE)?|ON\s*D[EI]M[AE]ND|ON\s*REQUEST|RATE\s*CHANGED|NEW\s*ADDITION)\b/ig," ");var cut=s.search(/(\b(SHARING|SHARE|SHR|SH|QUAD|QD|TRIPLE|TPL|DOUBLE|DBL|ROOM|RATE|RATES|SAR|PKR|RS)\b|\d)/i);if(cut>=0)s=s.slice(0,cut);
+function nameOf(l){var s=stripTokens(l).replace(/\(.*?\)/g," ").replace(/\b(SHUTTLE(\s*SERVICE)?|ON\s*D[EI]M[AE]ND|ON\s*REQUEST|RATE\s*CHANGED|NEW\s*ADDITION)\b/ig," ");var cut=s.search(/(\b(SHARING|SHARE|SHR|SH|QUAD|QD|TRIPLE|TPL|DOUBLE|DBL|ROOM|RATE|RATES|SAR|PKR|RS)\b|\d{2,}|\d\s*[,.]?\s*\d|\d\s*(M|MTR|KM)\b)/i);if(cut>=0)s=s.slice(0,cut);
  s=s.replace(/^(HOTEL|NAME|MAKK?AH|MADIN+AH?|MEDINA)\s*[:\-]\s*/i,"").replace(/[|:;,\-–=\/]+/g," ").replace(/\s+/g," ").trim();
  if(!/[A-Za-z]{3}/.test(s))return"";if(/^(SHUTTLE|SERVICE|DISTANCE|VALID|VALIDITY|RATES?|NOTE|TERMS|CHECK|CHECKIN|CHECKOUT|HOTELS?|MAKKAH HOTELS?|MADINA HOTELS?|SAR|PKR|PER|NIGHT|NIGHTS|ROOM|ROOMS|CATEGORY|ON DEMAND|TRANSPORT|VISA|ZIYARAT)\b/i.test(s))return"";
  if(s.length>48)return"";return s.toUpperCase()}
-function readRates(text){var lines=String(text).split(/\r?\n/).map(clean).filter(Boolean),city="",order=null,hotels=[],cin="",cout="",season="",whs="";
- var all=ranges(text.toUpperCase());if(all.length){cin=all[0][0];cout=all[0][1]}
- var ss=text.match(/(\d)\s*(?:ST|ND|RD|TH)?\s*ASHRA|LAST\s*10\s*DAYS|HAJJ\s*SEASON/i);if(ss)season=ss[0].toUpperCase();
- lines.forEach(function(l,idx){var U=l.toUpperCase();
-  if(isCity(l,MK)){city="MAKKAH";return}if(isCity(l,MD)){city="MADINA";return}
+var LOCS=["IBRAHIM KHALIL","IBRAHIM KHALEEL","TASHEER STREET","TAISEER STREET","NEAR TUNNEL","TUNNEL","SALAM GATE","BAB AS SALAM","BAB SALAM","TOP TEN","BAQI GATE","BAQEE GATE","BAQI","AJYAD","AJYAD STREET","MISFALAH","MISFALA","AZIZIYA","AZIZIA","JABAL OMAR","KUDAI","KUDAY","MARKAZIA","MARKAZIYA","CENTRAL AREA","KING FAHD GATE","KING ABDULAZIZ GATE","BABUL MALIK","BAB MALIK FAHAD","QURBAN ROAD","QURBAN","QUBA ROAD","QUBA","BILAL MASJID","MASJID BILAL","SULTANA","SULTANA ROAD","SHAHRA","SHUHADA","HARAM","HARAM VIEW","CLOCK TOWER","OPPOSITE ALBAIK","ABRAJ AL BAIT","JIYAD","SHIB AMIR","NUZHA","AWALI","RUSAIFA","OMAR BIN KHATTAB","ANBARIYA","ANBARIYAH"];
+var SDATE=new RegExp("(\\d{1,2})(?:ST|ND|RD|TH)?[\\s\\-\\/\\.]*(JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEPT|SEP|OCT|NOV|DEC)(?:[\\s\\-\\/\\.,']*(20\\d\\d|\\d\\d)(?!\\d))?","ig");
+var NUMDATE=/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d\d|\d\d)\b/g;
+var NOISE=/(W\s*\.?\s*E\s*\.?\s*F\b|RATES?\s+IN\s+(SAR|PKR)|BOOK\s*NOW|BEST\s+LOCATION|COMFORTABLE|EASY\s+ACCESS|AFFORDABLE|TRAVEL\s+GROUP|TOURS?\s+NETWORK|NETWORK\s+IN|HOTEL\s*NAME|\bDURATION\b|\bDIST\b|TERMS|CONDITION|CONTACT|WHATSAPP|PHONE|MOBILE|EMAIL|E-MAIL|WWW\.|HTTP|@|LARGEST)/i;
+function datesIn(U){var out=[],m,re=new RegExp(SDATE.source,"ig");while((m=re.exec(U))){var d=dfmt(m[1],m[2],m[3]);if(d)out.push(d)}re=new RegExp(NUMDATE.source,"g");while((m=re.exec(U))){var d2=dfmt(m[1],m[2],m[3]);if(d2)out.push(d2)}return out}
+function noDates(U){return U.replace(new RegExp(SDATE.source,"ig")," ").replace(new RegExp(NUMDATE.source,"g")," ")}
+function locOf(U){var best="";LOCS.forEach(function(l){if(l.length>best.length&&new RegExp("\\b"+l.replace(/ /g,"\\s+")+"\\b").test(U))best=l});return best}
+function readRates(text){var lines=String(text).split(/\r?\n/).map(clean).filter(Boolean),city="",order=null,out=[],cin="",cout="",season="",orphans=[],barrier=false;
+ var all=ranges(String(text).toUpperCase());if(all.length){cin=all[0][0];cout=all[0][1]}
+ var wef=String(text).toUpperCase().match(/W\s*\.?\s*E\s*\.?\s*F\.?\s*(.{0,30}?)\s*(?:\||,|AND)?\s*(?:CHECK\s*-?\s*OUT\s*(?:TILL|UNTIL|UPTO)?|TILL|UNTIL|TO)\s*(.{0,20})/);
+ if(wef){var a=datesIn(wef[1]),b=datesIn(wef[2]);if(a[0])cin=a[0];if(b[0])cout=b[0]}
+ var ss=String(text).match(/(\d)\s*(?:ST|ND|RD|TH)?\s*ASHRA|LAST\s*10\s*DAYS|HAJJ\s*SEASON/i);if(ss)season=ss[0].toUpperCase();
+ function last(){return out[out.length-1]}
+ function mk(base,o){return Object.assign({city:"",checkin:"",checkout:"",name:"",location:"",category:"",distance:"",sharing:"",quad:"",triple:"",double:"",room:"",onDemand:false,periods:[]},base||{},o||{})}
+ lines.forEach(function(l){var U=l.toUpperCase();
+  var hasRate=/\d{2,}/.test(noDates(U).replace(/\d[\d.,]*\s*(M|MTR|MTRS|METER|METERS|METRE|KM)\b/ig,""));
+  function setCity(c){city=c;var L=last();if(L&&!(L.sharing||L.quad||L.triple||L.double||L.room||L.onDemand))out.pop();orphans=[];barrier=true}
+  if(/(MAKK?AH|MECCA|MAKKA)\b/.test(U)&&!/(MADIN|MEDINA)/.test(U)&&(/HOTEL/.test(U)||isCity(l,MK))&&!hasRate){setCity("MAKKAH");return}
+  if(/(MADIN+AH?|MEDINA)\b/.test(U)&&!/(MAKK?AH|MECCA)/.test(U)&&(/HOTEL/.test(U)||isCity(l,MD))&&!hasRate){setCity("MADINA");return}
+  if(isCity(l,MK)){setCity("MAKKAH");return}if(isCity(l,MD)){setCity("MADINA");return}
   var words=U.split(/[\s|,\/\-]+/),cols=[];words.forEach(function(w,i){var c=colOf(w)||(i+1<words.length?colOf(w+" "+words[i+1]):"");if(c&&cols.indexOf(c)<0)cols.push(c)});
-  var nums=(stripTokens(U).match(/\d[\d,]*(?:\.\d+)?\s*K?\b/g)||[]).map(money).filter(function(n){return n!==null&&n>=10});
-  if(cols.length>=2&&nums.length===0){order=cols;return}
-  if(/^(VALID|VALIDITY|RATES? VALID|CHECK ?IN|CHECK ?OUT|DATES?)\b/i.test(U)&&!labeled(U))return;
-  var od=/ON\s*D[EI]M[AE]ND|ON\s*REQUEST/i.test(U),lab=labeled(stripTokens(U)),nm=nameOf(l),r={};
-  if(lab)r=lab;else if(nums.length){var o=order||(nums.length>=5?["sharing","quad","triple","double","room"]:nums.length===4?["sharing","quad","triple","double"]:nums.length===3?["quad","triple","double"]:nums.length===2?["triple","double"]:["sharing"]);nums.slice(0,o.length).forEach(function(n,i){r[o[i]]=String(n)})}
-  var hr=ranges(U);
-  if(nm){var c=city||cityOf(nm);var h={city:c,checkin:"",checkout:"",name:nm,location:"",category:catOf(l),distance:distOf(l),sharing:r.sharing||"",quad:r.quad||"",triple:r.triple||"",double:r.double||"",room:r.room||"",onDemand:od,periods:[]};
-   if(hr.length&&hotels.length&&all.length>1){h.checkin=hr[0][0];h.checkout=hr[0][1]}hotels.push(h);return}
-  var last=hotels[hotels.length-1];if(!last)return;
-  if(od)last.onDemand=true;if(!last.distance)last.distance=distOf(l);if(!last.category)last.category=catOf(l);
-  ["sharing","quad","triple","double","room"].forEach(function(k){if(r[k]&&!last[k])last[k]=r[k]})});
- hotels=hotels.filter(function(h){return h.onDemand||h.sharing||h.quad||h.triple||h.double||h.room});
- hotels.forEach(function(h){if(h.onDemand){h.sharing=h.quad=h.triple=h.double=h.room=""}if(!h.city)h.city=cityOf(h.name)||""});
- return{wholesaler:whs,season:season,checkin:cin,checkout:cout,currency:/\b(PKR|RS\.?|RUPEES?)\b/i.test(text)?"PKR":"SAR",hotels:hotels}}
+  if(cols.length>=2&&!hasRate){order=cols;return}
+  var ds=datesIn(U),od=/ON\s*D[EI]M[AE]ND|ON\s*REQUEST|ON\s*BOOKING/i.test(U);
+  if(NOISE.test(U)&&!(hasRate&&!/W\s*\.?\s*E\s*\.?\s*F/.test(U)))return;
+  /* a line with only one date (second line of a two-line date cell) */
+  var rest=noDates(U).replace(/[^A-Z0-9]/g,"");
+  if(ds.length===1&&!rest){var L=last();if(L&&L.checkin&&!L.checkout)L.checkout=ds[0];else if(L&&!L.checkin)L.checkin=ds[0];return}
+  var loc=locOf(U),body=noDates(U);
+  if(loc){var nl=nrm(loc),full=nrm(body);if(lexAll().some(function(e){var k=nrm(e.n);return k.length>nl.length&&k.indexOf(nl)>=0&&full.indexOf(k)>=0}))loc=""}
+  if(loc)body=body.replace(new RegExp("\\b"+loc.replace(/ /g,"\\s+")+"\\b"),"  ");
+  body=body.replace(/^\s*\d{1,2}\s*[.)\-:]?\s+(?=\D)/,"").replace(/\bON\s*BOOKING(\s*ONLY)?\b|\bON\s*D[EI]M[AE]ND\b|\bON\s*REQUEST\b/g," ");
+  var dist=distOf(body),cat=catOf(body.replace(/([3-5])\s*-\s*STAR/,"$1 STAR"));
+  var cl=stripTokens(body.replace(/([3-5])\s*-\s*STARS?/g," ")).replace(/\bSHUTTLE(\s*SERVICE)?\b/g," ");
+  var lab=labeled(cl),r={};
+  if(lab)r=lab;else{var toks=(cl.match(/\bN\s*\/?\s*A\b|\d[\d,]*(?:\.\d+)?\s*K?\b/g)||[]).map(function(t){return/N/.test(t)?"N/A":money(t)}).filter(function(v){return v==="N/A"||(v!==null&&v>=10&&!(v>=2000&&v<=2099))});
+   if(toks.length&&toks.some(function(v){return v!=="N/A"})){var o=order||(toks.length>=5?["sharing","quad","triple","double","room"]:toks.length===4?["sharing","quad","triple","double"]:toks.length===3?["quad","triple","double"]:toks.length===2?["triple","double"]:["sharing"]);
+    if(toks.length<o.length&&od)o=o.slice(0,toks.length);toks.slice(0,o.length).forEach(function(v,i){r[o[i]]=String(v)})}}
+  var nm=nameOf(cl.replace(/\bN\s*\/?\s*A\b/g," "));if(nm&&/^(MAKK?AH|MADIN+AH?|MEDINA|HOTELS?)$/.test(nm))nm="";
+  var any=Object.keys(r).length>0;
+  var per={checkin:ds[0]||"",checkout:ds[1]||""};
+  if(nm&&!any&&!loc&&!od&&!dist&&(orphans.length||barrier)){var c0=city||cityOf(nm);
+   if(orphans.length){orphans.forEach(function(o){o.name=nm;o.city=c0});var Lx=last();if(ds[0]&&Lx&&!Lx.checkout)Lx.checkout=ds[0];orphans=[];barrier=false;return}
+   if(barrier&&last()&&last()._nameless){var b2=out.filter(function(o){return o._nameless});b2.forEach(function(o){o.name=nm;o.city=c0;delete o._nameless});var Ly=last();if(ds[0]&&Ly&&!Ly.checkout)Ly.checkout=ds[0];barrier=false;return}}
+  if(nm){var c=city||cityOf(nm);var L0=last();barrier=false;
+   if(L0&&L0.name===nm&&(any||ds.length)){out.push(mk(L0,Object.assign({sharing:"",quad:"",triple:"",double:"",room:"",onDemand:od&&!any},per,r)));return}
+   var h=mk({city:c,name:nm,location:loc?loc:"",category:cat,distance:dist,onDemand:od&&!any},Object.assign(per,r));
+   /* rows above without a name that share this hotel's location belong to it (merged name cell) */
+   if(orphans.length){var mine=orphans.filter(function(o){return o.location&&o.location===h.location});mine.forEach(function(o){var k=out.indexOf(o);if(k>=0)out.splice(k,1);o.name=h.name;o.city=h.city;if(!o.category)o.category=h.category;if(!o.distance)o.distance=h.distance});out=out.concat(mine)}
+   orphans=[];out.push(h);return}
+  var L=last();
+  if(barrier&&(any||od)){var nr=mk({city:city,_nameless:true,location:loc,distance:dist,category:cat,onDemand:od&&!any},Object.assign(per,r));out.push(nr);return}
+  if(!L)return;
+  if(any||ds.length){
+   if(!any&&!L.checkout&&ds.length===1){L.checkout=ds[0];return}
+   var pr=mk(L,Object.assign({sharing:"",quad:"",triple:"",double:"",room:"",onDemand:od&&!any,location:loc||L.location,distance:dist||L.distance,category:cat||L.category},per,r));
+   if(!(L.sharing||L.quad||L.triple||L.double||L.room||L.onDemand)&&!L.checkin){Object.keys(r).forEach(function(k){L[k]=r[k]});if(per.checkin){L.checkin=per.checkin;L.checkout=per.checkout}if(loc&&!L.location)L.location=loc;return}
+   if((loc&&L.location&&loc!==L.location)||(dist&&L.distance&&dist!==L.distance)||L._nameless){pr.name=L._nameless?"":pr.name;if(L._nameless)pr._nameless=true;orphans.push(pr)}else if(orphans.length&&orphans.indexOf(L)>=0)orphans.push(pr);out.push(pr);return}
+  if(od)L.onDemand=true;if(!L.distance)L.distance=dist;if(!L.category)L.category=cat;if(loc&&!L.location)L.location=loc});
+ out=out.filter(function(h){return h.name&&(h.onDemand||h.sharing||h.quad||h.triple||h.double||h.room)});out.forEach(function(h){delete h._nameless});
+ out.forEach(function(h){if(h.onDemand&&!(h.sharing||h.quad||h.triple||h.double||h.room)){h.sharing=h.quad=h.triple=h.double=h.room=""}if(!h.city)h.city=cityOf(h.name)||"";["sharing","quad","triple","double","room"].forEach(function(k){if(h[k]==="N/A"&&!h.onDemand)h[k]="N/A"})});
+ return{wholesaler:"",season:season,checkin:cin,checkout:cout,currency:/\b(PKR|RS\.?|RUPEES?)\b/i.test(text)&&!/RATES?\s+IN\s+SAR/i.test(text)?"PKR":"SAR",hotels:out}}
 function readBrochure(text){var T=String(text),U=T.toUpperCase(),lines=T.split(/\r?\n/).map(clean);
  var d={days:"",airport:"",airline:"",dates:[],route:"",nights:"",baggage:[],packages:[],infant:null,childWithoutBed:null,childWithBed:"",ziyaratMakkah:false,ziyaratMadinah:false};
  var m=U.match(/(\d{1,2})\s*DAYS?\b/);if(m)d.days=m[1]+" DAYS";
@@ -153,7 +194,7 @@ function readBrochure(text){var T=String(text),U=T.toUpperCase(),lines=T.split(/
  if(/ZIA?YARAT/.test(U)&&!d.ziyaratMakkah&&!d.ziyaratMadinah&&!/NO\s*ZIA?YARAT|WITHOUT\s*ZIA?YARAT/.test(U)){d.ziyaratMakkah=d.ziyaratMadinah=true}
  /* packages: blocks split by "PACKAGE n" / "OPTION n" or blank lines */
  var blocks=[],cur=[];lines.forEach(function(l){if(/^(PACKAGE|PKG|OPTION|PLAN)\s*#?\s*\d+/i.test(l)||(!l&&cur.length)){if(cur.length)blocks.push(cur);cur=l?[l]:[];return}if(l)cur.push(l)});if(cur.length)blocks.push(cur);
- function hotelIn(bl,re){for(var i=0;i<bl.length;i++){var l=bl[i],u=l.toUpperCase();if(re.test(u)){var after=l.replace(/^.*?(MAKK?AH|MECCA|MADIN+AH?|MEDINA)\s*(HOTEL)?\s*[:\-–=]*\s*/i,"");var nm=nameOf(after.replace(/\(.*?\)/g," "))||(bl[i+1]&&!/(MAKK?AH|MADIN)/i.test(bl[i+1])?nameOf(bl[i+1]):"");if(nm)return{n:nm,d:distOf(l)||distOf(bl[i+1]||""),src:i}}}
+ function hotelIn(bl,re){for(var i=0;i<bl.length;i++){var l=bl[i],u=l.toUpperCase();if(re.test(u)){var after=l.replace(/^.*?(MAKK?AH|MECCA|MADIN+AH?|MEDINA)\s*(HOTEL)?\s*[:\-–=]*\s*/i,"");var nm=nameOf(after.replace(/\(.*?\)/g," "))||(bl[i+1]&&!/(MAKK?AH|MADIN)/i.test(bl[i+1])?nameOf(bl[i+1]):"");if(nm)return{n:nm,d:distOf(l)||distOf(bl[i+1]||"")||distOf(bl[i+2]||"")||(i>0?distOf(bl[i-1]):""),src:i}}}
   return null}
  function byLex(bl,c){for(var i=0;i<bl.length;i++){var nm=nameOf(bl[i]);if(nm&&cityOf(nm)===c)return{n:nm,d:distOf(bl[i])}}return null}
  function ratesIn(bl){var r={},any=0;bl.forEach(function(l){var x=labeled(l.toUpperCase());if(x)Object.keys(x).forEach(function(k){if(!r[k]&&+x[k]>=1000){r[k]=x[k];any++}})});
@@ -175,8 +216,9 @@ function goodBro(j){return j&&j.packages&&j.packages.some(function(p){return(p.m
 /* ===== OCR (picture -> text) without AI: Tesseract, loaded once, then kept for offline use ===== */
 var TS="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",tw=null;
 function loadTs(){return window.Tesseract?Promise.resolve():new Promise(function(r,j){var s=document.createElement("script");s.src=TS;s.onload=r;s.onerror=function(){j({code:"ocr_load"})};document.head.appendChild(s)})}
-async function ocr(blobs,onp){await loadTs();if(!tw)tw=await window.Tesseract.createWorker("eng",1,{logger:function(m){if(onp&&m&&m.status)onp(m.status,m.progress)}});
- var out=[];for(var b of blobs){var r=await tw.recognize(b);out.push(r.data.text||"")}return out.join("\n\n")}
+function bigger(b){return new Promise(function(res){try{var u=URL.createObjectURL(b),im=new Image;im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,k=w<2200?Math.min(2.5,2200/w):1;if(k<=1.05){URL.revokeObjectURL(u);res(b);return}var c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);var x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(o){res(o||b)},"image/png")};im.onerror=function(){res(b)};im.src=u}catch(e){res(b)}})}
+async function ocr(blobs,onp){await loadTs();if(!tw){tw=await window.Tesseract.createWorker("eng",1,{logger:function(m){if(onp&&m&&m.status)onp(m.status,m.progress)}});try{await tw.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"})}catch(x){}}
+ var out=[];for(var b of blobs){var r=await tw.recognize(await bigger(b));out.push(r.data.text||"")}return out.join("\n\n")}
 
 A.ext={PV:PV,ORDER:ORDER,key:key,has:has,setKey:function(p,v){st("tc-"+p+"-key",v)},model:function(p){return g("tc-"+p+"-model")},setModel:function(p,v){st("tc-"+p+"-model",v)},
  test:function(p){return p==="gemini"?orig("Reply with the single word: OK",{only:"gemini"}):call(p,"Reply with the single word: OK")},avail:avail,pick:pick,setPick:function(v){st("tc-ai-pick",v)},isPro:isPro,
@@ -188,7 +230,7 @@ A.svc=function(){return false};
 /* ===== page helpers: AI picker, "read from text / picture without AI" box, Pro locks ===== */
 ;(function(){
 var PRO_TABS=["h","acc","find","lib"];
-function LG(){try{return(window.ZH&&ZH.lang&&ZH.lang())||localStorage.getItem("hh-ui-lang")||"ur"}catch(x){return"ur"}}
+function LG(){var l="";try{l=localStorage.getItem("hh-ui-lang")||""}catch(x){}if(!/^(ur|en|ar)$/.test(l)){try{l=(window.ZH&&ZH.lang&&ZH.lang())||"ur"}catch(x){l="ur"}}return l}
 function T(u,e,a){var l=LG();return l==="en"?e:l==="ar"?(a||e):u}
 function NM(p){var X=window.APP_AI&&window.APP_AI.ext;return p==="gemini"?"Gemini":p==="ollama"?T("میرا اپنا AI (لیپ ٹاپ)","My own AI (laptop)","ذكائي المحلي"):(X&&X.PV[p]?X.PV[p].name:p)}
 function $(i){return document.getElementById(i)}
@@ -221,8 +263,8 @@ function cleanJS(t){t=String(t||"");var d=document.createElement("textarea");t=t
  t=t.replace(/ /g," ").replace(/```(?:json)?/gi,"").replace(/\\[ \t]*(\r?\n)/g,"$1").replace(/\\[ \t]*$/,"").replace(/\\([^"\\\/bfnrtu])/g,"$1");
  var a=t.search(/[{[]/),b=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));return a>=0&&b>a?t.slice(a,b+1).trim():t.trim()}
 var TXT2="\n\nIMPORTANT: there is NO picture. Below is the brochure / voucher as TEXT. Read every detail from it and answer in exactly the JSON format described above.\n<<<TEXT\n";
-function textBox(){var b=$("readBtn")||$("aiGo");if(!b||$("tcTxt"))return;var rates=!!$("readBtn"),X=window.APP_AI&&window.APP_AI.ext;if(!X)return;
- var d=document.createElement("details");d.className="tcTxt";d.id="tcTxt";d.setAttribute("translate","no");
+function textBox(){var b=$("readBtn")||$("aiGo");if(!b)return;var ex=$("tcTxt");if(ex){if(ex.dataset.lg===LG())return;var keepT=($("tcTxtIn")||{}).value||"",keepJ=($("tcTxtJs")||{}).value||"",wasOpen=ex.open;ex.remove();textBox();if($("tcTxtIn"))$("tcTxtIn").value=keepT;if($("tcTxtJs"))$("tcTxtJs").value=keepJ;if($("tcTxt"))$("tcTxt").open=wasOpen;return}var rates=!!$("readBtn"),X=window.APP_AI&&window.APP_AI.ext;if(!X)return;
+ var d=document.createElement("details");d.className="tcTxt";d.id="tcTxt";d.setAttribute("translate","no");d.dataset.lg=LG();
  var RT=rates?T('ہوٹلوں کے نام، تاریخیں اور ریٹ','hotel names, dates and rates','أسماء الفنادق والتواريخ والأسعار'):T('ہوٹل، فلائٹ، تاریخیں، وزن (بیگیج) اور پیکج ریٹ','hotels, flight, dates, baggage and package rates','الفنادق والرحلة والتواريخ والأمتعة وأسعار الباقات');
  d.innerHTML='<summary>📋 '+T('ٹیکسٹ سے بھریں / بغیر AI پڑھیں','Fill from text / read without AI','التعبئة من النص / القراءة بدون ذكاء اصطناعي')+'</summary>'+
   '<p class="m">'+T('میں والا پورا ٹیکسٹ (واٹس ایپ میسج وغیرہ) یہاں پیسٹ کریں۔ «بغیر AI بھریں» انٹرنیٹ اور چابی کے بغیر چلتا ہے؛ کچھ رہ جائے تو «AI سے بھریں» دبائیں۔'.replace('میں والا',RT+' والا'),'Paste the full text with '+RT+' (WhatsApp message etc.) here. «Fill without AI» works with no internet and no key; if something is missed press «Fill with AI».','الصق هنا النص الكامل ('+RT+'). «تعبئة بدون ذكاء» يعمل بلا إنترنت ولا مفتاح؛ وإن نقص شيء فاضغط «تعبئة بالذكاء».')+'</p>'+

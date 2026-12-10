@@ -5,7 +5,7 @@
   var A=window.APP_AI,X=A.ext;
   function $(i){return document.getElementById(i)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function LG(){try{return(window.ZH&&ZH.lang&&ZH.lang())||localStorage.getItem('hh-ui-lang')||'ur'}catch(x){return'ur'}}
+  function LG(){var l='';try{l=localStorage.getItem('hh-ui-lang')||''}catch(x){}if(!/^(ur|en|ar)$/.test(l)){try{l=(window.ZH&&ZH.lang&&ZH.lang())||'ur'}catch(x){l='ur'}}return l}
   function T(u,e,a){var l=LG();return l==='en'?e:l==='ar'?(a||e):u}
   var host=$('t-bk');
   if(!host||!X)return; /* only on the main page */
