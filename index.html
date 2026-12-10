@@ -1298,7 +1298,7 @@ const h0=(location.hash||'').replace('#c-','');if(h0==='gs'){try{$('gsq').value=
 ready.then(()=>drawQuote(false));
 }
 </script>
-<script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("./sw.js")}</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){var _had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("./sw.js").then(function(r){setInterval(function(){r.update().catch(function(){})},30*60*1000)}).catch(function(){});navigator.serviceWorker.addEventListener("controllerchange",function(){if(!_had){_had=true;return}window.TC_UPDATED&&window.TC_UPDATED()})}</script>
 <script src="./ai/config.js"></script><script src="./ai/lic.js"></script><script src="./ai/ui.js"></script>
 </body>
 </html>

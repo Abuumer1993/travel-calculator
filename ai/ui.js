@@ -61,7 +61,41 @@
     [].forEach.call(box.querySelectorAll('[data-t]'),function(b){b.onclick=async function(){var p=b.dataset.t,o=$('o_'+p);save();o.textContent=T('آزما رہا ہے…','Testing…','جارٍ الاختبار…');
       try{var r=await X.test(p);o.textContent=T('✅ چل رہا ہے: ','✅ Working: ','✅ يعمل: ')+String(r.text||'').slice(0,40)}catch(e){o.textContent='❌ '+err(e)}}});
   }
-  build();
-  addEventListener('tc-pro',function(){build.proUI&&build.proUI()});
-  addEventListener('zh-change',function(){setTimeout(build,0)});
+
+  /* ===== Google Drive backup (Pro) — the backup file goes to the user's own Google Drive (hidden app folder) ===== */
+  var GD={tok:null,exp:0,cl:null};
+  function gdCfg(){return (window.TC_CFG&&TC_CFG.gdrive)||''}
+  function gdLoad(){return window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise(function(r,j){var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=r;s.onerror=function(){j({code:'gd_load'})};document.head.appendChild(s)})}
+  function gdToken(){if(GD.tok&&Date.now()<GD.exp-6e4)return Promise.resolve(GD.tok);
+    return gdLoad().then(function(){return new Promise(function(res,rej){GD.cl=google.accounts.oauth2.initTokenClient({client_id:gdCfg(),scope:'https://www.googleapis.com/auth/drive.appdata',callback:function(r){if(r&&r.access_token){GD.tok=r.access_token;GD.exp=Date.now()+(+r.expires_in||3600)*1000;res(GD.tok)}else rej({code:'gd_denied',message:r&&r.error})},error_callback:function(e){rej({code:'gd_denied',message:e&&e.type})}});GD.cl.requestAccessToken({prompt:''})})})}
+  function gdFetch(url,opt){return gdToken().then(function(t){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});return fetch(url,opt)}).then(function(r){if(!r.ok)return r.text().then(function(x){throw{code:'gd_http',message:r.status+' '+x.slice(0,120)}});return r})}
+  var NAME='travel-calculator-backup.json';
+  function gdFind(){return gdFetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime,size)&q="+encodeURIComponent("name='"+NAME+"'")).then(function(r){return r.json()}).then(function(j){return(j.files||[])[0]||null})}
+  function gdData(){if(typeof backupText==='function')return backupText();var k={};for(var i=0;i<localStorage.length;i++){var n=localStorage.key(i);if(/^(hh|tc-lex)/i.test(n))k[n]=localStorage.getItem(n)}return JSON.stringify({app:'HH-Agency',v:1,t:new Date().toISOString(),keys:k})}
+  function gdSave(){var body=gdData();return gdFind().then(function(f){if(f)return gdFetch('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:body});
+    var b='tcB'+Date.now(),m='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:NAME,parents:['appDataFolder']})+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+b+'--';
+    return gdFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:m})}).then(function(){try{localStorage.setItem('tc-gd-last',String(Date.now()))}catch(x){}})}
+  function gdRestore(){return gdFind().then(function(f){if(!f)throw{code:'gd_none'};return gdFetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media').then(function(r){return r.json()})})}
+  function gdErr(e){var c=e&&e.code;return c==='gd_load'?T('Google سے رابطہ نہیں ہو سکا — انٹرنیٹ چیک کریں۔','Could not reach Google — check the internet.','تعذّر الوصول إلى Google.'):c==='gd_denied'?T('Google نے اجازت نہیں دی (یا ونڈو بند کر دی گئی)۔','Google permission was not given (or the window was closed).','لم يتم منح الإذن.'):c==='gd_none'?T('Drive پر ابھی کوئی بیک اپ نہیں۔','No backup on Drive yet.','لا توجد نسخة بعد.'):T('مسئلہ: ','Problem: ','مشكلة: ')+esc((e&&(e.message||e.code))||e)}
+  function gdLast(){var t=0;try{t=+localStorage.getItem('tc-gd-last')||0}catch(x){}return t}
+  function gdCard(){var old=$('gdCard');if(old)old.remove();var c=document.createElement('div');c.className='card';c.id='gdCard';c.style.marginBottom='16px';
+    var cfg=!!gdCfg(),pro=window.TC_PRO===true,lt=gdLast();
+    c.innerHTML='<h3>☁️ '+T('Google Drive بیک اپ','Google Drive backup','نسخ احتياطي على Google Drive')+' <small style="background:#C9A23F;color:#0B2A5B;border-radius:6px;padding:2px 6px;font-size:11px">PRO</small></h3>'+
+     '<p class="note" style="margin-top:0">'+T('آپ کا سارا ڈیٹا آپ کے اپنے Google Drive میں (ایک چھپے فولڈر میں) محفوظ ہو جاتا ہے۔ فون گم ہو جائے یا نیا کمپیوٹر لیں تو یہیں سے واپس لے آئیں۔','All your data is kept in your own Google Drive (in a hidden app folder). If the phone is lost or you get a new computer, bring it back from here.','تُحفظ بياناتك في Google Drive الخاص بك.')+'</p>'+
+     (!cfg?'<p class="note" style="color:#a33">'+T('یہ سہولت ابھی چالو نہیں ہوئی۔','This feature is not switched on yet.','هذه الميزة غير مفعّلة بعد.')+'</p>':!pro?'<p class="note">'+T('یہ پرو ورژن کی سہولت ہے۔','This is a Pro feature.','ميزة احترافية.')+'</p>':
+     '<p class="note" id="gdLast">'+(lt?T('آخری بیک اپ: ','Last backup: ','آخر نسخة: ')+new Date(lt).toLocaleString():T('ابھی کوئی بیک اپ نہیں بنا۔','No backup made yet.','لا توجد نسخة بعد.'))+'</p>'+
+     '<div class="btns"><button type="button" id="gdSave">'+T('ابھی Drive پر بیک اپ کریں','Back up to Drive now','نسخ إلى Drive الآن')+'</button><button type="button" class="alt" id="gdLoad">'+T('Drive سے واپس لائیں','Bring back from Drive','استرجاع من Drive')+'</button></div><p class="note" id="gdMsg"></p>');
+    var pc=$('proCard');if(pc&&pc.parentNode)pc.parentNode.insertBefore(c,pc.nextSibling);else host.appendChild(c);
+    if(!cfg||!pro)return;
+    $('gdSave').onclick=function(){$('gdMsg').textContent=T('بیک اپ ہو رہا ہے…','Backing up…','جارٍ النسخ…');gdSave().then(function(){$('gdMsg').textContent=T('✅ Google Drive پر بیک اپ ہو گیا۔','✅ Backed up to Google Drive.','✅ تم النسخ.');$('gdLast').textContent=T('آخری بیک اپ: ','Last backup: ','آخر نسخة: ')+new Date().toLocaleString()}).catch(function(e){$('gdMsg').textContent='❌ '+gdErr(e)})};
+    var arm=false;$('gdLoad').onclick=function(){if(!arm){arm=true;$('gdLoad').textContent=T('موجودہ ڈیٹا بدل جائے گا — دوبارہ دبائیں','This replaces current data — tap again','سيستبدل البيانات — اضغط مجددًا');setTimeout(function(){arm=false;if($('gdLoad'))$('gdLoad').textContent=T('Drive سے واپس لائیں','Bring back from Drive','استرجاع من Drive')},4000);return}
+      $('gdMsg').textContent=T('Drive سے لا رہا ہے…','Bringing back…','جارٍ الاسترجاع…');gdRestore().then(function(d){if(!d||!d.keys)throw{code:'gd_none'};Object.keys(d.keys).forEach(function(k){try{localStorage.setItem(k,d.keys[k])}catch(x){}});$('gdMsg').textContent=T('✅ ڈیٹا واپس آ گیا — صفحہ دوبارہ کھل رہا ہے…','✅ Data restored — reloading…','✅ تم الاسترجاع…');setTimeout(function(){location.reload()},700)}).catch(function(e){$('gdMsg').textContent='❌ '+gdErr(e)})}}
+  /* daily reminder (a browser does not allow Google sign-in without a tap, so we remind instead of doing it silently) */
+  function gdRemind(){if(!gdCfg()||window.TC_PRO!==true)return;if(Date.now()-gdLast()<864e5)return;if($('tcGdR')||!document.body)return;var d=document.createElement('div');d.className='tcToast';d.id='tcGdR';d.style.bottom='84px';
+    d.innerHTML='<span>☁️ '+T('آج کا Google Drive بیک اپ کر لیں؟','Back up to Google Drive today?','نسخ احتياطي اليوم؟')+'</span><button type="button">'+T('ابھی کریں','Do it now','الآن')+'</button><button type="button" class="x">✕</button>';
+    d.querySelector('button').onclick=function(){d.querySelector('span').textContent=T('بیک اپ ہو رہا ہے…','Backing up…','جارٍ النسخ…');gdSave().then(function(){d.querySelector('span').textContent=T('✅ بیک اپ ہو گیا','✅ Backed up','✅ تم');setTimeout(function(){d.remove()},2500);gdCard()}).catch(function(e){d.querySelector('span').textContent='❌ '+gdErr(e)})};
+    d.querySelector('.x').onclick=function(){try{localStorage.setItem('tc-gd-last',String(Date.now()-864e5+6*36e5))}catch(x){}d.remove()};document.body.appendChild(d)}
+  build();gdCard();setTimeout(gdRemind,6000);
+  addEventListener('tc-pro',function(){build.proUI&&build.proUI();gdCard()});
+  addEventListener('zh-change',function(){setTimeout(function(){build();gdCard()},0)});
 })();
