@@ -132,6 +132,8 @@ function zhAiErr(e){var c=(e&&e.code)||(e&&e.message==='empty'?'empty':''),m={de
  nokey:L('AI کی چابی نہیں لگی۔ ڈیش بورڈ › بیک اپ اور حفاظت › AI کی ترتیبات میں اپنی Gemini، Claude یا ChatGPT کی چابی لگائیں۔','No AI key set. Add your Gemini, Claude or ChatGPT key in Backup & settings › AI settings.','لا يوجد مفتاح AI.'),
  pro:L('AI سے پڑھوانا پرو ورژن میں ہے۔ «پرو ورژن لیں» دبا کر سالانہ پرو لیں۔','Reading with AI is a Pro feature.','القراءة بالذكاء الاصطناعي ميزة احترافية.'),
  captured:L('پرامپٹ تیار ہو گیا۔','Prompt ready.','الموجه جاهز.'),
+ local_off:L('لیپ ٹاپ والا AI (Ollama) نہیں ملا۔ Ollama چلائیں، یا AI کی ترتیبات میں دوسری چابی چنیں۔','Your laptop AI (Ollama) is not running.','الذكاء المحلي غير متاح.'),
+ cancelled:L('بھیجنا روک دیا گیا۔','Cancelled.','تم الإلغاء.'),
  novision:L('یہ AI تصویر نہیں پڑھتا۔ تصویر کے لیے Gemini، Claude یا ChatGPT چنیں۔','This AI cannot read pictures; pick Gemini, Claude or ChatGPT.','هذا النموذج لا يقرأ الصور.'),
  svc_off:L('ایڈمن کی AI سروس بند ہے یا اس کی مدت ختم ہو گئی۔ ایڈمن سے رابطہ کریں یا اپنی چابی لگائیں۔','The admin AI service is off or expired.','خدمة AI متوقفة.'),
  svc_limit:L('اس مہینے کی AI حد پوری ہو گئی۔','This month\'s AI limit is used up.','انتهى حد هذا الشهر.'),
