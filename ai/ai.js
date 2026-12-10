@@ -9,19 +9,28 @@ function st(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catc
 var PV={
  claude:{name:"Claude",vision:true,def:"claude-sonnet-5-5"},
  openai:{name:"ChatGPT",vision:true,def:"gpt-5-mini",url:"https://api.openai.com/v1/chat/completions"},
- openrouter:{name:"OpenRouter",vision:false,def:"openrouter/auto",url:"https://openrouter.ai/api/v1/chat/completions"},
- mistral:{name:"Mistral",vision:false,def:"mistral-small-latest",url:"https://api.mistral.ai/v1/chat/completions"},
- groq:{name:"Groq",vision:false,def:"llama-3.3-70b-versatile",url:"https://api.groq.com/openai/v1/chat/completions"},
- cerebras:{name:"Cerebras",vision:false,def:"llama-3.3-70b",url:"https://api.cerebras.ai/v1/chat/completions"},
+ openrouter:{name:"OpenRouter",vision:true,def:"openrouter/free",max:8000,url:"https://openrouter.ai/api/v1/chat/completions"},
+ mistral:{name:"Mistral",vision:false,def:"mistral-small-latest",pref:["mistral-small-latest","open-mistral","mistral-small","ministral"],url:"https://api.mistral.ai/v1/chat/completions"},
+ groq:{name:"Groq",vision:false,def:"openai/gpt-oss-120b",pref:["openai/gpt-oss-120b","llama-3.3-70b","llama-4","qwen","gpt-oss","llama"],url:"https://api.groq.com/openai/v1/chat/completions"},
+ cerebras:{name:"Cerebras",vision:false,def:"llama-3.3-70b",pref:["gpt-oss-120b","llama-3.3-70b","qwen","llama"],url:"https://api.cerebras.ai/v1/chat/completions"},
+ github:{name:"ChatGPT (GitHub)",vision:true,def:"openai/gpt-4.1-mini",url:"https://models.github.ai/inference/chat/completions"},
+ sambanova:{name:"SambaNova",vision:false,def:"Meta-Llama-3.3-70B-Instruct",pref:["Llama-3.3-70B","Llama-4","gpt-oss","DeepSeek-V3","Qwen","Llama"],url:"https://api.sambanova.ai/v1/chat/completions"},
+ cohere:{name:"Cohere",vision:false,def:"command-a-03-2025",pref:["command-a","command-r-plus","command-r","command"],url:"https://api.cohere.ai/compatibility/v1/chat/completions"},
  deepseek:{name:"DeepSeek",vision:false,def:"deepseek-chat",url:"https://api.deepseek.com/chat/completions"},
  ollama:{name:"Ollama",vision:true,def:"qwen2.5vl:7b",local:true}};
-var ORDER=["gemini","claude","openai","openrouter","mistral","groq","cerebras","deepseek","ollama"];
+var ORDER=["gemini","claude","openai","github","groq","openrouter","mistral","cerebras","sambanova","cohere","deepseek","ollama"];
 function key(p){return g("tc-"+p+"-key").trim()}
-function model(p){return g("tc-"+p+"-model").trim()||PV[p].def}
+var OLD={openrouter:/^openrouter\/auto$/,groq:/^llama-3\.3-70b-versatile$/};
+function model(p){var m=g("tc-"+p+"-model").trim();if(m&&OLD[p]&&OLD[p].test(m)){st("tc-"+p+"-model","");m=""}return m||g("tc-"+p+"-automodel")||PV[p].def}
+/* keys pasted into the wrong box are moved to the right AI by how they start */
+var KS=[[/^(ghp_|github_pat_)/,"github"],[/^gsk_/,"groq"],[/^sk-or-/,"openrouter"],[/^sk-ant-/,"claude"],[/^csk-/,"cerebras"]];
+function fixKeys(){Object.keys(OLD).forEach(function(p){if(OLD[p].test(g("tc-"+p+"-model").trim()))st("tc-"+p+"-model","")});ORDER.forEach(function(p){if(p==="gemini"||p==="ollama")return;var k=g("tc-"+p+"-key").trim();if(!k)return;for(var i=0;i<KS.length;i++){var r=KS[i];if(r[0].test(k)&&r[1]!==p){if(!g("tc-"+r[1]+"-key").trim())st("tc-"+r[1]+"-key",k);st("tc-"+p+"-key","");return}}
+ if(p==="claude"&&!/^sk-ant-/.test(k)){st("tc-claude-key","")}})}
+
 function has(p){return p==="gemini"?!!A.key():!!key(p)}
 function b64(f){return new Promise(function(r,j){var n=new FileReader;n.onload=function(){r(String(n.result))};n.onerror=j;n.readAsDataURL(f)})}
 function txtOf(t){return typeof t==="string"?t:Array.isArray(t)?t.map(function(x){return x.content}).join("\n\n"):String(t)}
-async function call(p,t,e){e=e||{};var P=PV[p];if(!P.local&&!navigator.onLine)throw{code:"offline"};var k=key(p);if(!k)throw{code:"nokey",message:P.name};
+async function call(p,t,e,again){e=e||{};var P=PV[p];if(!P.local&&!navigator.onLine)throw{code:"offline"};var k=key(p);if(!k)throw{code:"nokey",message:P.name};
  var imgs=e.images?(e.images instanceof Blob?[e.images]:Array.from(e.images)).slice(0,10):[];
  if(imgs.length&&!P.vision)throw{code:"novision",message:P.name};
  var urls=[];for(var f of imgs)urls.push(await b64(f));
@@ -32,15 +41,20 @@ async function call(p,t,e){e=e||{};var P=PV[p];if(!P.local&&!navigator.onLine)th
  else{url=P.local?k.replace(/\/+$/,"")+"/v1/chat/completions":P.url;hd={"content-type":"application/json"};if(!P.local)hd.Authorization="Bearer "+k;
   if(p==="openrouter"){hd["HTTP-Referer"]=location.origin;hd["X-Title"]="Travel Calculator"}
   var c2=urls.length?[{type:"text",text:txtOf(t)}].concat(urls.map(function(u){return{type:"image_url",image_url:{url:u}}})):txtOf(t);
-  body={model:model(p),messages:[{role:"user",content:c2}]}}
+  body={model:model(p),messages:[{role:"user",content:c2}]};if(P.max)body.max_tokens=P.max}
  try{o=await fetch(url,{method:"POST",headers:hd,body:JSON.stringify(body),signal:ctl.signal});r=await o.json().catch(function(){return{}})}
  catch(x){clearTimeout(tm);throw ctl.signal.aborted?{code:"timeout",message:P.name}:{code:P.local?"local_off":"upstream_error",message:P.name+": "+String(x&&x.message||x)}}
  clearTimeout(tm);
- if(!o.ok){var m=(r.error&&(r.error.message||r.error))||("HTTP "+o.status);m=P.name+": "+(typeof m==="string"?m:JSON.stringify(m));throw o.status===401||o.status===403?{code:"badkey",message:m}:(o.status===429||o.status===529||o.status===503)?{code:"busy",message:m}:{code:"upstream_error",message:m}}
+ if(!o.ok){var m=(r.error&&(r.error.message||r.error))||r.message||r.detail||("HTTP "+o.status);m=P.name+": "+(typeof m==="string"?m:JSON.stringify(m));
+  if(!again&&P.url&&!P.local&&(o.status===404||/model.{0,80}(does not exist|not found|not exist|decommission|deprecated|no longer|not supported|invalid|unknown)|no such model|model_not_found/i.test(m))){var nm=await autoModel(p,k,body.model);if(nm&&nm!==body.model){st("tc-"+p+"-automodel",nm);return call(p,t,e,!0)}}
+  if(o.status===402)throw{code:"payment",message:m};throw o.status===401||o.status===403?{code:"badkey",message:m}:(o.status===429||o.status===529||o.status===503)?{code:"busy",message:m}:{code:"upstream_error",message:m}}
  var out=p==="claude"?(r.content||[]).filter(function(x){return x.type==="text"}).map(function(x){return x.text}).join(""):((((r.choices||[])[0]||{}).message||{}).content||"");
  if(Array.isArray(out))out=out.map(function(x){return x.text||""}).join("");
  out=String(out||"").trim();if(!out)throw{code:"empty_completion",message:P.name};
  return{text:out,truncated:p==="claude"?r.stop_reason==="max_tokens":(((r.choices||[])[0]||{}).finish_reason==="length"),by:P.name}}
+/* when a model is removed, ask the AI for its current list and pick a good one */
+async function autoModel(p,k,bad){var P=PV[p];try{var u=P.url.replace(/chat\/completions$/,"models"),o=await fetch(u,{headers:{Authorization:"Bearer "+k}}),j=await o.json();var ids=(j.data||j.models||[]).map(function(x){return x.id||x.name}).filter(function(x){return x&&x!==bad&&!/whisper|tts|embed|guard|rerank|audio|image|vision-only|moderation|ocr|transcri|speech|prompt-guard/i.test(x)});
+ var pf=P.pref||[];for(var i=0;i<pf.length;i++){var lc=pf[i].toLowerCase();var f=ids.filter(function(x){return x.toLowerCase().indexOf(lc)>=0})[0];if(f)return f}return ids[0]||""}catch(x){return""}}
 function pj(t){t=String(t).trim();try{return JSON.parse(t)}catch(x){}var m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)try{return JSON.parse(m[1])}catch(x){}
  var a=Math.min.apply(null,["{","["].map(function(c){var i=t.indexOf(c);return i<0?1e9:i})),b=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));if(a<1e9&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch(x){}throw{code:"invalid_json",message:"JSON"}}
 function avail(vision){return ORDER.filter(function(p){return has(p)&&(!vision||p==="gemini"||PV[p].vision)})}
@@ -54,7 +68,7 @@ function cput(k,t){if(!t||t.length>60000)return;try{var c=JSON.parse(g("tc-aicac
 /* --- personal data warning before text goes to an AI --- */
 var SENS=/\b\d{5}-?\d{7}-?\d\b|\b[A-Z]{2}\d{7}\b|passport\s*(no|number|#)/i;
 var TXT="\n\nIMPORTANT: there is NO picture this time. The user pasted the brochure / voucher as TEXT below. Read every detail from this text instead of an image and answer in exactly the same JSON format as asked above.\n<<<TEXT\n";
-var SOFT={busy:1,rate_limited:1,badkey:1,upstream_error:1,timeout:1,empty_completion:1,local_off:1,nokey:1,novision:1,invalid_json:1};
+var SOFT={payment:1,busy:1,rate_limited:1,badkey:1,upstream_error:1,timeout:1,empty_completion:1,local_off:1,nokey:1,novision:1,invalid_json:1};
 var orig=A.sample;
 async function one(p,t,e,asJson){if(p==="gemini"){var r0=await orig(t,Object.assign({},e,{only:"gemini"}));return{r:asJson?pj(r0.text):r0,text:r0.text}}
  var r=await call(p,t,e);return{r:asJson?pj(r.text):r,text:r.text}}
@@ -220,7 +234,8 @@ function bigger(b){return new Promise(function(res){try{var u=URL.createObjectUR
 async function ocr(blobs,onp){await loadTs();if(!tw){tw=await window.Tesseract.createWorker("eng",1,{logger:function(m){if(onp&&m&&m.status)onp(m.status,m.progress)}});try{await tw.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"})}catch(x){}}
  var out=[];for(var b of blobs){var r=await tw.recognize(await bigger(b));out.push(r.data.text||"")}return out.join("\n\n")}
 
-A.ext={PV:PV,ORDER:ORDER,key:key,has:has,setKey:function(p,v){st("tc-"+p+"-key",v)},model:function(p){return g("tc-"+p+"-model")},setModel:function(p,v){st("tc-"+p+"-model",v)},
+fixKeys();
+A.ext={fixKeys:fixKeys,PV:PV,ORDER:ORDER,key:key,has:has,setKey:function(p,v){st("tc-"+p+"-key",v)},model:function(p){return g("tc-"+p+"-model")},setModel:function(p,v){st("tc-"+p+"-model",v)},
  test:function(p){return p==="gemini"?orig("Reply with the single word: OK",{only:"gemini"}):call(p,"Reply with the single word: OK")},avail:avail,pick:pick,setPick:function(v){st("tc-ai-pick",v)},isPro:isPro,
  readRates:readRates,readBrochure:readBrochure,goodRates:goodRates,goodBro:goodBro,ocr:ocr,lex:{user:userLex,set:function(a){st("tc-lex",JSON.stringify(a||[]))},all:lexAll,cityOf:cityOf,learn:learn},
  clearCache:function(){st("tc-aicache","")}};
