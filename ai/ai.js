@@ -72,8 +72,10 @@ var SENS=/\b\d{5}-?\d{7}-?\d\b|\b[A-Z]{2}\d{7}\b|passport\s*(no|number|#)/i;
 var TXT="\n\nIMPORTANT: there is NO picture this time. The user pasted the brochure / voucher as TEXT below. Read every detail from this text instead of an image and answer in exactly the same JSON format as asked above.\n<<<TEXT\n";
 var SOFT={exe_only:1,payment:1,busy:1,rate_limited:1,badkey:1,upstream_error:1,timeout:1,empty_completion:1,local_off:1,nokey:1,novision:1,invalid_json:1};
 var orig=A.sample;
-async function one(p,t,e,asJson){if(p==="gemini"){var r0=await orig(t,Object.assign({},e,{only:"gemini"}));return{r:asJson?pj(r0.text):r0,text:r0.text}}
- var r=await call(p,t,e);return{r:asJson?pj(r.text):r,text:r.text}}
+function useDay(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function countUse(p){try{var k="tc-use",o=JSON.parse(g(k)||"{}");if(o.d!==useDay())o={d:useDay(),n:{}};o.n[p]=(o.n[p]||0)+1;st(k,JSON.stringify(o))}catch(x){}}
+async function one(p,t,e,asJson){if(p==="gemini"){var r0=await orig(t,Object.assign({},e,{only:"gemini"}));countUse(p);return{r:asJson?pj(r0.text):r0,text:r0.text}}
+ var r=await call(p,t,e);countUse(p);return{r:asJson?pj(r.text):r,text:r.text}}
 async function run(t,e,asJson){e=e||{};
  if(window.__aiJSON!=null){var j=window.__aiJSON;learn(typeof j==="string"?j:JSON.stringify(j));return asJson?pj(j):{text:typeof j==="string"?j:JSON.stringify(j),by:"paste"}}
  if(window.__aiCapture){window.__aiCaptured=txtOf(t);throw{code:"captured"}}
@@ -237,7 +239,7 @@ async function ocr(blobs,onp){await loadTs();if(!tw){tw=await window.Tesseract.c
  var out=[];for(var b of blobs){var r=await tw.recognize(await bigger(b));out.push(r.data.text||"")}return out.join("\n\n")}
 
 fixKeys();
-A.ext={okHere:okHere,isExe:ISEXE,fixKeys:fixKeys,PV:PV,ORDER:ORDER,key:key,has:has,setKey:function(p,v){st("tc-"+p+"-key",v)},model:function(p){return g("tc-"+p+"-model")},setModel:function(p,v){st("tc-"+p+"-model",v)},
+A.ext={usage:function(){try{var o=JSON.parse(g("tc-use")||"{}");return o.d===useDay()?o.n:{}}catch(x){return{}}},okHere:okHere,isExe:ISEXE,fixKeys:fixKeys,PV:PV,ORDER:ORDER,key:key,has:has,setKey:function(p,v){st("tc-"+p+"-key",v)},model:function(p){return g("tc-"+p+"-model")},setModel:function(p,v){st("tc-"+p+"-model",v)},
  test:function(p){return p==="gemini"?orig("Reply with the single word: OK",{only:"gemini"}):call(p,"Reply with the single word: OK")},avail:avail,pick:pick,setPick:function(v){st("tc-ai-pick",v)},isPro:isPro,
  readRates:readRates,readBrochure:readBrochure,goodRates:goodRates,goodBro:goodBro,ocr:ocr,lex:{user:userLex,set:function(a){st("tc-lex",JSON.stringify(a||[]))},all:lexAll,cityOf:cityOf,learn:learn},
  clearCache:function(){st("tc-aicache","")}};
@@ -323,6 +325,120 @@ function textBox(){var b=$("readBtn")||$("aiGo");if(!b)return;var ex=$("tcTxt");
  $("tcTxtJsGo").onclick=async function(){var j=cleanJS($("tcTxtJs").value);if(!/[{[]/.test(j)){M(T("پہلے باہر والے AI کا جواب (JSON) پیسٹ کریں۔","Paste the outside AI's answer (JSON) first.","الصق جواب الذكاء الخارجي أولاً."),1);return}
   M(T("بھر رہا ہے…","Filling…","جارٍ التعبئة…"));await viaPage(function(){window.__aiJSON=j},function(){window.__aiJSON=null});done()};
  picker()}
+
+/* ================= PLUS (Dec 2026): PIN lock, passport reader, change log, AI use, status-size brochure ================= */
+function escP(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function XT(){return window.APP_AI&&window.APP_AI.ext||{}}
+function sha(t){try{return crypto.subtle.digest("SHA-256",new TextEncoder().encode("tc-pin|"+t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}catch(x){return Promise.resolve("p"+t)}}
+function lsG(k){try{return localStorage.getItem(k)||""}catch(x){return""}}
+function lsS(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(x){}}
+function ssG(k){try{return sessionStorage.getItem(k)||""}catch(x){return""}}
+function ssS(k,v){try{sessionStorage.setItem(k,v)}catch(x){}}
+
+/* --- PIN lock: asks for the PIN once each time the app is opened --- */
+function pinLock(){if(!lsG("tc-pin")||ssG("tc-unl")==="1"||$("tcPin"))return;css();var o=document.createElement("div");o.id="tcPin";o.className="tcOb";o.style.background="#0B2A5B";o.style.zIndex="99999";o.setAttribute("translate","no");
+ o.innerHTML='<div class="bx" style="max-width:340px;text-align:center"><h2>🔒 '+T("ایپ لاک ہے","App is locked","التطبيق مقفل")+'</h2><p>'+T("اپنا PIN لکھیں","Enter your PIN","أدخل الرقم السري")+'</p><input id="tcPinI" type="password" inputmode="numeric" autocomplete="off" maxlength="8" style="font-size:28px;text-align:center;letter-spacing:8px;width:100%;padding:10px;border:2px solid #C9A23F;border-radius:12px;box-sizing:border-box" dir="ltr"><p id="tcPinM" style="color:#c0392b;min-height:1.5em;margin:8px 0"></p><button type="button" id="tcPinB" style="width:100%">'+T("کھولیں","Open","فتح")+'</button><p style="margin-top:14px"><a href="#" id="tcPinF" style="font-size:13px;color:#666">'+T("PIN بھول گئے؟","Forgot PIN?","نسيت الرقم؟")+'</a></p></div>';
+ document.body.appendChild(o);var i=$("tcPinI");setTimeout(function(){i.focus()},100);var bad=0;
+ function go(){sha(i.value).then(function(h){if(h===lsG("tc-pin")){ssS("tc-unl","1");o.remove();setTimeout(onboard,500)}else{bad++;i.value="";$("tcPinM").style.color="#c0392b";$("tcPinM").textContent=T("غلط PIN","Wrong PIN","رقم خاطئ");if(bad>2){$("tcPinB").disabled=true;setTimeout(function(){$("tcPinB").disabled=false},bad*3000)}}})}
+ $("tcPinB").onclick=go;i.onkeydown=function(e){if(e.key==="Enter")go()};
+ var arm=0;$("tcPinF").onclick=function(e){e.preventDefault();arm++;if(arm===1){$("tcPinM").style.color="#555";$("tcPinM").textContent=T("PIN ہٹانے کے لیے دوبارہ دبائیں۔ آپ کا ڈیٹا محفوظ رہے گا، صرف PIN ہٹے گا اور یہ تبدیلیوں کے ریکارڈ میں لکھا جائے گا۔","Tap again to remove the PIN. Your data stays; only the PIN is removed, and this is written in the change record.","اضغط مجددًا لإزالة الرقم.");return}
+  lsS("tc-pin","");logAdd("PIN","removed (forgot)");ssS("tc-unl","1");o.remove()}}
+function pinCard(){var host=$("t-bk");if(!host||$("tcPinCard"))return;var c=document.createElement("div");c.className="card";c.id="tcPinCard";c.style.marginBottom="16px";host.appendChild(c);drawPin()}
+function drawPin(){var c=$("tcPinCard");if(!c)return;var on=!!lsG("tc-pin");
+ c.innerHTML='<h3>🔒 '+T("ایپ کا PIN لاک","App PIN lock","قفل التطبيق")+'</h3><p class="note" style="margin-top:0">'+T("ایپ کھولنے پر PIN پوچھا جائے گا، تاکہ موبائل کسی اور کے ہاتھ میں ہو تو آپ کے کلائنٹ اور حساب نظر نہ آئیں۔","The app asks for a PIN when it opens, so others cannot see your clients and accounts.","يطلب رقمًا سريًا عند الفتح.")+'</p>'+
+ '<div class="f"><div><label for="pinA">'+(on?T("نیا PIN (4 سے 8 ہندسے)","New PIN (4–8 digits)","رقم جديد (4–8)"):T("PIN (4 سے 8 ہندسے)","PIN (4–8 digits)","الرقم (4–8)"))+'</label><input id="pinA" type="password" inputmode="numeric" maxlength="8" dir="ltr"></div><div><label for="pinB2">'+T("دوبارہ لکھیں","Repeat","أعد الكتابة")+'</label><input id="pinB2" type="password" inputmode="numeric" maxlength="8" dir="ltr"></div></div>'+
+ '<div class="btns"><button type="button" id="pinSet">'+(on?T("PIN بدلیں","Change PIN","تغيير"):T("PIN لگائیں","Set PIN","حفظ"))+'</button>'+(on?'<button type="button" class="alt" id="pinOff">'+T("PIN ہٹا دیں","Remove PIN","إزالة")+'</button>':'')+'</div><p class="note" id="pinMsg">'+(on?"✅ "+T("PIN لگا ہوا ہے۔","PIN is on.","الرقم مفعّل."):"")+'</p>';
+ $("pinSet").onclick=function(){var a=$("pinA").value,b=$("pinB2").value;if(!/^\d{4,8}$/.test(a)){$("pinMsg").textContent=T("PIN صرف 4 سے 8 ہندسوں کا ہو۔","PIN must be 4–8 digits.","4–8 أرقام.");return}if(a!==b){$("pinMsg").textContent=T("دونوں خانے ایک جیسے نہیں۔","The two boxes differ.","غير متطابق.");return}
+  sha(a).then(function(h){lsS("tc-pin",h);ssS("tc-unl","1");logAdd("PIN",on?"changed":"set");drawPin();$("pinMsg").textContent="✅ "+T("PIN لگ گیا۔ اگلی بار ایپ کھولنے پر پوچھا جائے گا۔","PIN set. It will be asked the next time the app opens.","تم الحفظ.")})};
+ if(on)$("pinOff").onclick=function(){lsS("tc-pin","");logAdd("PIN","removed");drawPin()}}
+
+/* --- change record: which kind of record was changed and when (on this device, last 300) --- */
+var LOGN={hhReceipts:["رسیدیں","Receipts","الإيصالات"],hhCRM2:["CRM انکوائری","CRM enquiries","الاستفسارات"],hhCRM:["CRM","CRM","CRM"],hhLedger:["حسابات","Accounts","الحسابات"],hhQuotes:["کوٹیشنیں","Quotations","العروض"],hhRates:["ریٹ کارڈ","Rate Card","الأسعار"],hhLists:["ہوٹل لسٹیں","Hotel lists","قوائم الفنادق"],hhHotelLib:["ہوٹل لائبریری","Hotel library","مكتبة الفنادق"],hhAgents:["ایجنٹ","Agents","الوكلاء"],hhCo:["کمپنی","Company","الشركة"],"hh-brochure-v2":["بروشر","Brochure","البروشور"],hhVault:["والٹ","Vault","الخزنة"],hhOpening:["ابتدائی بیلنس","Opening balance","الرصيد الافتتاحي"],PIN:["PIN لاک","PIN lock","قفل"]};
+var rawSet=Storage.prototype.__tcSet||Storage.prototype.setItem;
+function logGet(){try{return JSON.parse(lsG("tc-log")||"[]")}catch(x){return[]}}
+function logAdd(k,what){var a=logGet(),now=Date.now(),last=a[a.length-1];if(last&&last.k===k&&last.w===(what||"")&&now-last.t<6e4){last.t=now;last.c=(last.c||1)+1}else a.push({t:now,k:k,w:what||"",c:1});if(a.length>300)a=a.slice(-300);try{rawSet.call(localStorage,"tc-log",JSON.stringify(a))}catch(x){}}
+(function(){try{if(Storage.prototype.__tcSet)return;var o=Storage.prototype.setItem,r=Storage.prototype.removeItem,gI=Storage.prototype.getItem;Storage.prototype.__tcSet=o;
+ Storage.prototype.setItem=function(k,v){var watch=this===window.localStorage&&LOGN[k],old=null;if(watch){try{old=gI.call(this,k)}catch(x){}}o.call(this,k,v);if(watch&&old!==String(v)){try{logAdd(k,old==null?"new":"edit")}catch(x){}}};
+ Storage.prototype.removeItem=function(k){r.call(this,k);if(this===window.localStorage&&LOGN[k]){try{logAdd(k,"delete")}catch(x){}}}}catch(x){}})();
+function logCard(){var host=$("t-bk");if(!host||$("tcLogCard"))return;var c=document.createElement("div");c.className="card";c.id="tcLogCard";c.style.marginBottom="16px";host.appendChild(c);drawLog()}
+function drawLog(){var c=$("tcLogCard");if(!c)return;var a=logGet().slice(-40).reverse(),W={"new":T("نیا","new","جديد"),edit:T("تبدیلی","changed","تعديل"),"delete":T("حذف","deleted","حذف"),set:T("لگایا","set","تفعيل"),changed:T("بدلا","changed","تغيير"),removed:T("ہٹایا","removed","إزالة"),"removed (forgot)":T("ہٹایا (بھول گئے)","removed (forgot)","إزالة")};
+ c.innerHTML='<h3>📝 '+T("تبدیلیوں کا ریکارڈ","Change record","سجل التغييرات")+'</h3><p class="note" style="margin-top:0">'+T("اس ڈیوائس پر کب کیا بدلا گیا (آخری 40)۔","What was changed on this device and when (last 40).","آخر 40 تغييرًا.")+'</p>'+
+ (a.length?'<div style="max-height:260px;overflow:auto"><table><tbody>'+a.map(function(x){var n=LOGN[x.k]?T(LOGN[x.k][0],LOGN[x.k][1],LOGN[x.k][2]):x.k;return'<tr><td class="n" style="white-space:nowrap" dir="ltr">'+escP(new Date(x.t).toLocaleString())+'</td><td>'+escP(n)+'</td><td>'+escP(W[x.w]||x.w)+(x.c>1?' ×'+x.c:'')+'</td></tr>'}).join("")+'</tbody></table></div>':'<p class="note">'+T("ابھی کوئی تبدیلی نہیں۔","Nothing yet.","لا شيء بعد.")+'</p>')+
+ '<div class="btns"><button type="button" class="alt" id="logRf">'+T("تازہ کریں","Refresh","تحديث")+'</button></div>';$("logRf").onclick=drawLog}
+
+/* --- AI use today (backup page) --- */
+function useCard(){var host=$("t-bk"),X=XT();if(!host||!X.usage)return;var c=$("tcUseCard");if(!c){c=document.createElement("div");c.className="card";c.id="tcUseCard";c.style.marginBottom="16px";host.appendChild(c)}
+ var n=X.usage(),k=Object.keys(n),tot=k.reduce(function(s,p){return s+n[p]},0),sig=JSON.stringify(n)+LG();if(c.dataset.sig===sig)return;c.dataset.sig=sig;
+ c.innerHTML='<h3>📊 '+T("آج AI کا استعمال","AI use today","استخدام الذكاء اليوم")+'</h3>'+(tot?'<p>'+k.map(function(p){return'<b>'+escP((X.PV[p]&&X.PV[p].name)||p)+'</b>: '+n[p]}).join(" &nbsp;•&nbsp; ")+'</p><p class="note">'+T("کل ","Total ","المجموع ")+tot+T(" بار۔ مفت چابیوں کی روزانہ حد ہوتی ہے؛ ایک کی حد ختم ہو تو ایپ خود اگلے AI پر چلی جاتی ہے۔"," times. Free keys have a daily limit; when one runs out the app moves to the next AI by itself."," مرة.")+'</p>':'<p class="note">'+T("آج ابھی AI استعمال نہیں ہوا۔","No AI used yet today.","لم يُستخدم اليوم.")+'</p>')}
+
+/* --- passport reader: reads the two machine lines (MRZ) at the bottom of the photo page, offline --- */
+function mrzFix(s,num){return num?s.replace(/[OQD]/g,"0").replace(/[IL]/g,"1").replace(/Z/g,"2").replace(/S/g,"5").replace(/B/g,"8").replace(/G/g,"6"):s}
+function mrzCk(v){var w=[7,3,1],t=0;for(var i=0;i<v.length;i++){var c=v[i],x=c==="<"?0:/\d/.test(c)?+c:c.charCodeAt(0)-55;t+=x*w[i%3]}return t%10}
+function mrzDate(d,future){var y=+d.slice(0,2),m=+d.slice(2,4),dd=+d.slice(4,6);if(!m||m>12||!dd||dd>31)return null;var cy=new Date().getFullYear()%100;var Y=future?2000+y:(y>cy?1900+y:2000+y);return new Date(Y,m-1,dd)}
+function readMRZ(text){var L=String(text||"").toUpperCase().replace(/[«‹]/g,"<<").replace(/[ \t]/g,"").split(/\n+/).map(function(x){return x.replace(/[^A-Z0-9<]/g,"")}).filter(function(x){return x.length>=25});
+ var r={};
+ function line1(l){var m=/^P[A-Z<]([A-Z<]{3})(.+)$/.exec(l);if(!m)return;var p=m[2].split("<<").filter(Boolean);r.sur=(p[0]||"").replace(/</g," ").trim();r.given=(p[1]||"").replace(/</g," ").trim();r.name=(r.given+" "+r.sur).trim();if(!r.nat)r.nat=m[1].replace(/</g,"")}
+ for(var i=0;i<L.length;i++){var l=L[i];
+  var m=/([A-Z0-9<]{9})([0-9OILZSBGQD<])([A-Z<]{3})([0-9OILZSBGQD]{6})([0-9OILZSBGQD<])([MFX<])([0-9OILZSBGQD]{6})([0-9OILZSBGQD<])/.exec(l);
+  if(m&&!r.no&&!/^P[A-Z<][A-Z<]{3}[A-Z]+<</.test(l)){r.no=m[1].replace(/<+$/,"");r.nat=m[3].replace(/</g,"");var db=mrzFix(m[4],1),ex=mrzFix(m[7],1);r.dob=mrzDate(db,0);r.exp=mrzDate(ex,1);r.sex=m[6].replace("<","");
+   r.ok=mrzCk(m[1])===+mrzFix(m[2],1)&&mrzCk(db)===+mrzFix(m[5],1)&&mrzCk(ex)===+mrzFix(m[8],1)}
+  if(!r.name&&/^P[A-Z<]/.test(l)&&l.indexOf("<<")>0)line1(l)}
+ return r.no?r:null}
+function fmtD(d){return d?String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear():"—"}
+function ppTxt(){return"🛂 "+T("پاسپورٹ کی تصویر سے نام بھریں","Fill name from passport photo","املأ من صورة الجواز")}
+function ppBtn(where){if(!where||where.querySelector(".tcPPb"))return;var b=document.createElement("button");b.type="button";b.className="alt tcPPb";b.style.margin="6px 0";b.textContent=ppTxt();b.dataset.lg=LG();
+ var f=document.createElement("input");f.type="file";f.accept="image/*";f.style.display="none";b.onclick=function(){f.click()};f.onchange=function(){if(f.files&&f.files[0])ppRead(f.files[0]);f.value=""};where.appendChild(b);where.appendChild(f)}
+function ppRead(file){css();var o=document.createElement("div");o.className="tcOb";o.setAttribute("translate","no");o.innerHTML='<div class="bx"><h2>🛂 '+T("پاسپورٹ پڑھا جا رہا ہے…","Reading passport…","جارٍ قراءة الجواز…")+'</h2><p id="ppP">'+T("یہ اسی موبائل/کمپیوٹر میں پڑھا جاتا ہے، تصویر کہیں نہیں جاتی۔ پہلی بار ذرا دیر لگتی ہے۔","It is read on this device; the photo is not sent anywhere. The first time takes a little longer.","يُقرأ على الجهاز.")+'</p></div>';document.body.appendChild(o);
+ var X=XT();if(!X.ocr){ppShow(o,null);return}X.ocr([file],function(st,pg){var p=$("ppP");if(p&&pg)p.textContent=Math.round(pg*100)+"%"}).then(function(t){ppShow(o,readMRZ(t))}).catch(function(e){ppShow(o,null,e)})}
+function ppShow(o,r,e){var bx=o.querySelector(".bx");if(!r){bx.innerHTML='<h2>🛂 '+T("پاسپورٹ نہیں پڑھا جا سکا","Could not read the passport","تعذرت القراءة")+'</h2><p>'+T("پاسپورٹ کے تصویر والے صفحے کی صاف تصویر لیں — نیچے کی دو لمبی لائنیں (<<<< والی) پوری اور سیدھی نظر آئیں، روشنی اچھی ہو۔","Take a clear photo of the passport picture page — the two long lines at the bottom (with <<<<) must be fully visible and straight, in good light.","التقط صورة واضحة لصفحة الصورة.")+(e&&e.code==="ocr_load"?'<br>'+T("(پہلی بار پڑھنے کے لیے انٹرنیٹ چاہیے)","(the first time needs internet)",""):"")+'</p><div class="btns"><button type="button" class="alt" id="ppX">'+T("بند کریں","Close","إغلاق")+'</button></div>';$("ppX").onclick=function(){o.remove()};return}
+ var now=new Date(),six=new Date(now.getFullYear(),now.getMonth()+6,now.getDate()),warn="";
+ if(r.exp&&r.exp<now)warn='<p style="color:#fff;background:#c0392b;padding:8px;border-radius:8px">⛔ '+T("اس پاسپورٹ کی میعاد ختم ہو چکی ہے!","This passport has expired!","انتهت صلاحية الجواز!")+'</p>';
+ else if(r.exp&&r.exp<six)warn='<p style="background:#fde7c4;padding:8px;border-radius:8px">⚠️ '+T("میعاد 6 مہینے سے کم رہ گئی ہے — عموماً سفر کے لیے کم از کم 6 مہینے میعاد مانگی جاتی ہے، ویزا لگوانے سے پہلے چیک کر لیں۔","Less than 6 months validity left — travel usually needs at least 6 months; check before applying for the visa.","أقل من 6 أشهر صلاحية.")+'</p>';
+ var row=function(a,b){return'<tr><td style="color:#666">'+a+'</td><td dir="ltr"><b>'+escP(b||"—")+'</b></td></tr>'};
+ bx.innerHTML='<h2>🛂 '+T("پاسپورٹ کی تفصیل","Passport details","بيانات الجواز")+'</h2>'+warn+(r.ok?'':'<p class="note" style="color:#b9770e">'+T("کچھ ہندسے صاف نہیں پڑھے گئے — اصل پاسپورٹ سے ملا کر چیک کر لیں۔","Some characters were unclear — check against the real passport.","تحقق من الأرقام.")+'</p>')+
+  '<table><tbody>'+row(T("نام","Name","الاسم"),r.name)+row(T("پاسپورٹ نمبر","Passport no.","رقم الجواز"),r.no)+row(T("ملک","Nationality","الجنسية"),r.nat)+row(T("تاریخ پیدائش","Date of birth","تاريخ الميلاد"),fmtD(r.dob))+row(T("جنس","Sex","الجنس"),r.sex)+row(T("میعاد ختم","Expiry","انتهاء الصلاحية"),fmtD(r.exp))+'</tbody></table>'+
+  '<div class="btns"><button type="button" id="ppAdd">'+T("مسافروں میں شامل کریں","Add to passengers","أضف إلى المسافرين")+'</button><button type="button" class="alt" id="ppCp">'+T("کاپی کریں","Copy","نسخ")+'</button><button type="button" class="alt" id="ppX">'+T("بند کریں","Close","إغلاق")+'</button></div><p class="note" id="ppM"></p>';
+ var line=r.name+" - "+r.no;$("ppX").onclick=function(){o.remove()};
+ $("ppCp").onclick=function(){var t=r.name+"\nPassport: "+r.no+"\nNationality: "+r.nat+"\nDOB: "+fmtD(r.dob)+"\nExpiry: "+fmtD(r.exp);try{navigator.clipboard.writeText(t).then(function(){$("ppM").textContent="✅ "+T("کاپی ہو گیا","Copied","تم النسخ")})}catch(x){}};
+ var px=$("pax");if(!px)$("ppAdd").style.display="none";else $("ppAdd").onclick=function(){var v=px.value.replace(/\s+$/,"");if(r.no&&v.indexOf(r.no)>=0){$("ppM").textContent=T("یہ پاسپورٹ پہلے سے شامل ہے۔","Already added.","موجود مسبقًا.");return}px.value=(v?v+"\n":"")+line;px.dispatchEvent(new Event("input",{bubbles:true}));px.dispatchEvent(new Event("change",{bubbles:true}));$("ppM").textContent="✅ "+T("شامل ہو گیا: ","Added: ","تمت الإضافة: ")+line}}
+function ppPlace(){var px=$("pax");if(px&&px.parentNode)ppBtn(px.parentNode);var pl=$("paxList");if(pl&&pl.parentNode)ppBtn(pl.parentNode);[].slice.call(document.querySelectorAll(".tcPPb")).forEach(function(b){if(b.dataset.lg!==LG()){b.textContent=ppTxt();b.dataset.lg=LG()}})}
+
+/* --- brochure: one tap makes a tall copy for WhatsApp status / TikTok / reels (1080×1920) --- */
+function storyBtn(){var cv=$("cv"),sj=$("saveJpg");if(!cv||!sj||$("tcStory"))return;var b=document.createElement("button");b.type="button";b.className="ghost";b.id="tcStory";b.textContent="📱 "+T("اسٹیٹس / ٹک ٹاک سائز (لمبی تصویر)","Status / TikTok size (tall picture)","حجم الحالة / تيك توك");sj.parentNode.insertBefore(b,sj.nextSibling);
+ b.onclick=function(){b.disabled=true;setTimeout(function(){try{var W=1080,H=1920,k=document.createElement("canvas");k.width=W;k.height=H;var x=k.getContext("2d");
+  var s0=Math.max(W/cv.width,H/cv.height);x.fillStyle="#0B2A5B";x.fillRect(0,0,W,H);x.filter="blur(28px) brightness(.55)";x.drawImage(cv,(W-cv.width*s0)/2,(H-cv.height*s0)/2,cv.width*s0,cv.height*s0);x.filter="none";
+  var s1=Math.min((W-40)/cv.width,(H-40)/cv.height),w=cv.width*s1,h=cv.height*s1;x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=30;x.drawImage(cv,(W-w)/2,(H-h)/2,w,h);
+  k.toBlob(function(bl){b.disabled=false;if(!bl)return;var d=new Date(),n="Status-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+"-"+d.getHours()+d.getMinutes()+".jpg";
+   if(window.claude&&window.claude.use)window.claude.use("downloads").then(function(dl){if(dl)dl.save({filename:n,data:bl})})},"image/jpeg",0.9)}catch(e){b.disabled=false}},30)}}
+
+/* --- rate lists: compare two lists (what went up / down) and find which list is cheapest for each hotel --- */
+function rlAll(){var out=[];try{var cur=JSON.parse(lsG("hhRates")||"null");if(cur&&cur.rows&&cur.rows.length)out.push({id:"__cur__",n:T("ریٹ کارڈ (موجودہ)","Rate Card (current)","بطاقة الأسعار (الحالية)"),d:cur})}catch(x){}
+ try{var ls=JSON.parse(lsG("hhLists")||"{}");Object.keys(ls).forEach(function(k){if(ls[k]&&ls[k].rows&&ls[k].rows.length)out.push({id:k,n:k,d:ls[k]})})}catch(x){}return out}
+function rlKey(r){return String(r.name||"").toUpperCase().replace(/HOTEL|FUNDUQ|\(.*?\)/g,"").replace(/[^A-Z0-9؀-ۿ]+/g," ").trim()+"|"+(/MAKK|مکہ|مكة/i.test(r.city||"")?"mk":/MAD|مدینہ|المدينة/i.test(r.city||"")?"md":"")}
+function rlNum(x){var n=parseFloat(String(x==null?"":x).replace(/,/g,""));return isNaN(n)?null:n}
+var RLC=[["sharing",T("شیئرنگ","Sharing","مشاركة")],["quad",T("کواڈ","Quad","رباعي")],["triple",T("ٹرپل","Triple","ثلاثي")],["double",T("ڈبل","Double","ثنائي")]];
+function rlMap(d){var m={};(d.rows||[]).forEach(function(r){if(r&&r.name)m[rlKey(r)]=r});return m}
+function rlCard(){var host=$("t-lib");if(!host||$("tcRlCard"))return;var c=document.createElement("div");c.className="card";c.id="tcRlCard";c.style.margin="16px 0";host.appendChild(c);drawRl()}
+function drawRl(){var c=$("tcRlCard");if(!c)return;var L0=rlAll();RLC=[["sharing",T("شیئرنگ","Sharing","مشاركة")],["quad",T("کواڈ","Quad","رباعي")],["triple",T("ٹرپل","Triple","ثلاثي")],["double",T("ڈبل","Double","ثنائي")]];
+ var head='<h3>⚖️ '+T("ریٹ لسٹوں کا موازنہ","Compare rate lists","مقارنة قوائم الأسعار")+'</h3>';
+ if(L0.length<2){c.innerHTML=head+'<p class="note">'+T("موازنے کے لیے کم از کم دو ریٹ لسٹیں چاہییں — ریٹ کارڈ میں لسٹ پڑھوا کر نام سے محفوظ کریں، پھر نئی لسٹ پڑھوائیں۔","At least two rate lists are needed — read a list in the Rate Card and save it by name, then read the new one.","تحتاج قائمتين على الأقل.")+'</p>';return}
+ var opt=function(sel){return L0.map(function(x,i){return'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+escP(x.n)+'</option>'}).join("")};
+ c.innerHTML=head+'<p class="note" style="margin-top:0">'+T("پرانی اور نئی لسٹ چنیں — مہنگا ہوا تو سرخ، سستا ہوا تو سبز۔ یا دیکھیں کہ ہر ہوٹل کس لسٹ میں سب سے سستا ہے۔","Pick the old and new list — red means dearer, green cheaper. Or see which list is cheapest for each hotel.","اختر القائمتين.")+'</p>'+
+ '<div class="f"><div><label for="rlA">'+T("پرانی لسٹ","Old list","القائمة القديمة")+'</label><select id="rlA">'+opt(1)+'</select></div><div><label for="rlB">'+T("نئی لسٹ","New list","القائمة الجديدة")+'</label><select id="rlB">'+opt(0)+'</select></div></div>'+
+ '<div class="btns"><button type="button" id="rlGo">'+T("موازنہ کریں","Compare","قارن")+'</button><button type="button" class="alt" id="rlCh">'+T("ہر ہوٹل کی سب سے سستی لسٹ","Cheapest list for each hotel","الأرخص لكل فندق")+'</button></div><div id="rlOut" style="overflow:auto"></div>';
+ $("rlGo").onclick=function(){var A0=L0[+$("rlA").value],B0=L0[+$("rlB").value];if(A0===B0){$("rlOut").innerHTML='<p class="note">'+T("دو مختلف لسٹیں چنیں۔","Pick two different lists.","اختر قائمتين مختلفتين.")+'</p>';return}
+  var a=rlMap(A0.d),b=rlMap(B0.d),keys=Object.keys(b).concat(Object.keys(a).filter(function(k){return!b[k]})),up=0,dn=0,nw=0,gone=0;
+  var rows=keys.map(function(k){var o=a[k],n=b[k],nm=escP((n||o).name),cells;
+   if(!o){nw++;return'<tr><td><b>'+nm+'</b></td><td colspan="4" style="color:#2f6fd6">'+T("نیا ہوٹل","New hotel","فندق جديد")+'</td></tr>'}
+   if(!n){gone++;return'<tr><td><b>'+nm+'</b></td><td colspan="4" style="color:#8a8f9c">'+T("نئی لسٹ میں نہیں","Not in the new list","غير موجود")+'</td></tr>'}
+   var any=false;cells=RLC.map(function(cc){var x=rlNum(o[cc[0]]),y=rlNum(n[cc[0]]);if(x==null&&y==null)return'<td>—</td>';if(x==null||y==null||x===y)return'<td class="n">'+(y==null?"—":y)+'</td>';any=true;var d=y-x;if(d>0)up++;else dn++;return'<td class="n" style="color:'+(d>0?'#c0392b':'#1f9d55')+';font-weight:700">'+x+' → '+y+' ('+(d>0?'+':'')+d+')</td>'}).join("");
+   return any?'<tr><td><b>'+nm+'</b></td>'+cells+'</tr>':''}).filter(Boolean);
+  $("rlOut").innerHTML='<p>'+T("مہنگے: ","Dearer: ","أغلى: ")+'<b style="color:#c0392b">'+up+'</b> • '+T("سستے: ","Cheaper: ","أرخص: ")+'<b style="color:#1f9d55">'+dn+'</b> • '+T("نئے ہوٹل: ","New hotels: ","جديد: ")+'<b>'+nw+'</b> • '+T("نکل گئے: ","Dropped: ","محذوف: ")+'<b>'+gone+'</b></p>'+
+   (rows.length?'<table><thead><tr><th>'+T("ہوٹل","Hotel","الفندق")+'</th>'+RLC.map(function(cc){return'<th>'+cc[1]+'</th>'}).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>':'<p class="note">'+T("کوئی فرق نہیں۔","No differences.","لا فرق.")+'</p>')};
+ $("rlCh").onclick=function(){var best={};L0.forEach(function(x){(x.d.rows||[]).forEach(function(r){if(!r||!r.name||r.od)return;var k=rlKey(r),v=rlNum(r.sharing)||rlNum(r.quad)||rlNum(r.triple)||rlNum(r.double);if(v==null)return;var e=best[k]||(best[k]={n:r.name,c:r.city||"",all:[]});e.all.push({l:x.n,v:v})})});
+  var rows=Object.keys(best).map(function(k){return best[k]}).filter(function(e){return e.all.length>1}).map(function(e){e.all.sort(function(p,q){return p.v-q.v});var lo=e.all[0],hi=e.all[e.all.length-1];return'<tr><td><b>'+escP(e.n)+'</b></td><td>'+escP(lo.l)+'</td><td class="n" style="color:#1f9d55;font-weight:700">'+lo.v+'</td><td class="n">'+(hi.v-lo.v)+'</td></tr>'});
+  $("rlOut").innerHTML=rows.length?'<p class="note">'+T("جو ہوٹل ایک سے زیادہ لسٹوں میں ہیں (شیئرنگ کا ریٹ، یا جو پہلا ریٹ ملا):","Hotels found in more than one list (sharing rate, or the first rate given):","الفنادق في أكثر من قائمة:")+'</p><table><thead><tr><th>'+T("ہوٹل","Hotel","الفندق")+'</th><th>'+T("سب سے سستی لسٹ","Cheapest list","الأرخص")+'</th><th>'+T("ریٹ","Rate","السعر")+'</th><th>'+T("مہنگی سے فرق","Saving vs dearest","الفرق")+'</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>':'<p class="note">'+T("کوئی ہوٹل ایک سے زیادہ لسٹ میں نہیں ملا۔","No hotel appears in more than one list.","لا يوجد.")+'</p>'}}
+function plusTick(){pinCard();logCard();useCard();ppPlace();storyBtn();rlCard()}
 /* new version installed -> small message with a refresh button */
 window.TC_UPDATED=function(){if($("tcUpd"))return;css();var d=document.createElement("div");d.className="tcToast";d.id="tcUpd";d.innerHTML='<span>'+T("✨ ایپ کا نیا ورژن آ گیا ہے","✨ A new version of the app is ready","✨ نسخة جديدة جاهزة")+'</span><button type="button">'+T("تازہ کریں","Refresh","تحديث")+'</button><button type="button" class="x">✕</button>';
  d.querySelector("button").onclick=function(){location.reload()};d.querySelector(".x").onclick=function(){d.remove()};document.body.appendChild(d)};
@@ -343,5 +459,6 @@ function onboard(){if(!$("t-bk"))return;var seen="";try{seen=localStorage.getIte
  function draw(){o.innerHTML='<div class="bx"><h2>'+S[i][0]+'</h2><p>'+S[i][1]+'</p><div class="dots">'+S.map(function(_,k){return'<i class="'+(k===i?"on":"")+'"></i>'}).join("")+'</div><div class="nav"><button type="button" class="alt" data-a="skip">'+T("چھوڑیں","Skip","تخطي")+'</button><span>'+(i>0?'<button type="button" class="alt" data-a="back">'+T("پیچھے","Back","السابق")+'</button> ':"")+'<button type="button" data-a="next">'+(i<S.length-1?T("آگے","Next","التالي"):T("شروع کریں","Start","ابدأ"))+'</button></span></div></div>';
   o.querySelectorAll("button").forEach(function(b){b.onclick=function(){var a=b.dataset.a;if(a==="skip")close();else if(a==="back"){i--;draw()}else if(i<S.length-1){i++;draw()}else close()}})}
  draw();document.body.appendChild(o)}
-document.addEventListener("DOMContentLoaded",function(){if(!window.TC_STANDALONE)return;css();locks();textBox();picker();helpBtn();setTimeout(onboard,800);setInterval(function(){css();textBox();picker();locks()},1500)});
+document.addEventListener("DOMContentLoaded",function(){if(!window.TC_STANDALONE)return;css();pinLock();locks();textBox();picker();helpBtn();plusTick();if(!$("tcPin"))setTimeout(onboard,800);setInterval(function(){css();textBox();picker();locks();plusTick()},1500)});
+addEventListener("zh-change",function(){["tcPinCard","tcLogCard","tcStory","tcRlCard"].forEach(function(i){var e=$(i);if(e)e.remove()});var u=$("tcUseCard");if(u)u.dataset.sig=""});
 })();
