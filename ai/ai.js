@@ -83,6 +83,9 @@ async function run(t,e,asJson){e=e||{};
  var text=window.__aiText;if(text){if(SENS.test(text)&&!window.__aiSensOk&&!confirm(((window.ZH&&ZH.lang&&ZH.lang())||"ur")==="ur"?"اس ٹیکسٹ میں شناختی کارڈ یا پاسپورٹ نمبر لگ رہے ہیں۔ یہ AI کمپنی کو جائیں گے۔ کیا پھر بھی بھیجنا ہے؟":"This text seems to contain CNIC or passport numbers. They will go to the AI company. Send anyway?"))throw{code:"cancelled"};
   t=txtOf(t)+TXT+text+"\nTEXT>>>";e=Object.assign({},e);delete e.images}
  var imgs=e.images?(e.images instanceof Blob?[e.images]:Array.from(e.images)):[],vis=imgs.length>0;
+ var broPage=!!document.getElementById("bRead");
+ async function offBro(){var tx=await ocr(imgs);var j=readBrochure(tx);if(!goodBro(j))throw{code:"offline_none"};return asJson?j:{text:JSON.stringify(j),by:"offline"}}
+ if(window.__aiOffBatch&&vis&&broPage)return offBro();
  var first=e.only&&e.only!=="second"&&e.only!=="gemini"?e.only:pick(vis),list=[first].concat(avail(vis).filter(function(p){return p!==first}));
  if(!has(first)&&first!=="gemini")list=avail(vis);if(!list.length)list=["gemini"];
  var useCache=e.cache!==false,last;
@@ -90,6 +93,7 @@ async function run(t,e,asJson){e=e||{};
   if(useCache){ck=await hashOf(t,imgs,p);var hit=cget(ck);if(hit){try{return asJson?pj(hit):{text:hit,by:"cache"}}catch(x){}}}
   try{var o=await one(p,t,e,asJson);if(ck)cput(ck,o.text);learn(o.text);if(i>0&&window.__aiNote)window.__aiNote(PV[list[0]]?PV[list[0]].name:"Gemini",p==="gemini"?"Gemini":PV[p].name);return o.r}
   catch(x){last=x;if(!x||!SOFT[x.code]||e.only)throw x}}
+ if(vis&&broPage&&asJson){try{var ob=await offBro();if(window.__aiNote)window.__aiNote("AI","بغیر AI");return ob}catch(x){}}
  throw last||{code:"nokey"}}
 var w=function(t,e){return run(t,e,false)};Object.keys(orig).forEach(function(k){w[k]=orig[k]});w.json=function(t,e){return run(t,e,true)};
 A.sample=w;
@@ -438,7 +442,11 @@ function drawRl(){var c=$("tcRlCard");if(!c)return;var L0=rlAll();RLC=[["sharing
  $("rlCh").onclick=function(){var best={};L0.forEach(function(x){(x.d.rows||[]).forEach(function(r){if(!r||!r.name||r.od)return;var k=rlKey(r),v=rlNum(r.sharing)||rlNum(r.quad)||rlNum(r.triple)||rlNum(r.double);if(v==null)return;var e=best[k]||(best[k]={n:r.name,c:r.city||"",all:[]});e.all.push({l:x.n,v:v})})});
   var rows=Object.keys(best).map(function(k){return best[k]}).filter(function(e){return e.all.length>1}).map(function(e){e.all.sort(function(p,q){return p.v-q.v});var lo=e.all[0],hi=e.all[e.all.length-1];return'<tr><td><b>'+escP(e.n)+'</b></td><td>'+escP(lo.l)+'</td><td class="n" style="color:#1f9d55;font-weight:700">'+lo.v+'</td><td class="n">'+(hi.v-lo.v)+'</td></tr>'});
   $("rlOut").innerHTML=rows.length?'<p class="note">'+T("جو ہوٹل ایک سے زیادہ لسٹوں میں ہیں (شیئرنگ کا ریٹ، یا جو پہلا ریٹ ملا):","Hotels found in more than one list (sharing rate, or the first rate given):","الفنادق في أكثر من قائمة:")+'</p><table><thead><tr><th>'+T("ہوٹل","Hotel","الفندق")+'</th><th>'+T("سب سے سستی لسٹ","Cheapest list","الأرخص")+'</th><th>'+T("ریٹ","Rate","السعر")+'</th><th>'+T("مہنگی سے فرق","Saving vs dearest","الفرق")+'</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>':'<p class="note">'+T("کوئی ہوٹل ایک سے زیادہ لسٹ میں نہیں ملا۔","No hotel appears in more than one list.","لا يوجد.")+'</p>'}}
-function plusTick(){pinCard();logCard();useCard();ppPlace();storyBtn();rlCard()}
+function bOff(){var b=$("bRead");if(!b)return;var l=$("tcBOff");if(l&&l.dataset.lg===LG())return;if(l)l.remove();l=document.createElement("label");l.id="tcBOff";l.dataset.lg=LG();l.style.cssText="display:flex;gap:6px;align-items:center;font-weight:600;flex-basis:100%";
+ l.innerHTML='<input type="checkbox" style="width:auto"'+(window.__aiOffBatch?' checked':'')+'> '+T("بغیر AI پڑھیں (آف لائن — چابی کی ضرورت نہیں، ہر بروشر کے ریٹ لازمی چیک کریں)","Read without AI (offline — no key needed; check every brochure's rates)","القراءة بدون ذكاء اصطناعي");
+ l.querySelector("input").onchange=function(){window.__aiOffBatch=this.checked;try{localStorage.setItem("tc-boff",this.checked?"1":"")}catch(x){}};var pk=$("bRead_pk");(pk||b).insertAdjacentElement("afterend",l)}
+try{window.__aiOffBatch=localStorage.getItem("tc-boff")==="1"}catch(x){}
+function plusTick(){pinCard();logCard();useCard();ppPlace();storyBtn();rlCard();bOff()}
 /* new version installed -> small message with a refresh button */
 window.TC_UPDATED=function(){if($("tcUpd"))return;css();var d=document.createElement("div");d.className="tcToast";d.id="tcUpd";d.innerHTML='<span>'+T("✨ ایپ کا نیا ورژن آ گیا ہے","✨ A new version of the app is ready","✨ نسخة جديدة جاهزة")+'</span><button type="button">'+T("تازہ کریں","Refresh","تحديث")+'</button><button type="button" class="x">✕</button>';
  d.querySelector("button").onclick=function(){location.reload()};d.querySelector(".x").onclick=function(){d.remove()};document.body.appendChild(d)};
