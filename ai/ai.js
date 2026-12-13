@@ -78,7 +78,7 @@ function cput(k,t){if(!t||t.length>60000)return;try{var c=JSON.parse(g("tc-aicac
 /* --- personal data warning before text goes to an AI --- */
 var SENS=/\b\d{5}-?\d{7}-?\d\b|\b[A-Z]{2}\d{7}\b|passport\s*(no|number|#)/i;
 var TXT="\n\nIMPORTANT: there is NO picture this time. The user pasted the brochure / voucher as TEXT below. Read every detail from this text instead of an image and answer in exactly the same JSON format as asked above.\n<<<TEXT\n";
-var SOFT={exe_only:1,payment:1,busy:1,rate_limited:1,badkey:1,upstream_error:1,timeout:1,empty_completion:1,local_off:1,nokey:1,novision:1,invalid_json:1};
+var SOFT={offline:1,ocr_load:1,exe_only:1,payment:1,busy:1,rate_limited:1,badkey:1,upstream_error:1,timeout:1,empty_completion:1,local_off:1,nokey:1,novision:1,invalid_json:1};
 var orig=A.sample;
 function useDay(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function countUse(p){try{var k="tc-use",o=JSON.parse(g(k)||"{}");if(o.d!==useDay())o={d:useDay(),n:{}};o.n[p]=(o.n[p]||0)+1;st(k,JSON.stringify(o))}catch(x){}}
@@ -93,15 +93,17 @@ async function run(t,e,asJson){e=e||{};
  var imgs=e.images?(e.images instanceof Blob?[e.images]:Array.from(e.images)):[],vis=imgs.length>0;
  var broPage=!!document.getElementById("bRead");
  async function offBro(){var tx=await ocr(imgs);var j=readBrochure(tx);if(!goodBro(j))throw{code:"offline_none"};return asJson?j:{text:JSON.stringify(j),by:"offline"}}
- if(window.__aiOffBatch&&vis&&broPage)return offBro();
+ if(window.__aiOffBatch&&e.batch&&vis&&broPage)return offBro();
  var first=e.only&&e.only!=="second"&&e.only!=="gemini"?e.only:pick(vis),list=[first].concat(avail(vis).filter(function(p){return p!==first}));
  if(!has(first)&&first!=="gemini")list=avail(vis);if(!list.length)list=["gemini"];
+ if(!navigator.onLine&&!e.only){var loc=list.filter(function(p){return PV[p]&&PV[p].local});list=loc.length?loc:list}
  var useCache=e.cache!==false,last;
  for(var i=0;i<list.length;i++){var p=list[i],ck=null;
   if(useCache){ck=await hashOf(t,imgs,p);var hit=cget(ck);if(hit){try{return asJson?pj(hit):{text:hit,by:"cache"}}catch(x){}}}
   try{var o=await one(p,t,e,asJson);if(ck)cput(ck,o.text);learn(o.text);if(i>0&&window.__aiNote)window.__aiNote(PV[list[0]]?PV[list[0]].name:"Gemini",p==="gemini"?"Gemini":PV[p].name);return o.r}
   catch(x){last=x;if(!x||!SOFT[x.code]||e.only)throw x}}
  if(vis&&broPage&&asJson){try{var ob=await offBro();if(window.__aiNote)window.__aiNote("AI","بغیر AI");return ob}catch(x){}}
+ if(vis&&asJson&&document.getElementById("readBtn")){try{var tx3=await ocr(imgs),j3=readRates(tx3);if(goodRates(j3)){if(window.__aiNote)window.__aiNote("AI","بغیر AI");return j3}}catch(x){}}
  throw last||{code:"nokey"}}
 var w=function(t,e){return run(t,e,false)};Object.keys(orig).forEach(function(k){w[k]=orig[k]});w.json=function(t,e){return run(t,e,true)};
 A.sample=w;
@@ -288,7 +290,7 @@ function picker(){var X=window.APP_AI&&window.APP_AI.ext;if(!X)return;
  BTN.forEach(function(id){var b=$(id);if(!b)return;var s=$(id+"_pk");
   if(!s){s=document.createElement("select");s.id=id+"_pk";s.className="tcPick";s.title=T("کس AI سے پڑھوانا ہے","Which AI should read","أي ذكاء اصطناعي يقرأ");s.onchange=function(){X.setPick(s.value);picker()};b.insertAdjacentElement("afterend",s)}
   fillSel(s,true)});fillSel($("tcTxtPk"),false)}
-window.__aiNote=function(a,b){var m=$("tcTxtM")||$("aiMsg");if(m)setTimeout(function(){var t=$("aiMsg");if(t&&t.textContent.indexOf("("+b)<0)t.textContent+=T(" ("+a+" مصروف تھا، "+b+" سے پڑھا گیا)"," ("+a+" was busy, read with "+b+")"," ("+a+" مشغول، تمت القراءة عبر "+b+")")},50)};
+window.__aiNote=function(a,b){var m=$("tcTxtM")||$("aiMsg");if(!navigator.onLine){if(m)setTimeout(function(){var t=$("aiMsg");if(t&&t.textContent.indexOf("⚪")<0)t.textContent+=" "+T("(⚪ انٹرنیٹ نہیں تھا، "+b+" سے پڑھا گیا)","(⚪ no internet, read with "+b+")","(⚪ دون إنترنت)")},50);return}if(m)setTimeout(function(){var t=$("aiMsg");if(t&&t.textContent.indexOf("("+b)<0)t.textContent+=T(" ("+a+" مصروف تھا، "+b+" سے پڑھا گیا)"," ("+a+" was busy, read with "+b+")"," ("+a+" مشغول، تمت القراءة عبر "+b+")")},50)};
 /* answers copied from ChatGPT/Gemini web often carry markdown escapes, line-end backslashes and HTML entities — clean them */
 function cleanJS(t){t=String(t||"");var d=document.createElement("textarea");t=t.replace(/&(#x?[0-9a-f]+|nbsp|quot|amp|lt|gt|apos);/gi,function(m){d.innerHTML=m;return d.value});
  t=t.replace(/ /g," ").replace(/```(?:json)?/gi,"").replace(/\\[ \t]*(\r?\n)/g,"$1").replace(/\\[ \t]*$/,"").replace(/\\([^"\\\/bfnrtu])/g,"$1");
@@ -454,7 +456,39 @@ function bOff(){var b=$("bRead");if(!b)return;var l=$("tcBOff");if(l&&l.dataset.
  l.innerHTML='<input type="checkbox" style="width:auto"'+(window.__aiOffBatch?' checked':'')+'> '+T("بغیر AI پڑھیں (آف لائن — چابی کی ضرورت نہیں، ہر بروشر کے ریٹ لازمی چیک کریں)","Read without AI (offline — no key needed; check every brochure's rates)","القراءة بدون ذكاء اصطناعي");
  l.querySelector("input").onchange=function(){window.__aiOffBatch=this.checked;try{localStorage.setItem("tc-boff",this.checked?"1":"")}catch(x){}};var pk=$("bRead_pk");(pk||b).insertAdjacentElement("afterend",l)}
 try{window.__aiOffBatch=localStorage.getItem("tc-boff")==="1"}catch(x){}
-function plusTick(){pinCard();logCard();useCard();ppPlace();storyBtn();rlCard();bOff()}
+
+/* --- offline: one tap stores everything the app needs, plus an online/offline badge --- */
+function appBase(){var s=document.querySelector('script[src*="ai/ai.js"]');try{return new URL("../",s?s.src:location.href).href}catch(x){return location.href}}
+var OFF_FILES=["index.html","rates/index.html","brochure/index.html","privacy.html","letterhead.jpg","sky_blank.jpg","fonts/jn.woff","brochure/bg.jpg","brochure/bg2.jpg","brochure/sky_bg.jpg","brochure/sky_bg2.jpg","brochure/card_makkah.png","brochure/card_madina.png","brochure/pdf.min.mjs","brochure/pdf.worker.min.mjs","rates/bg2.jpg","rates/sky_blank.jpg"];
+var OFF_CDN=["https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"];
+function fontCss(){var a=[].slice.call(document.querySelectorAll('link[href*="fonts.googleapis.com/css"]')).map(function(l){return l.href});
+ ["https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Cinzel:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Great+Vibes&family=Montserrat:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap"].forEach(function(u){if(a.indexOf(u)<0)a.push(u)});return a}
+function offState(){try{return JSON.parse(lsG("tc-offready")||"null")}catch(x){return null}}
+function offCard(){var host=$("t-bk");if(!host)return;var c=$("tcOffCard");if(c&&c.dataset.lg===LG())return;if(c)c.remove();c=document.createElement("div");c.className="card";c.id="tcOffCard";c.dataset.lg=LG();c.style.marginBottom="16px";host.insertBefore(c,host.firstChild?host.firstChild.nextSibling:null);
+ var st=offState();
+ c.innerHTML='<h3>📥 '+T("آف لائن استعمال کے لیے تیار کریں","Get ready for offline use","التجهيز للعمل دون إنترنت")+'</h3><p class="note" style="margin-top:0">'+T("انٹرنیٹ ہو تو ایک بار دبائیں: بروشر کی تصویریں، فونٹ، PDF، بغیر AI پڑھائی کا پروگرام وغیرہ اسی موبائل/کمپیوٹر میں محفوظ ہو جائیں گے، پھر ساری ایپ بغیر انٹرنیٹ چلے گی۔ تقریباً 30 سے 60 MB۔","Tap once while online: brochure pictures, fonts, PDF tools and the offline reader are stored on this device, then the whole app works without internet. About 30–60 MB.","اضغط مرة واحدة مع وجود الإنترنت لحفظ كل ما يلزم للعمل دون إنترنت.")+'</p>'+
+ '<div class="btns"><button type="button" id="offGo">'+(st?T("دوبارہ تیار کریں (تازہ کریں)","Prepare again (refresh)","إعادة التجهيز"):T("ابھی تیار کریں","Prepare now","جهّز الآن"))+'</button></div><p class="note" id="offMsg">'+(st?"✅ "+T("تیار ہے — آخری بار: ","Ready — last time: ","جاهز — آخر مرة: ")+new Date(st.t).toLocaleString():"")+'</p>';
+ $("offGo").onclick=offPrep}
+async function offPrep(){var m=$("offMsg"),b=$("offGo");if(!navigator.onLine){m.textContent=T("ابھی انٹرنیٹ نہیں — انٹرنیٹ چلا کر دوبارہ دبائیں۔","No internet now — connect and tap again.","لا يوجد إنترنت.");return}
+ b.disabled=true;var base=appBase(),list=OFF_FILES.map(function(f){return base+f}).concat(OFF_CDN),ok=0,bad=0;
+ function say(t){m.textContent=t}
+ try{var css=fontCss();for(var i=0;i<css.length;i++){try{var r=await fetch(css[i]);var tx=await r.text();(tx.match(/\/\*\s*(latin|arabic)\s*\*\/[\s\S]*?url\((https:[^)]+)\)/g)||[]).forEach(function(blk){var u=/url\((https:[^)]+)\)/.exec(blk);if(u&&list.indexOf(u[1])<0)list.push(u[1])});ok++}catch(x){bad++}}}catch(x){}
+ var n=list.length,idx=0;
+ async function one(){while(idx<list.length){var u=list[idx++];try{var r=await fetch(u,{cache:"reload"});if(r.ok||r.type==="opaque"){await r.arrayBuffer();ok++}else bad++}catch(x){bad++}say(T("محفوظ ہو رہا ہے… ","Saving… ","جارٍ الحفظ… ")+(ok+bad)+" / "+(n+3))}}
+ await Promise.all([one(),one(),one(),one()]);
+ /* run the offline reader once so its language file is stored too */
+ say(T("بغیر AI پڑھائی کا پروگرام تیار ہو رہا ہے… (ایک دو منٹ)","Preparing the offline reader… (a minute or two)","تجهيز القارئ…"));
+ try{var cv=document.createElement("canvas");cv.width=320;cv.height=80;var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,320,80);x.fillStyle="#000";x.font="bold 36px Arial";x.fillText("MAKKAH 2026",10,52);
+  var bl=await new Promise(function(r){cv.toBlob(r,"image/png")});var X=XT();if(X.ocr){await X.ocr([bl]);ok++}}catch(x){bad++}
+ b.disabled=false;lsS("tc-offready",JSON.stringify({t:Date.now(),ok:ok,bad:bad}));
+ say((bad?"⚠️ ":"✅ ")+T("تیار! ","Ready! ","جاهز! ")+ok+T(" چیزیں محفوظ ہوئیں"," items stored"," عنصر")+(bad?T("، "+bad+" نہیں ہو سکیں — بعد میں دوبارہ دبا دیں۔",", "+bad+" failed — tap again later.",""):T("۔ اب ایپ بغیر انٹرنیٹ بھی پوری چلے گی۔",". The app now works fully without internet.","")));
+ var c=$("tcOffCard");if(c)c.dataset.lg=""}
+function netBadge(){var b=$("tcNet");if(!b){css();b=document.createElement("div");b.id="tcNet";b.setAttribute("translate","no");b.style.cssText="position:fixed;top:8px;inset-inline-end:8px;z-index:6400;font:600 11px/1.6 system-ui,sans-serif;padding:2px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none";document.body.appendChild(b)}
+ var on=navigator.onLine,sig=on+LG();if(b.dataset.sig===sig)return;b.dataset.sig=sig;b.style.background=on?"#e8f7ee":"#eceff3";b.style.color=on?"#1f7a45":"#4a5363";b.textContent=on?"🟢 "+T("آن لائن","Online","متصل"):"⚪ "+T("آف لائن","Offline","غير متصل")}
+addEventListener("online",function(){netBadge();try{picker()}catch(x){}});addEventListener("offline",function(){netBadge();try{picker()}catch(x){}});
+function plusTick(){pinCard();logCard();useCard();ppPlace();storyBtn();rlCard();bOff();offCard();netBadge()}
 /* new version installed -> small message with a refresh button */
 window.TC_UPDATED=function(){if($("tcUpd"))return;css();var d=document.createElement("div");d.className="tcToast";d.id="tcUpd";d.innerHTML='<span>'+T("✨ ایپ کا نیا ورژن آ گیا ہے","✨ A new version of the app is ready","✨ نسخة جديدة جاهزة")+'</span><button type="button">'+T("تازہ کریں","Refresh","تحديث")+'</button><button type="button" class="x">✕</button>';
  d.querySelector("button").onclick=function(){location.reload()};d.querySelector(".x").onclick=function(){d.remove()};document.body.appendChild(d)};
@@ -476,5 +510,5 @@ function onboard(){if(!$("t-bk"))return;var seen="";try{seen=localStorage.getIte
   o.querySelectorAll("button").forEach(function(b){b.onclick=function(){var a=b.dataset.a;if(a==="skip")close();else if(a==="back"){i--;draw()}else if(i<S.length-1){i++;draw()}else close()}})}
  draw();document.body.appendChild(o)}
 document.addEventListener("DOMContentLoaded",function(){if(!window.TC_STANDALONE)return;css();pinLock();locks();textBox();picker();helpBtn();plusTick();if(!$("tcPin"))setTimeout(onboard,800);setInterval(function(){css();textBox();picker();locks();plusTick()},1500)});
-addEventListener("zh-change",function(){["tcPinCard","tcLogCard","tcStory","tcRlCard"].forEach(function(i){var e=$(i);if(e)e.remove()});var u=$("tcUseCard");if(u)u.dataset.sig=""});
+addEventListener("zh-change",function(){["tcPinCard","tcLogCard","tcStory","tcRlCard","tcOffCard"].forEach(function(i){var e=$(i);if(e)e.remove()});var u=$("tcUseCard");if(u)u.dataset.sig=""});
 })();

@@ -1966,11 +1966,11 @@ $("bFiles").addEventListener("change",function(){
 async function readOne(b){
   var blob=await window.ZH.img(b.file,1400);
   var d;
-  try{d=await sample.json(PROMPT,{images:[blob],modelTier:"complex",cache:false});}
+  try{d=await sample.json(PROMPT,{images:[blob],modelTier:"complex",cache:false,batch:true});}
   catch(e){
     if(!(e&&e.code==="rate_limited"))throw e;
     bSay("بہت درخواستیں ہو گئیں، 20 سیکنڈ رک کر دوبارہ کوشش ہو رہی ہے۔");await sleep(20000);
-    d=await sample.json(PROMPT,{images:[blob],modelTier:"complex",cache:false});
+    d=await sample.json(PROMPT,{images:[blob],modelTier:"complex",cache:false,batch:true});
   }
   return d;
 }
