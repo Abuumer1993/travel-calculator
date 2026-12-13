@@ -17,7 +17,7 @@ var PV={
  sambanova:{nob:1,name:"SambaNova",vision:false,def:"Meta-Llama-3.3-70B-Instruct",pref:["Llama-3.3-70B","Llama-4","gpt-oss","DeepSeek-V3","Qwen","Llama"],url:"https://api.sambanova.ai/v1/chat/completions"},
  cohere:{name:"Cohere",vision:false,def:"command-a-03-2025",pref:["command-a","command-r-plus","command-r","command"],url:"https://api.cohere.ai/compatibility/v1/chat/completions"},
  deepseek:{name:"DeepSeek",vision:false,def:"deepseek-chat",url:"https://api.deepseek.com/chat/completions"},
- ollama:{name:"Ollama",vision:true,def:"qwen2.5vl:7b",local:true}};
+ ollama:{name:"Ollama",vision:true,def:"qwen3.5:9b",local:true}};
 var ORDER=["gemini","claude","openai","github","groq","openrouter","mistral","cerebras","sambanova","cohere","deepseek","ollama"];
 function key(p){return g("tc-"+p+"-key").trim()}
 var OLD={openrouter:/^openrouter\/auto$/,groq:/^llama-3\.3-70b-versatile$/};
@@ -29,14 +29,22 @@ function fixKeys(){Object.keys(OLD).forEach(function(p){if(OLD[p].test(g("tc-"+p
 
 /* GitHub and SambaNova refuse calls from a web page; only the Windows app (EXE) lets them through */
 var ISEXE=/Electron/i.test(navigator.userAgent);function okHere(p){return !(PV[p]&&PV[p].nob)||ISEXE}
-function has(p){return p==="gemini"?!!A.key():(!!key(p)&&okHere(p))}
+function has(p){return p==="gemini"?!!A.key():p==="ollama"?!!(key(p)||g("tc-ollama-model").trim()):(!!key(p)&&okHere(p))}
 function b64(f){return new Promise(function(r,j){var n=new FileReader;n.onload=function(){r(String(n.result))};n.onerror=j;n.readAsDataURL(f)})}
 function txtOf(t){return typeof t==="string"?t:Array.isArray(t)?t.map(function(x){return x.content}).join("\n\n"):String(t)}
-async function call(p,t,e,again){e=e||{};var P=PV[p];if(!okHere(p))throw{code:"exe_only",message:P.name};if(!P.local&&!navigator.onLine)throw{code:"offline"};var k=key(p);if(!k)throw{code:"nokey",message:P.name};
+async function call(p,t,e,again){e=e||{};var P=PV[p];if(!okHere(p))throw{code:"exe_only",message:P.name};if(!P.local&&!navigator.onLine)throw{code:"offline"};var k=key(p)||(P.local?"http://localhost:11434":"");if(!k)throw{code:"nokey",message:P.name};
  var imgs=e.images?(e.images instanceof Blob?[e.images]:Array.from(e.images)).slice(0,10):[];
  if(imgs.length&&!P.vision)throw{code:"novision",message:P.name};
  var urls=[];for(var f of imgs)urls.push(await b64(f));
  var ctl=new AbortController,tm=setTimeout(function(){ctl.abort()},P.local?36e4:18e4),o,r,body,url,hd;if(e.signal)e.signal.addEventListener("abort",function(){ctl.abort()});
+ /* laptop AI: use Ollama's own API so "thinking" can be switched off (much faster on a laptop) */
+ if(P.local){var ub=k.replace(/\/+$/,"")+"/api/chat",msg={role:"user",content:txtOf(t)};if(urls.length)msg.images=urls.map(function(u){return u.split(",")[1]});
+  var ob={model:model(p),messages:[msg],stream:false,think:false,options:{num_ctx:8192}},o2,r2;
+  try{o2=await fetch(ub,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(ob),signal:ctl.signal});r2=await o2.json().catch(function(){return{}});
+   if(!o2.ok&&/think/i.test(String(r2.error||""))){delete ob.think;o2=await fetch(ub,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(ob),signal:ctl.signal});r2=await o2.json().catch(function(){return{}})}}
+  catch(x){clearTimeout(tm);throw ctl.signal.aborted?{code:"timeout",message:P.name}:{code:"local_off",message:P.name+": "+String(x&&x.message||x)}}
+  clearTimeout(tm);if(!o2.ok)throw{code:"upstream_error",message:P.name+": "+String(r2.error||("HTTP "+o2.status))};
+  var tx2=String((r2.message&&r2.message.content)||"").replace(/<think>[\s\S]*?<\/think>/g,"").trim();if(!tx2)throw{code:"empty",message:P.name};return{text:tx2,by:p}}
  if(p==="claude"){url="https://api.anthropic.com/v1/messages";hd={"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
   var c=urls.map(function(u){return{type:"image",source:{type:"base64",media_type:(u.match(/^data:([^;]+)/)||[])[1]||"image/jpeg",data:u.split(",")[1]}}});c.push({type:"text",text:txtOf(t)});
   body={model:model(p),max_tokens:16000,messages:[{role:"user",content:c}]}}
