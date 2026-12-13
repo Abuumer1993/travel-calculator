@@ -241,7 +241,8 @@ button.bopen{width:100%;margin:8px 0;background:#1f7a4d;border-color:#1f7a4d;col
           <label style="display:flex;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="rv2" checked style="width:auto"> ٹرپل</label>
           <label style="display:flex;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="rv3" checked style="width:auto"> ڈبل</label>
         </div>
-        <p class="hint">جس ریٹ سے ✔ ہٹائیں گے وہ کسی پیکج پر نہیں چھپے گا۔ جس ریٹ کا خانہ خالی ہو وہ ویسے ہی نہیں چھپتا۔</p>
+        <p class="hint">جس ریٹ سے ✔ ہٹائیں گے وہ کسی پیکج پر نہیں چھپے گا۔ جس ریٹ کا خانہ خالی ہو وہ ویسے ہی نہیں چھپتا۔ ایک یا دو ریٹ ہوں تو بروشر خود بڑا اور خوبصورت ڈیزائن بنا لیتا ہے، نیچے جگہ خالی نہیں رہتی۔</p>
+        <label style="display:flex;flex-direction:row;align-items:center;gap:6px;margin-top:6px"><input type="checkbox" id="rvOnly" style="width:auto"> جب صرف ایک ریٹ ہو تو ساتھ <b dir="ltr">ONLY</b> لکھیں (جیسے <span dir="ltr">SHARING ONLY</span>)</label>
       </div>
       <details>
         <summary>کمروں کے نام بدلیں</summary>
@@ -455,6 +456,8 @@ function rateText(v,pr){return isNA(v)?L("N/A"):dash(money(num(v)+pr));}
 function coverStrip(src,sx,x0,x1,y0,y1){var im=getImg(src);if(!ready(im))return;ctx.drawImage(im,sx*S,y0*S,2*S,(y1-y0)*S,x0*S,y0*S,(x1-x0)*S,(y1-y0)*S);}
 function hasRate(v){return num(v)!==null||isNA(v);}
 function rOn(k){var e=document.getElementById("rv"+k);return !e||e.checked;}
+(function(){try{document.addEventListener("DOMContentLoaded",function(){var o=document.getElementById("rvOnly");if(!o)return;try{o.checked=localStorage.getItem("hh-brochure-only")==="1"}catch(x){}o.addEventListener("change",function(){try{localStorage.setItem("hh-brochure-only",o.checked?"1":"")}catch(x){}if(typeof draw==="function")draw();});});}catch(x){}})();
+function onlyOn(){var e=document.getElementById("rvOnly");return !!(e&&e.checked);}
 (function(){try{var v=JSON.parse(localStorage.getItem("hh-brochure-rv")||"null");document.addEventListener("DOMContentLoaded",function(){[0,1,2,3].forEach(function(k){var e=document.getElementById("rv"+k);if(!e)return;if(v&&v.length===4)e.checked=!!v[k];e.addEventListener("change",function(){try{localStorage.setItem("hh-brochure-rv",JSON.stringify([0,1,2,3].map(rOn)))}catch(x){}if(typeof draw==="function")draw();});});});if(v&&typeof draw==="function")setTimeout(function(){try{draw()}catch(x){}},0);}catch(x){}})();
 function num(v){var n=parseInt(String(v).replace(/[^\d]/g,""),10);return isNaN(n)?null:n;}
 function money(n){return n.toLocaleString("en-US")+"/-";}
@@ -742,18 +745,46 @@ function drawSingle(p){
 
   var pr=profit();
   var vis=[0,1,2,3].filter(function(k){return hasRate(p.r[k])&&rOn(k);});
-  if(vis.length<4)coverStrip("bg.jpg",18,36,526,ROWS[vis.length].top-3,ROWS[3].top+ROWS[3].h+5);
-  vis.forEach(function(i,j){
-    var r=ROWS[j];
+  var RT=ROWS[0].top,RB=ROWS[3].top+ROWS[3].h,n=vis.length;
+  if(n===4){
+    vis.forEach(function(i,j){rateRow(ROWS[j],j,i,ROWS[j].top);});
+  }else{
+    /* fewer than four rates: clear all printed bars and lay out again so the space is filled evenly */
+    coverStrip("bg.jpg",18,36,526,RT-3,RB+5);
+    if(n===1)bigRate(vis[0],RT,RB);
+    else if(n>1){
+      var hs=vis.map(function(_,j){return (j?ROWS[1]:ROWS[0]).h;}),tot=hs.reduce(function(a,b){return a+b;},0),gap=(RB-RT-tot)/(n+1),y=RT+gap;
+      vis.forEach(function(i,j){var t=j?ROWS[1]:ROWS[0],im=getImg("bg.jpg");
+        if(ready(im))ctx.drawImage(im,30*S,(t.top-2)*S,500*S,(t.h+4)*S,30*S,(y-2)*S,500*S,(t.h+4)*S);
+        rateRow(t,j,i,y);y+=t.h+gap;});
+    }
+  }
+  function rateRow(r,j,i,top){
     var lab=up($("rl"+i).value),sub=up($("rs"+i).value);
-    var mid=r.top+r.h/2;
+    var mid=top+r.h/2;
     if(sub){
       var lw=j?60:74;
       line(T.room,lab,r.lx,mid-r.ls*0.62,r.ls,"#ffffff",lw);
       line(T.room,sub,r.lx,mid+r.ss*0.78,r.ss,"#ffffff",lw);
     }else line(T.room,lab,r.lx,mid,r.ls*1.08,"#ffffff",j?60:74);
     line(T.rate,rateText(p.r[i],pr),r.rx,mid-0.6,r.rs,"#051a3b",r.rw);
-  });
+  }
+  /* one rate: a large price card in the brochure's cream-and-gold style */
+  function bigRate(i,top,bot){
+    var x=44,w=474,y=top+8,h=bot-top-14,cx=x+w/2;
+    ctx.save();ctx.shadowColor="rgba(0,0,0,0.18)";ctx.shadowBlur=14*S;ctx.shadowOffsetY=4*S;
+    rr(x,y,w,h,22);ctx.fillStyle=vgrad(y,h,"rgba(255,253,246,0.97)","rgba(248,236,206,0.97)");ctx.fill();ctx.restore();
+    rr(x,y,w,h,22);ctx.lineWidth=2.4*S;ctx.strokeStyle=hgrad(x,w,"#c9992e","#f3d98a","#c9992e");ctx.stroke();
+    var lab=up($("rl"+i).value),sub=up($("rs"+i).value);if(onlyOn()){var bl0=bLang();lab=bl0==="ur"?"صرف "+lab:bl0==="ar"?lab+" فقط":lab+" ONLY";}
+    var pw=Math.min(w-80,Math.max(200,lab.length*17+70)),ph=48,py=y+22;
+    rr(cx-pw/2,py,pw,ph,ph/2);ctx.fillStyle=vgrad(py,ph,"#0b2f63",NAVY);ctx.fill();
+    rr(cx-pw/2,py,pw,ph,ph/2);ctx.lineWidth=1.6*S;ctx.strokeStyle=GOLD;ctx.stroke();
+    line(T.room,lab,cx,py+ph/2,22,"#ffffff",pw-30);
+    var rate=rateText(p.r[i],pr),ry=py+ph+(h-(py-y)-ph)/2-(sub?6:0);
+    line(T.rate,rate,cx,ry+4,66,NAVY,w-60);
+    ctx.fillStyle=hgrad(cx-150,300,"rgba(201,153,46,0)","#c9992e","rgba(201,153,46,0)");ctx.fillRect((cx-150)*S,(ry+44)*S,300*S,2*S);
+    if(sub)line(T.room,sub,cx,ry+64,15,"#7a5a12",w-80);
+  }
 
   var ch=childLines();
   if(ch.length)line(T.notes,ch.map(function(c){return c[0]+": "+c[1];}).join("   •   "),218.5,672,9.2,"#00234c",404);
@@ -910,12 +941,33 @@ function skySingle(p){
   line(TS.route,up($("route").value),CX,730.6,19.93,NV,184);
   line(TS.nights,nightsOf(p),CX,757.6,19.38,NV,180);
 
-  var SKY_CY=[691.3,737.4,784.7,830.9],svis=[0,1,2,3].filter(function(k){return hasRate(p.r[k])&&rOn(k);});
-  if(svis.length<4)coverStrip("sky_bg.jpg",172,28,374,SKY_CY[svis.length]-23,SKY_CY[3]+23);
-  svis.forEach(function(i,j){var cy=SKY_CY[j];
-    line(TS.room,up($("rl"+i).value),92.5,cy,19.7,"#ffffff",104);
-    line(TS.rate,rateText(p.r[i],pr),252.6,cy+1.2,30.29,OR,130);
-  });
+  var SKY_CY=[691.3,737.4,784.7,830.9],svis=[0,1,2,3].filter(function(k){return hasRate(p.r[k])&&rOn(k);}),sn=svis.length;
+  var sRow=function(i,cy){line(TS.room,up($("rl"+i).value),92.5,cy,19.7,"#ffffff",104);line(TS.rate,rateText(p.r[i],pr),252.6,cy+1.2,30.29,OR,130);};
+  if(sn===4)svis.forEach(function(i,j){sRow(i,SKY_CY[j]);});
+  else{
+    /* fewer than four rates: clear the printed bars and fill the space evenly */
+    var sT=SKY_CY[0]-23,sB=SKY_CY[3]+23;coverStrip("sky_bg.jpg",172,28,374,sT,sB);
+    if(sn===1){
+      var i0=svis[0],x=34,w=336,y=sT+4,h=sB-sT-8,cx=x+w/2,lab=up($("rl"+i0).value);
+      if(onlyOn()){var bl1=bLang();lab=bl1==="ur"?"صرف "+lab:bl1==="ar"?lab+" فقط":lab+" ONLY";}
+      ctx.save();ctx.shadowColor="rgba(0,0,0,0.16)";ctx.shadowBlur=12*S;ctx.shadowOffsetY=3*S;rr(x,y,w,h,18);ctx.fillStyle="rgba(255,255,255,0.95)";ctx.fill();ctx.restore();
+      rr(x,y,w,h,18);ctx.lineWidth=2*S;ctx.strokeStyle=OR;ctx.stroke();
+      var pw=Math.min(w-50,Math.max(170,lab.length*15+60)),ph=42,py=y+18;
+      rr(cx-pw/2,py,pw,ph,10);ctx.fillStyle=NV;ctx.fill();
+      line(TS.room,lab,cx,py+ph/2,21,"#ffffff",pw-24);
+      var ry=py+ph+(h-(py-y)-ph)/2;
+      line(TS.rate,rateText(p.r[i0],pr),cx,ry+2,54,OR,w-40);
+      line(TS.notes,"PKR",cx,ry+36,12,NV,80);
+    }else if(sn>1){
+      var bh=sn===2?50:44,gp=(sB-sT-sn*bh)/(sn+1),yy=sT+gp;
+      svis.forEach(function(i){var cy=yy+bh/2;
+        rr(34,yy,336,bh,8);ctx.fillStyle="rgba(255,255,255,0.92)";ctx.fill();
+        rr(38,yy+4,108,bh-8,6);ctx.fillStyle=NV;ctx.fill();
+        line(TS.room,up($("rl"+i).value),92,cy,19,"#ffffff",96);
+        line(TS.rate,rateText(p.r[i],pr),250,cy+1,sn===2?31:29,OR,140);
+        line(TS.notes,"PKR",345,cy+3,10.5,NV,30);yy+=bh+gp;});
+    }
+  }
   childLines().forEach(function(c,i){line(TS.notes,c[0]+":  "+c[1],36,878+i*16*Math.max(1,z(TS.notes)),11.3,NV,340,"left");});
   var bl=$("bag").value.split("\n").map(up).filter(Boolean);
   if(bl.length)line(TS.notesB,L("BAGGAGE:")+"  "+bl.join("   |   "),CX,863,11.5,NV,196);
@@ -1238,7 +1290,9 @@ function draw(){
   var v=$("view").value.split(":"),i=+v[1]||0;
   var sky=$("company").value==="sky";
   if(v[0]==="one"&&pk[i])(sky?skySingle:drawSingle)(pk[i]);
-  else{var pg=pages()[i]||pages()[0];(sky?skyMulti:drawMulti)(pk.slice(pg[0],pg[1]),pg[0]);}
+  else{var pg=pages()[i]||pages()[0],part=pk.slice(pg[0],pg[1]);
+    /* a page with just one package uses the one-package design, which fills the page instead of leaving it half empty */
+    if(part.length===1)(sky?skySingle:drawSingle)(part[0]);else (sky?skyMulti:drawMulti)(part,pg[0]);}
   var p=profit();
   pk.forEach(function(q,a){q.r.forEach(function(r,b){
     var el=$("f"+a+"_"+b),lb=$("l"+a+"_"+b),base=num(r);
