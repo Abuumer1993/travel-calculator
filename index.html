@@ -154,6 +154,7 @@ td.n{direction:ltr;text-align:end;white-space:nowrap;font-family:Inter,sans-seri
 <div><label for="cprofit" data-en="Profit per child/infant (Rs)" data-ar="الربح لكل طفل/رضيع">منافع فی بچہ/انفینٹ (روپے)</label><input id="cprofit" type="number"></div>
 <div><label for="round" data-en="Round price (upwards)" data-ar="تقريب السعر (للأعلى)">قیمت گول کریں (اوپر کی طرف)</label><select id="round"><option value="1">—</option><option value="100">100</option><option value="500">500</option><option value="1000">1000</option></select></div>
 <div><label for="valid" data-en="Quotation valid (days)" data-ar="صلاحية العرض (أيام)">کوٹیشن کتنے دن درست</label><input id="valid" type="number" min="0"></div>
+<div class="full chk"><label><input type="checkbox" id="qDates"><span data-en="Show hotel dates (check-in / check-out, date-wise nights) to the client" data-ar="إظهار تواريخ الفنادق للعميل">کلائنٹ کو ہوٹلوں کی تاریخیں دکھائیں (چیک اِن / چیک آؤٹ، تاریخ وار راتیں)</span></label></div>
 </div></div>
 
 <div class="card"><h3 data-en="Ticket, visa & flight" data-ar="التذكرة والتأشيرة والرحلة">ٹکٹ، ویزا اور فلائٹ</h3>
@@ -468,9 +469,9 @@ const S=k=>SV[k][({en:0,ur:1,ar:2})[SL]];
 /* ---------- state ---------- */
 const NUM=['sar','profit','cprofit','valid','tA','tC','tI','vA','vI','tr','zy','nS','nP','nQ','nT','nB','nCB','nC','nI','qNo'];
 const TXT=['cur','round','air','airO','from','tdate','depTime','arrDate','arrTime','retDate','retTime','cn','cp','cbT','pax','notes','pnr','depFlt','retFlt','trd','ksaC','vNote'];
-const CHK=['iV','iT','iH','iTr','iZ'];
+const CHK=['iV','iT','iH','iTr','iZ','qDates'];
 const CLIENTK=['cn','cp','qNo','nS','nP','nQ','nT','nB','nCB','nC','nI','pax','tdate','depTime','arrDate','arrTime','retDate','retTime','pnr','depFlt','retFlt'];
-const DEF={sar:75,profit:10000,cprofit:5000,valid:3,tA:145000,tC:130000,tI:30000,vA:550,vI:550,tr:150,zy:0,nS:0,nP:0,nQ:1,nT:0,nB:0,nCB:0,nC:0,nI:0,qNo:1,cur:'PKR',round:'500',air:'saudia',airO:'',from:'Lahore',tdate:'',depTime:'',arrDate:'',arrTime:'',retDate:'',retTime:'',cn:'',cp:'',cbT:'Q',pax:'',notes:'',pnr:'',depFlt:'',retFlt:'',trd:'',ksaC:'',vNote:'',iV:true,iT:true,iH:true,iTr:true,iZ:false};
+const DEF={sar:75,profit:10000,cprofit:5000,valid:3,tA:145000,tC:130000,tI:30000,vA:550,vI:550,tr:150,zy:0,nS:0,nP:0,nQ:1,nT:0,nB:0,nCB:0,nC:0,nI:0,qNo:1,cur:'PKR',round:'500',air:'saudia',airO:'',from:'Lahore',tdate:'',depTime:'',arrDate:'',arrTime:'',retDate:'',retTime:'',cn:'',cp:'',cbT:'Q',pax:'',notes:'',pnr:'',depFlt:'',retFlt:'',trd:'',ksaC:'',vNote:'',iV:true,iT:true,iH:true,iTr:true,iZ:false,qDates:true};
 const HDEF=()=>[{c:'mk',name:'Makkah Hotel',dist:'700m',n:10,S:0,Q:400,T:380,B:350,meal:'none',f:0},{c:'md',name:'Madina Hotel',dist:'300m',n:5,S:0,Q:320,T:300,B:280,meal:'none',f:0}];
 let H=store.get('hhHotels',null)||HDEF();
 const v=id=>parseFloat($(id).value)||0;
@@ -523,7 +524,7 @@ const paxTot=()=>adults()+v('nCB')+v('nC')+v('nI');
 const bookS=()=>{const r=roomTot(),bd=occN('S'),p=[];if(r)p.push(SX('Rooms','کمرے','الغرف')+': '+r+' ('+TYPES.filter(([k,,o])=>o&&occN(k)).map(([k])=>roomCnt(k)+' '+typeS(k)).join(' + ')+')');if(bd)p.push(SX('Sharing beds','شیئرنگ بیڈ','أسرّة مشتركة')+': '+bd);p.push(SX('Total passengers','کل مسافر','إجمالي المسافرين')+': '+paxTot());return p.join('   •   ')};
 const airName=()=>$('air').value==='other'?($('airO').value||'—'):AIRL.find(a=>a[0]===$('air').value)[1];
 const mealS=m=>MEALS.find(x=>x[0]===m)[1][({en:1,ur:0,ar:2})[SL]];
-function inclS(){const a=CHK.filter(k=>$(k).checked).map(k=>S(k));if(segs().some(h=>h.meal!=='none'))a.push(S('iM'));return a}
+function inclS(){const a=CHK.filter(k=>k!=='qDates'&&$(k).checked).map(k=>S(k));if(segs().some(h=>h.meal!=='none'))a.push(S('iM'));return a}
 function sched(){const arr=$('arrDate').value||$('tdate').value,N=totN(),calcRet=arr&&N?addD(arr,N):'',ret=$('retDate').value||calcRet;let d=arr;
  const st=segs().map(h=>{const r={h,i:d||'',o:d?addD(d,+h.n):''};if(d)d=r.o;return r});return {arr,N,calcRet,ret,st}}
 const brk=()=>segs().map(h=>CITY[h.c][LI()]+' '+h.n).join(' + ');
@@ -597,16 +598,31 @@ function pickRate(name,c,i,o){const k=NM(name);if(!k)return null;const cands=cat
  const sc=x=>{if(!x.from||!x.to||!i)return [2,x.key==='__lib__'?2:1];if(i>=x.from&&i<=x.to)return [0,(!o||o<=addD(x.to,1))?0:1];return [1,i<x.from?dif(i,x.from):dif(x.to,i)]};
  cands.sort((a,b)=>{const A=sc(a),B=sc(b);return A[0]-B[0]||A[1]-B[1]||(a.key==='__cur__'?-1:b.key==='__cur__'?1:0)});const s=sc(cands[0]);
  return {x:cands[0],st:s[0]===0?(s[1]?'part':'ok'):s[0]===1?'near':'nodate'}}
+/* a stay that crosses two rate-list periods: work out each night's rate from the list that covers that date */
+function bandsFor(name,c,i,o){const k=NM(name);if(!k||!i||!o)return null;const nn=dif(i,o);if(nn<2)return null;
+ const cands=catalog(i).filter(x=>x.c===c&&NM(x.name)===k&&x.from&&x.to&&!x.od);if(cands.length<2)return null;const out=[];
+ for(let j=0;j<nn;j++){const d=addD(i,j),cov=cands.filter(x=>d>=x.from&&d<=x.to).sort((a,b)=>(a.key==='__cur__'?-1:b.key==='__cur__'?1:0)),x=cov[0]||null,last=out[out.length-1];
+  if(last&&last.x===x)last.n++;else out.push({x,n:1,from:d})}
+ if(out.length<2||out.some(b=>!b.x))return null;return out}
 function relink(){const Sd=sched();let ch=false;const stOf=new Map(Sd.st.map(s=>[s.h,s]));
  H.forEach(h=>{if(h.auto===false||!h.name)return;const s0=stOf.get(h),p=pickRate(h.name,h.c,s0?s0.i:'',s0?s0.o:'');if(!p){h.rinfo={st:'none'};return}const x=p.x;
-  ['S','P','Q','T','B'].forEach(k=>{const nv=Math.round(x[k]);if(+h[k]!==nv){h[k]=nv;ch=true}});if(!h.dist&&x.dist){h.dist=x.dist;ch=true}
-  h.rinfo={st:x.od?'od':p.st,label:x.label,from:x.from,to:x.to,key:x.key,idx:x.idx,na:x.na}});
+  const bd=s0&&!x.od?bandsFor(h.name,h.c,s0.i,s0.o):null;
+  if(bd){const tn=bd.reduce((a,b)=>a+b.n,0);
+   ['S','P','Q','T','B'].forEach(k=>{const z=bd.some(b=>!+b.x[k]);const nv=z?0:Math.round(bd.reduce((a,b)=>a+b.n*b.x[k],0)/tn*100)/100;if(+h[k]!==nv){h[k]=nv;ch=true}});
+   const nb=bd.map(b=>({n:b.n,from:b.from,to:addD(b.from,b.n),label:b.x.label,S:Math.round(b.x.S),P:Math.round(b.x.P),Q:Math.round(b.x.Q),T:Math.round(b.x.T),B:Math.round(b.x.B)}));
+   if(JSON.stringify(h.bands||null)!==JSON.stringify(nb)){h.bands=nb;ch=true}
+  }else{['S','P','Q','T','B'].forEach(k=>{const nv=Math.round(x[k]);if(+h[k]!==nv){h[k]=nv;ch=true}});if(h.bands){delete h.bands;ch=true}}
+  if(!h.dist&&x.dist){h.dist=x.dist;ch=true}
+  h.rinfo={st:x.od?'od':bd?'split':p.st,label:x.label,from:x.from,to:x.to,key:x.key,idx:x.idx,na:x.na}});
  if(ch)H.forEach((h,i)=>['S','P','Q','T','B','dist'].forEach(k=>{const el=document.querySelector(`[data-h="${i}"][data-k="${k}"]`);if(el&&document.activeElement!==el)el.value=h[k]??''}));
  H.forEach((h,i)=>{const el=$('hinfo-'+i);if(el)el.innerHTML=hinfo(h,i)});return ch}
 function hinfo(h,i){if(!h.name)return `<span class="note">${L('ہوٹل کا نام لکھنا شروع کریں — لسٹ سے چن لیں، ریٹ خود بھر جائے گا۔','Start typing the hotel name and pick it — rates fill themselves.','ابدأ بكتابة اسم الفندق واختره — تُملأ الأسعار تلقائيًا.')}</span>`;
  const rng=r=>r.from?' ('+dU(r.from)+' — '+dU(r.to)+')':'';
  if(h.auto===false)return `<span style="color:#7b4fc9;font-weight:600">✎ ${L('ریٹ ہاتھ سے بدلا ہے (صرف اس کوٹیشن میں)','Rate changed by hand (this quotation only)','سعر معدّل يدويًا (لهذا العرض فقط)')}</span> <button class="sm" data-hsave="${i}">${L('یہ ریٹ لسٹ میں بھی محفوظ کریں','Save this rate to the list too','احفظه في القائمة أيضًا')}</button> <button class="sm alt" data-hlink="${i}">${L('لسٹ والا ریٹ واپس لائیں','Use the list rate again','استخدم سعر القائمة')}</button>`;
  const r=h.rinfo||{};
+ if(r.st==='split'&&h.bands){const tn={S:L('شیئرنگ','Sharing','مشاركة'),Q:L('کواڈ','Quad','رباعي'),T:L('ٹرپل','Triple','ثلاثي'),B:L('ڈبل','Double','ثنائي'),P:L('کوئنٹ','Quint','خماسي')};
+  return `<span style="color:#1f9d55;font-weight:600">✓ ${L('قیام دو ریٹ لسٹوں کی تاریخوں میں ہے — ہر رات کا ریٹ اس کی تاریخ کے حساب سے لگایا، اوسط ریٹ اوپر خانوں میں ہے:','The stay crosses two rate periods — each night uses the rate for its date; the average is in the boxes:','الإقامة تمتد على فترتين — لكل ليلة سعر تاريخها، والمتوسط في الخانات:')}</span>`+
+   h.bands.map(b=>`<br><span style="color:#0b2a5c">• <b>${b.n} ${L('راتیں','nights','ليالٍ')}</b> <bdi dir="ltr">${dU(b.from)} — ${dU(b.to)}</bdi> (${esc(b.label)}): ${['S','Q','T','B','P'].filter(k=>b[k]).map(k=>tn[k]+' '+num(b[k])).join('، ')}</span>`).join('')}
  if(r.st==='ok')return `<span style="color:#1f9d55;font-weight:600">✓ ${L('ریٹ خود بھرا: ','Rate filled from: ','السعر من: ')}${esc(r.label)}${esc(rng(r))}</span>`;
  if(r.st==='part')return `<span style="color:#c98a0b;font-weight:600">⚠ ${L('ریٹ: ','Rate: ','السعر: ')}${esc(r.label)}${esc(rng(r))} — ${L('قیام لسٹ کی آخری تاریخ سے آگے جا رہا ہے','stay runs past the list end date','الإقامة تتجاوز نهاية القائمة')}</span>`;
  if(r.st==='near')return `<span style="color:#c0392b;font-weight:600">⚠ ${L('ان تاریخوں کا ریٹ کسی لسٹ میں نہیں — قریب والی لسٹ کا ریٹ لگایا: ','No list covers these dates — nearest list used: ','لا توجد قائمة لهذه التواريخ — استُخدمت الأقرب: ')}${esc(r.label)}${esc(rng(r))}</span>`;
@@ -720,13 +736,18 @@ const iso=s=>'\u2066'+s+'\u2069';
 function header(c,title,noK,no,extra){plaque(c,title,300);T(c,S(noK)+': '+iso(no),50,350,'600 14px Poppins',NAVY);T(c,S('date')+': '+dfmt(extra&&extra.date||today()),1005,350,'600 14px Poppins',NAVY,'right');if(extra&&extra.mid)T(c,extra.mid,527.5,350,'600 13.5px Poppins','#c0392b','center')}
 function tableHead(c,y,cols,X,h=32){rr(c,50,y,955,h,8);c.fillStyle=NAVY;c.fill();cols.forEach((t,i)=>T(c,t,X[i]+10,y+h/2+5,'600 12.5px Poppins','#fff','left',(X[i+1]||1005)-X[i]-14))}
 function rowBg(c,y,h,i){c.fillStyle=i%2?'rgba(247,241,223,.95)':'rgba(255,250,240,.95)';c.fillRect(50,y,955,h)}
-function hotelTable(c,y,Sd,withRoom){const X=[50,140,368,446,550,654,716],rh=Sd.st.length>3?33:38;
- tableHead(c,y,[S('city'),S('hotel'),S('dist'),S('cin'),S('cout'),S('nights'),S('meals')],X);const y0=y;y+=32;
- Sd.st.forEach((s,i)=>{const h=s.h;rowBg(c,y,rh,i);const by=y+rh/2+5;
-  T(c,S(h.c),X[0]+10,by,'700 12.5px Poppins',GOLD,'left',84);T(c,h.name||'—',X[1]+10,by,'500 13.5px Poppins',INK,'left',212);
-  T(c,h.dist||'—',X[2]+10,by,'500 13px Poppins',INK,'left',64);T(c,s.i?dfmt(s.i):'—',X[3]+10,by,'500 13px Poppins',INK,'left',96);T(c,s.o?dfmt(s.o):'—',X[4]+10,by,'500 13px Poppins',INK,'left',96);
-  T(c,String(h.n),X[5]+24,by,'600 13.5px Poppins',INK);T(c,mealS(h.meal),X[6]+10,by,h.meal==='none'?'500 13.5px Poppins':'600 13.5px Poppins',h.meal==='none'?MUT:'#1f7a45','left',275);y+=rh});
- c.strokeStyle=GOLD;c.lineWidth=1.2;rr(c,50,y0,955,32+rh*Sd.st.length,8);c.stroke();return y}
+function hotelTable(c,y,Sd,withRoom,hideD){const showD=!hideD,base=Sd.st.length>3?33:38;
+ const X=showD?[50,140,368,446,550,654,716]:[50,150,520,640,716];
+ tableHead(c,y,showD?[S('city'),S('hotel'),S('dist'),S('cin'),S('cout'),S('nights'),S('meals')]:[S('city'),S('hotel'),S('dist'),S('nights'),S('meals')],X);const y0=y;y+=32;let tot=0;
+ Sd.st.forEach((s,i)=>{const h=s.h,bands=showD&&h.bands&&h.bands.length>1&&s.i?h.bands:null,rh=base+(bands?15:0);rowBg(c,y,rh,i);const by=y+(bands?base/2+2:rh/2+5);
+  const nX=showD?5:3,mX=showD?6:4;
+  T(c,S(h.c),X[0]+10,by,'700 12.5px Poppins',GOLD,'left',84);T(c,h.name||'—',X[1]+10,by,'500 13.5px Poppins',INK,'left',(X[2]-X[1])-16);
+  T(c,h.dist||'—',X[2]+10,by,'500 13px Poppins',INK,'left',(X[3]-X[2])-14);
+  if(showD){T(c,s.i?dfmt(s.i):'—',X[3]+10,by,'500 13px Poppins',INK,'left',96);T(c,s.o?dfmt(s.o):'—',X[4]+10,by,'500 13px Poppins',INK,'left',96)}
+  T(c,String(h.n),X[nX]+24,by,'600 13.5px Poppins',INK);T(c,mealS(h.meal),X[mX]+10,by,h.meal==='none'?'500 13.5px Poppins':'600 13.5px Poppins',h.meal==='none'?MUT:'#1f7a45','left',275);
+  if(bands){let d=s.i;const t=bands.map(b=>{const a=d;d=addD(d,b.n);return b.n+' '+S('nights')+': '+dfmt(a)+' – '+dfmt(d)}).join('   •   ');T(c,t,X[1]+10,by+16,'500 11px Poppins',MUT,'left',600)}
+  y+=rh;tot+=rh});
+ c.strokeStyle=GOLD;c.lineWidth=1.2;rr(c,50,y0,955,32+tot,8);c.stroke();return y}
 function airLogoBox(c,x,y,w,h){rr(c,x,y,w,h,8);c.fillStyle='#fff';c.fill();c.strokeStyle=GOLD;c.lineWidth=1;c.stroke();const AL=AIMG[$('air').value];
  if(AL&&AL.naturalWidth){const sc=Math.min((w-20)/AL.naturalWidth,(h-12)/AL.naturalHeight),iw=AL.naturalWidth*sc,ih=AL.naturalHeight*sc;c.drawImage(AL,x+w/2-iw/2,y+h/2-ih/2,iw,ih)}else T(c,airName(),x+w/2,y+h/2+6,'700 16px Poppins',NAVY,'center',w-10)}
 const waitAir=async()=>{const AL=AIMG[$('air').value];if(AL&&!AL.complete)await new Promise(r=>{AL.onload=AL.onerror=r})};
@@ -744,7 +765,7 @@ async function drawQuote(scroll){
  const fr=$('from').value||S('pak'),ar=SL==='en'?' → ':' ← ';
  [[S('dep'),$('tdate').value,$('depTime').value,fr+ar+S('ksa')],[S('arr'),Sd.arr,$('arrTime').value,S('ksa')],[S('ret'),Sd.ret,$('retTime').value,$('retDate').value?S('ksa')+ar+fr:S('asper')]]
   .forEach(([t,d,tm,sub],i)=>{const x=262+i*248;T(c,'✈ '+t,x,y+22,'700 12.5px Poppins',GOLD);T(c,d?dfmt(d)+(tm?'  •  '+t12(tm):''):'—',x,y+44,'700 14.5px Poppins',NAVY,'left',236);T(c,sub,x,y+63,'400 12px Poppins',MUT,'left',236)});
- y=hotelTable(c,560,Sd);
+ y=hotelTable(c,560,Sd,false,!$('qDates').checked);
  y+=40;T(c,S('ppp'),527.5,y,'700 18px Cinzel',NAVY,'center');c.fillStyle=goldGrad(c,330,725);c.fillRect(330,y+9,395,1.5);y+=22;
  const LST=TYPES.filter(([k])=>v('n'+k)>0).length?TYPES.filter(([k])=>v('n'+k)>0):TYPES,nL=LST.length,cw=Math.min(300,(955-(nL-1)*12)/nL),x0=527.5-(nL*cw+(nL-1)*12)/2;
  LST.forEach(([k],i)=>{const x=x0+i*(cw+12),n=v('n'+k),sel=n>0;rr(c,x,y,cw,104,12);c.fillStyle=sel?navG(c,y,104):'rgba(255,255,255,.95)';c.fill();c.lineWidth=2;c.strokeStyle=GOLD;c.stroke();
