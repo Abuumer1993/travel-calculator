@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../favicon.png?v=2"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0B2A5B">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Great+Vibes&family=Montserrat:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Great+Vibes&family=Montserrat:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: practical work tool for a travel agent, calm and clear
    IDEA: a hotel rate sheet printed on HH Travel & Tours letterhead
@@ -101,6 +101,8 @@ table.ed{border-collapse:collapse;width:100%;min-width:980px;direction:ltr;font-
       <div><label>دوسرا قمری مہینہ (اگر ہو)</label><select id="hm2"><option value="">—</option><option value="Muharram">محرم (Muharram)</option><option value="Safar">صفر (Safar)</option><option value="Rabi ul Awwal">ربیع الاول (Rabi ul Awwal)</option><option value="Rabi us Sani">ربیع الثانی (Rabi us Sani)</option><option value="Jumada al Ula">جمادی الاولیٰ (Jumada al Ula)</option><option value="Jumada al Ukhra">جمادی الثانیہ (Jumada al Ukhra)</option><option value="Rajab">رجب (Rajab)</option><option value="Shaban">شعبان (Shaban)</option><option value="Ramadan">رمضان (Ramadan)</option><option value="Shawwal">شوال (Shawwal)</option><option value="Dhul Qadah">ذوالقعدہ (Dhul Qadah)</option><option value="Dhul Hijjah">ذوالحجہ (Dhul Hijjah)</option></select></div>
       <div><label>قمری سال</label><input id="hy" dir="ltr" inputmode="numeric" placeholder="1448"></div>
       <div><label>ٹیبل کے نیچے چھوٹی لائن</label><input id="note" dir="ltr"></div>
+      <div><label>مشہور مہینہ (خطاطی میں، جیسے رمضان كريم)</label><input id="spMon" placeholder="رمضان كريم"></div>
+      <div><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="spAuto" style="width:auto"> ہول سیلر کی لسٹ میں رمضان، محرم وغیرہ لکھا ہو تو خود لگا دیں</label></div>
     </div></details>
   </div>
 
@@ -183,7 +185,7 @@ const COLS=['sharing','quad','triple','double','room'];
 const SAMPLE={perPage:'10',season:'3rd Ashra: تیسرا عشرہ',checkin:'26 FEB',checkout:'11 MAR',note:'',notesLang:'en',srcCur:'SAR',outCur:'SAR',fx:'',round:'50',pCur:'SAR',pPer:'0',pRoom:'0',
 rows:[['MANAZIL AL MARJAN','SHAHRA ASLAM','Shuttle Service','45','56','75','113','225'],['DAR AJYAL 1','SUMALIA LADIES GATE SIDE','750M','51','63','75','112','225'],['RAGHAT 8','QURBAN ROAD','800M','51','63','82','120','240'],['SAFA TOWER','QURBAN ROAD','700M','','','','','',1],['ABDULAH FOUZAN','QURBAN ROAD','600M','55','68','91','137','275'],['KARAM AL DAHABIYA','QURBAN ROAD','550M','61','76','101','152','305'],['DIYAR SAFA','MASJID BILAL SIDE','700M','52','65','87','130','260'],['NOZAL FALALH AWALI','OPPOSITE ALBAIK','600M','60','75','100','150','300'],['ALKARAM ALJADID','BABUL ISLAM SIDE','400M','73','91','122','183','365'],['ELAF QUBA','QUBA ROAD','400M','75','93','122','180','360'],['ROH TIBAH','MARKAZIA','100M','95','118','155','230','460'],['WADIYAR AL MADINA','BABUL ISLAM SIDE','600M','72','90','120','180','360'],['MARKAZIA','MARKAZIA','200M','N/A','118','155','230','460']]
  .map(r=>({city:'MADINA',name:r[0],location:r[1],distance:r[2],sharing:r[3],quad:r[4],triple:r[5],double:r[6],room:r[7],od:!!r[8]}))};
-const FIELDS=['sortBy','validOn','company','notesLang','notesEn','notesUr','layout','perPage','gm1','gm2','gy','hm1','hm2','hy','checkin','checkout','note','srcCur','outCur','fx','round','pCur','pPer','pRoom'];
+const FIELDS=['spMon','sortBy','validOn','company','notesLang','notesEn','notesUr','layout','perPage','gm1','gm2','gy','hm1','hm2','hy','checkin','checkout','note','srcCur','outCur','fx','round','pCur','pPer','pRoom'];
 let S;
 try{S=JSON.parse(localStorage.getItem('hhRates')||'null')}catch(e){}
 if(!S||!S.rows)S=JSON.parse(JSON.stringify(SAMPLE));
@@ -590,7 +592,13 @@ function draw0(page){
   cx.save();const cg=cx.createLinearGradient(2000,0,2200,0);cg.addColorStop(0,'rgba(255,255,255,0)');cg.addColorStop(1,'rgba(255,255,255,1)');
   cx.fillStyle=cg;cx.fillRect(2000,0,200,860);cx.fillStyle='#fff';cx.fillRect(2200,0,W-2200,860);
   const vg=cx.createLinearGradient(0,860,0,1000);vg.addColorStop(0,'rgba(255,255,255,1)');vg.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=vg;cx.fillRect(2000,860,W-2000,140);cx.restore();
-  {const yr=(S.hy||'').trim();if(yr){cx.save();cx.shadowColor='rgba(255,255,255,.9)';cx.shadowBlur=6;fitText(yr+' HJ',1418,748,380,60,700,'Cinzel,serif','#8a5a1c');cx.restore()}}
+  {const yr=(S.hy||'').trim(),sp=(S.spMon||'').trim();
+   if(sp){/* famous month in calligraphy beside the year, under PACKAGES */
+    cx.save();cx.textAlign='center';cx.textBaseline='middle';let fs=92;do{cx.font=`700 ${fs}px "Aref Ruqaa","Amiri","Noto Naskh Arabic",serif`;fs-=4}while(cx.measureText(sp).width>400&&fs>36);
+    const mx=1418,my=744;cx.lineJoin='round';cx.lineWidth=8;cx.strokeStyle='#ffffff';cx.shadowColor='rgba(11,36,87,.35)';cx.shadowBlur=12;cx.strokeText(sp,mx,my);cx.shadowColor='transparent';
+    const g=cx.createLinearGradient(0,my-fs/2,0,my+fs/2);g.addColorStop(0,'#e8c66a');g.addColorStop(.55,'#b8862a');g.addColorStop(1,'#8a5a1c');cx.fillStyle=g;cx.fillText(sp,mx,my);cx.restore();
+    /* the Hijri year is already in the band below, so the month takes its place here */}
+   else if(yr){cx.save();cx.shadowColor='rgba(255,255,255,.9)';cx.shadowBlur=6;fitText(yr+' HJ',1418,748,380,60,700,'Cinzel,serif','#8a5a1c');cx.restore()}}
   }
   /* info band covers the middle ribbon */
   const bY=795,bH=170,bX=90,bW=2648;
@@ -817,6 +825,8 @@ $('readBtn').onclick=async()=>{
       if(first.currency)S.srcCur=first.currency==='PKR'?'PKR':'SAR';
     }else S.rows=S.rows.concat(rows);
     if(monthy(S.season))S.season='';
+    if(S.spAuto!==false){const mt=(JSON.stringify(first||{})+' '+JSON.stringify(all.slice(0,3))).match(/LAST\s*(10|TEN)\s*DAYS|3RD\s*ASHRA|آخری\s*عشر|RAMAD[AH]?AN|RAMZAN|رمضان|MUHARRAM|محرم|RABI\W*(UL|AL)?\W*AWW?AL|ربیع|RAJAB|رجب|SHA'?BAN|شعبان|DHU\W*L?\W*HIJJ?A|ذوالحج|\bEID\b|عید/i);
+      if(mt){const u=mt[0].toUpperCase();S.spMon=/LAST|ASHRA|عشر/.test(u)?'العشر الأواخر':/RAMA|RAMZ|رمضان/.test(u)?'رمضان كريم':/MUHAR|محرم/.test(u)?'محرم الحرام':/RABI|ربیع/.test(u)?'ربيع الأول':/RAJAB|رجب/.test(u)?'رجب المرجب':/SHA|شعبان/.test(u)?'شعبان المعظم':/HIJJ|ذوالحج/.test(u)?'ذو الحجة':'عيد مبارك';$('spMon').value=S.spMon}}
     S.autoM=true;autoMonths();
     const ex=purgeExpired();const dm=dedupe()+(ex?` 🗓 ${ex} ہوٹل پرانی تاریخ کے تھے، ہٹا دیے گئے۔`:'');fillForm();changed();pasted=[];$('pasteMsg').textContent='';pg=0;$('dupMsg').textContent=dm;
     const mk=rows.filter(r=>r.city==='MAKKAH').length;if(mk&&mk<rows.length){S.layout='combined';$('layout').value='combined';changed()}msg.textContent=`✔ ${rows.length} ہوٹل پڑھ لیے گئے (مکہ ${mk}، مدینہ ${rows.length-mk})۔ ہر ہوٹل کا شہر ٹیبل میں چیک کر لیں۔ براہِ کرم ٹیبل میں نام اور ریٹ ایک بار ضرور چیک کر لیں۔`;
@@ -829,8 +839,16 @@ async function makeBlob(page,fmt){FULL=true;try{draw(page);return await new Prom
 function fname(p,ext){const pr=p.ci?'-'+[p.ci,p.co].filter(Boolean).map(x=>{const d=parseD(x);return d?d.getDate()+GMN[d.getMonth()].slice(0,3):''}).join('-'):'';return `${S.company==='sky'?'SkyKing':'HH'}-${p.city.replace(/ & /,'-')}${pr}${p.parts>1?'-'+p.part:''}.${ext}`}
 const OKMSG='✔ محفوظ ہو گیا — کمپیوٹر کے Downloads فولڈر میں دیکھیں (موبائل پر Files / Downloads میں)۔';
 function dlErr(e){return e?.code==='declined'?'آپ نے محفوظ کرنا منسوخ کر دیا۔':e?.code==='host_unavailable'?'یہ ایپ یہاں فائل محفوظ نہیں کر سکتی — "تصویر کھولیں" دبا کر محفوظ کریں یا براؤزر میں کھولیں۔':e?.msg||'ڈاؤن لوڈ نہیں ہو سکا — "تصویر کھولیں" دبا کر تصویر پر رائٹ کلک (موبائل پر انگلی دبا کر) Save کریں۔'}
+{const a=$('spAuto');if(a){a.checked=S.spAuto!==false;a.onchange=()=>{S.spAuto=a.checked;save()}}try{document.fonts.load('700 60px "Aref Ruqaa"','\u0631\u0645\u0636\u0627\u0646').then(()=>draw())}catch(e){}}
+/* before saving: anything missing in the list is reported; a second tap within 10 seconds saves anyway */
+let gapOkR=0;
+function rateGaps(){const g=[];if(!S.rows.length)g.push('لسٹ خالی ہے');
+  S.rows.forEach((r,i)=>{const m=[];if(!String(r.name||'').trim())m.push('ہوٹل کا نام');if(!r.od&&!['sharing','quad','triple','double','room','quint'].some(k=>String(r[k]||'').trim()))m.push('کوئی ریٹ نہیں');
+    if(!(r.ci||S.checkin)||!(r.co||S.checkout))m.push('تاریخیں (چیک اِن / چیک آؤٹ)');if(!String(r.distance||'').trim())m.push('فاصلہ');if(m.length)g.push(`لائن ${i+1}${r.name?' ('+r.name+')':''}: ${m.join('، ')}`)});
+  return g}
 document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{
   const fmt=b.dataset.dl,m=$('dlMsg'),P=pages();if(!P.length){m.textContent='لسٹ میں کوئی ہوٹل نہیں۔';return}
+  {const g=rateGaps();if(g.length&&Date.now()-gapOkR>10000){gapOkR=Date.now();m.style.color='#a61b1b';m.textContent='⛔ ریٹ لسٹ میں کمی ہے: '+g.slice(0,8).join(' • ')+(g.length>8?` (اور ${g.length-8})`:'')+' — درست کر لیں، یا پھر بھی بنانا ہو تو 10 سیکنڈ کے اندر دوبارہ دبائیں۔';return}m.style.color=''}
   document.querySelectorAll('[data-dl]').forEach(x=>x.disabled=true);m.textContent='تیار ہو رہا ہے…';
   try{
     const d=await window.claude?.use?.('downloads');if(!d)throw{};

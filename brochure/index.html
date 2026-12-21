@@ -195,6 +195,8 @@ button.bopen{width:100%;margin:8px 0;background:#1f7a4d;border-color:#1f7a4d;col
           <label class="chk"><input type="checkbox" id="bkOne" checked> ہر پیکج کا الگ بروشر</label>
         </div>
         <p id="bCount" class="hint"></p>
+        <div class="checks" id="fmtBatchBox"></div>
+        <p id="bGaps" class="bnote warn" hidden></p>
         <button type="button" id="bGo">چیک شدہ سب کے بروشر بنائیں (ZIP)</button>
       </div>
     </fieldset>
@@ -208,6 +210,7 @@ button.bopen{width:100%;margin:8px 0;background:#1f7a4d;border-color:#1f7a4d;col
         <label>مشہور مہینہ (خاص لکھائی)<select id="monP"><option value="">— کوئی نہیں —</option><option value="رمضان كريم|RAMADAN SPECIAL">رمضان کریم</option><option value="رمضان المبارك|RAMADAN UMRAH">رمضان المبارک</option><option value="العشر الأواخر|LAST 10 DAYS OF RAMADAN">رمضان کا آخری عشرہ</option><option value="محرم الحرام|MUHARRAM SPECIAL">محرم الحرام</option><option value="ربيع الأول|RABI UL AWWAL SPECIAL">ربیع الاول</option><option value="رجب المرجب|RAJAB SPECIAL">رجب المرجب</option><option value="شعبان المعظم|SHABAN SPECIAL">شعبان المعظم</option><option value="ذو الحجة|DHUL HIJJAH">ذوالحجہ</option><option value="عيد مبارك|EID SPECIAL">عید مبارک</option><option value="*">اپنی لکھائی…</option></select></label>
         <label>مہینے کی لکھائی (بڑی)<input id="mon" placeholder="مثلاً رمضان كريم"></label>
         <label>نیچے چھوٹی لکھائی (اختیاری)<input id="mon2" placeholder="RAMADAN SPECIAL" dir="ltr"></label>
+        <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="monAuto" checked style="width:auto"> ہول سیلر کے بروشر میں مہینہ لکھا ہو (رمضان، محرم…) تو خود لگا دیں <button type="button" class="small ghost" id="monClr" style="margin-inline-start:auto">مہینہ ہٹائیں</button></label>
         <label>سال<input id="year"></label>
         <label>روانگی کا ایئرپورٹ<input id="airport"></label>
         <label>راتیں<input id="nights"></label>
@@ -587,6 +590,9 @@ function makePatched(src,im,lang){
   return c;
 }
 (function(){document.addEventListener("DOMContentLoaded",function(){var p=$("monP");if(!p)return;
+  try{$("monAuto").checked=localStorage.getItem("hh-mon-auto")!=="0";}catch(x){}
+  $("monAuto").addEventListener("change",function(){try{localStorage.setItem("hh-mon-auto",this.checked?"1":"0");}catch(x){}});
+  $("monClr").addEventListener("click",function(){$("mon").value="";$("mon2").value="";p.value="";["mon","mon2"].forEach(function(id){$(id).dispatchEvent(new Event("input",{bubbles:true}));});});
   p.addEventListener("change",function(){var v=p.value;if(!v)return;if(v==="*"){$("mon").focus();return;}var a=v.split("|");$("mon").value=a[0];$("mon2").value=a[1]||"";
     ["mon","mon2"].forEach(function(id){$(id).dispatchEvent(new Event("input",{bubbles:true}));});});
   ["mon","mon2"].forEach(function(id){$(id).addEventListener("input",function(){if(typeof draw==="function")draw();});});
@@ -717,6 +723,7 @@ function header(bgSrc){
   line(T.days,up($("days").value),396.48,278.32,64.24,"#ffffff",236);
   monthMark(false);
 }
+function starAt(x,y,r,c){ctx.save();ctx.fillStyle=c;ctx.beginPath();for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r*0.45:r;ctx.lineTo((x+Math.cos(a)*rr2)*S,(y+Math.sin(a)*rr2)*S);}ctx.closePath();ctx.fill();ctx.restore();}
 /* a famous month (Ramadan, Muharram ...) written in calligraphy in the free space beside the days badge */
 function monthMark(sky){
   var t=($("mon")&&$("mon").value||"").trim(),t2=($("mon2")&&$("mon2").value||"").trim();if(!t&&!t2)return;
@@ -727,7 +734,12 @@ function monthMark(sky){
     ctx.shadowColor="rgba(0,0,0,0.28)";ctx.shadowBlur=6*S;ctx.shadowOffsetY=2*S;
     ctx.lineJoin="round";ctx.lineWidth=(sky?3:2.6)*S;ctx.strokeStyle=sky?"#ffffff":"#0b2350";ctx.strokeText(t,cx*S,y);ctx.shadowColor="transparent";
     if(sky)ctx.fillStyle="#e2462a";else{var g=ctx.createLinearGradient(0,y-asc,0,y+des);g.addColorStop(0,"#f6de93");g.addColorStop(0.55,"#c9992e");g.addColorStop(1,"#9a6f1c");ctx.fillStyle=g;}
-    ctx.fillText(t,cx*S,y);var bot=y/S+des/S;}
+    ctx.fillText(t,cx*S,y);var bot=y/S+des/S;
+    /* ornament: a crescent and star at the start of the words, and a small star at the end */
+    var tw=ctx.measureText(t).width/S,top=y/S-asc/S,ox=cx+tw/2+16,oy=top+12,acc=sky?"#e2462a":"#c9992e";
+    ctx.shadowColor="transparent";ctx.fillStyle=acc;ctx.beginPath();ctx.arc(ox*S,oy*S,10*S,0,Math.PI*2);ctx.fill();
+    ctx.globalCompositeOperation="destination-out";ctx.beginPath();ctx.arc((ox+4.5)*S,(oy-2.5)*S,8.6*S,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation="source-over";
+    starAt(ox+8,oy+2,3.6,acc);starAt(cx-tw/2-12,oy+6,3,acc);}
   if(t2){var yy=t?bot+16:cy;ctx.font='800 '+(13*S).toFixed(2)+'px "Montserrat","Poppins",sans-serif';var w2=Math.min(mw,ctx.measureText(t2).width/S+8);
     ctx.fillStyle=sky?"#00234c":"#0b2350";ctx.fillText(t2,cx*S,yy*S,mw*S);
     ctx.fillStyle=sky?"#e2462a":"#c9992e";ctx.fillRect((cx-w2/2-26)*S,(yy-4.5)*S,20*S,1.4*S);ctx.fillRect((cx+w2/2+6)*S,(yy-4.5)*S,20*S,1.4*S);}
@@ -1340,6 +1352,17 @@ function checkPk(p){
   vals.forEach(function(v,k){if(v===null)return;if(prev!==null&&v<prev){bad.push(prevK,k);out.push("ریٹ ترتیب میں نہیں: عام طور پر شیئرنگ سب سے کم اور ڈبل سب سے زیادہ ہوتا ہے۔");}prev=v;prevK=k;});
   return {msgs:out.filter(function(m,i){return out.indexOf(m)===i;}),bad:bad};
 }
+/* things a brochure must have before it can be made: if any is missing the brochure is marked red and is not made */
+function gapsOf(d){var c=d.c||{},g=[],dl=(c.dates||"").trim(),anyOwn=(d.pk||[]).some(function(p){return (p.dates||"").trim();});
+  if(!dl&&!anyOwn)g.push("سفر کی تاریخیں نہیں");if(!(c.bag||"").trim())g.push("بیگیج نہیں");if(!(c.days||"").trim())g.push("دن نہیں");
+  if(!(c.route||"").trim())g.push("روٹ نہیں");if(!(c.nights||"").trim()&&!(d.pk||[]).some(function(p){return (p.nights||"").trim();}))g.push("راتیں نہیں");
+  if(!d.airline)g.push("ایئرلائن نہیں چنی گئی");if(!(d.pk||[]).length)g.push("کوئی پیکج نہیں");
+  var RN=["شیئرنگ","کواڈ","ٹرپل","ڈبل"];
+  (d.pk||[]).forEach(function(p,j){var m=[];if(!(p.mkName||"").trim())m.push("مکہ ہوٹل کا نام");if(!(p.mdName||"").trim())m.push("مدینہ ہوٹل کا نام");
+    var on=[0,1,2,3].filter(rOn);if(!on.some(function(k){return hasRate(p.r[k]);}))m.push("کوئی ریٹ نہیں");
+    else on.forEach(function(k){if(!hasRate(p.r[k])&&(d.pk||[]).every(function(q){return !hasRate(q.r[k]);}))m.push(RN[k]+" کا خانہ چالو ہے مگر ریٹ خالی (بند کریں یا ریٹ لکھیں)");});
+    if(m.length)g.push("پیکج "+(j+1)+": "+m.filter(function(x,i){return m.indexOf(x)===i;}).join("، "));});
+  return g.filter(function(x,i){return g.indexOf(x)===i;});}
 function checkAll(list){
   var n=0;list.forEach(function(p){if(checkPk(p).msgs.length)n++;});return n;
 }
@@ -1632,7 +1655,7 @@ var PROMPT='You are reading a photo of a travel wholesaler\'s Umrah package broc
 'Return ONLY a JSON object, no prose, with exactly these keys:\n'+
 '{"days":"15 DAYS","airport":"LAHORE","airline":"airline name as printed, or empty string","dates":["19 NOV - 03 DEC"],"route":"LHE - JED - LHE","nights":"6+5+3 NIGHTS","baggage":["20KG / 20KG"],'+
 '"packages":[{"makkahHotel":"","makkahDistance":"","madinahHotel":"","madinahDistance":"","rates":{"sharing":null,"quad":null,"triple":null,"double":null},"nights":"","dates":[],"ziyarat":null}],'+
-'"infant":null,"childWithoutBed":null,"childWithBed":"","ziyaratMakkah":false,"ziyaratMadinah":false}\n'+
+'"infant":null,"childWithoutBed":null,"childWithBed":"","ziyaratMakkah":false,"ziyaratMadinah":false,"month":""}\n'+
 'Rules: use UPPERCASE. dates: one entry per departure, written as "DD MON - DD MON" (departure - return); if only flight lines are printed, take the dates from them. '+
 'route: three-letter airport codes, departure - arrival - return. nights: Makkah+Madinah+Makkah nights when printed, else total nights; end with " NIGHTS". '+
 'Distances exactly as printed, in brackets, for example "(700-800 MTR)" or "(SHUTTLE SERVICE)", without the nights. '+
@@ -1642,8 +1665,16 @@ var PROMPT='You are reading a photo of a travel wholesaler\'s Umrah package broc
 'A rate the brochure prints as N/A, NA, "-" or "not available" is the string "N/A"; a room that is simply not listed is null. '+
 'Per package, fill nights, dates and ziyarat ONLY when that package prints its own value that differs from the brochure-wide one; otherwise leave nights "", dates [] and ziyarat null. '+
 'Package ziyarat is one of "both", "makkah", "madinah", "none", or null. '+
+'month: the Islamic month or season the packages are for, ONLY when printed (for example RAMADAN, LAST 10 DAYS OF RAMADAN, MUHARRAM, RABI UL AWWAL, RAJAB, SHABAN, DHUL HIJJAH, EID); otherwise an empty string. '+
 'Leave out the wholesaler\'s name, phone numbers, PNR, booking codes and published date. If something is not printed, use an empty string, null or an empty list. Never guess a number you cannot read.';
 function str(v){return typeof v==="string"?v.trim():"";}
+/* famous months: what to look for in a wholesaler's brochure, and what to write on ours */
+var MONTHS=[[/(LAST|AKHIR[IY]?)\s*(10|TEN|ASHRA)|آخری\s*عشر|العشر\s*الأواخر|ETIKAF|ITIKAF|اعتکاف/i,"العشر الأواخر","LAST 10 DAYS OF RAMADAN"],
+ [/RAMAD[AH]?AN|RAMZAN|رمضان/i,"رمضان كريم","RAMADAN SPECIAL"],[/MUHARRAM|محرم/i,"محرم الحرام","MUHARRAM SPECIAL"],
+ [/RABI\W*(UL|AL)?\W*AWW?AL|ربیع\s*الاول|ربيع\s*الأول|MILAD/i,"ربيع الأول","RABI UL AWWAL SPECIAL"],[/RAJAB|رجب/i,"رجب المرجب","RAJAB SPECIAL"],
+ [/SHA'?BAN|SHABAAN|شعبان/i,"شعبان المعظم","SHABAN SPECIAL"],[/DHU\W*L?\W*HIJJ?A|ZIL\W*HAJJ|ذوالحج|ذو\s*الحجة/i,"ذو الحجة","DHUL HIJJAH"],[/\bEID\b|عید|عيد/i,"عيد مبارك","EID SPECIAL"]];
+function monthOf(d){var t=(str(d&&d.month)+" "+JSON.stringify(d||{})).slice(0,6000);for(var i=0;i<MONTHS.length;i++)if(MONTHS[i][0].test(t))return [MONTHS[i][1],MONTHS[i][2]];return null;}
+function monAuto(){var e=$("monAuto");return !e||e.checked;}
 function digits(v){if(isNA(v))return "N/A";var n=typeof v==="number"?Math.round(v):num(v);return n===null||n<=0?"":String(n);}
 function applyRead(d){
   if(!d||typeof d!=="object"||!Array.isArray(d.packages)||!d.packages.length)throw new Error("empty");
@@ -1656,6 +1687,7 @@ function applyRead(d){
   $("infant").value=digits(d.infant);$("childNo").value=digits(d.childWithoutBed);
   $("childBed").value=typeof d.childWithBed==="number"?digits(d.childWithBed):up(str(d.childWithBed));
   $("zMk").checked=d.ziyaratMakkah===true;$("zMd").checked=d.ziyaratMadinah===true;
+  if(monAuto()){var mo=monthOf(d);$("mon").value=mo?mo[0]:"";$("mon2").value=mo?mo[1]:"";}
   var an=slug(str(d.airline)),hit=an&&airlines.filter(function(a){return a.id===an||a.id.indexOf(an)===0||an.indexOf(a.id)===0||(a.code&&a.code.toLowerCase()===an);})[0];
   var known=!!hit;if(hit)$("airline").value=hit.id;
   pk=d.packages.slice(0,24).map(function(p){
@@ -1706,7 +1738,12 @@ function nameFor(view,ext){
   else t="ALL-PACKAGES"+(pages().length>1?"-P"+(+v[1]+1):"");
   return ($("company").value==="sky"?"SKY-":"HH-")+d+"-"+t+"."+ext;
 }
+var gapOk=0;
+/* before saving one brochure: say what is missing; a second tap within 10 seconds saves anyway */
+function gapGate(sayFn){var gp=gapsOf(snapshot());if(!gp.length||Date.now()-gapOk<10000)return true;gapOk=Date.now();
+  sayFn("⛔ اس بروشر میں کمی ہے: "+gp.join("، ")+" — درست کر لیں، یا پھر بھی بنانا ہو تو 10 سیکنڈ کے اندر دوبارہ دبائیں۔","warn");return false;}
 function save(type,ext){
+  if(!gapGate(say))return;
   /* show at once that work has started; a brochure this sharp takes a moment to pack */
   var btns=[$("saveJpg"),$("savePng")];btns.forEach(function(b){if(b)b.disabled=true;});
   say("بروشر تیار ہو رہا ہے، چند سیکنڈ…");
@@ -1755,13 +1792,19 @@ function preloadAll(){
     im.addEventListener("load",res);im.addEventListener("error",res);setTimeout(res,8000);
   });}));
 }
+document.addEventListener("DOMContentLoaded",function(){var a=$("fmtBatchBox");if(a){a.innerHTML=fmtSel("fmtBatch");fmtBind("fmtBatch");}
+  var pz=$("pickZip");if(pz&&!$("fmtPick")){var w=document.createElement("div");w.className="checks";w.innerHTML=fmtSel("fmtPick");pz.parentNode.insertBefore(w,pz);fmtBind("fmtPick");}
+  [0,1,2,3].forEach(function(k){var e=$("rv"+k);if(e)e.addEventListener("change",function(){if(typeof renderBatch==="function"&&batch.length)renderBatch();});});});
+function imgFmt(){try{return localStorage.getItem("hh-imgfmt")==="png"?"png":"jpg";}catch(x){return "jpg";}}
+function fmtSel(id){return '<label class="chk" style="gap:6px">تصویر کی قسم: <select id="'+id+'" style="width:auto"><option value="jpg">JPG (چھوٹی فائل)</option><option value="png">PNG (بہترین معیار)</option></select></label>';}
+function fmtBind(id){var e=$(id);if(!e)return;e.value=imgFmt();e.addEventListener("change",function(){try{localStorage.setItem("hh-imgfmt",e.value);}catch(x){}["fmtPick","fmtBatch"].forEach(function(o){if($(o))$(o).value=e.value;});});}
 /* draws each chosen brochure in turn and collects the pictures, then puts the preview back */
 function renderAll(views){
   var keep=$("view").value;
   return preloadAll().then(function(){
     return views.reduce(function(pr,v){return pr.then(function(arr){return new Promise(function(res){
       $("view").value=v;draw();
-      cv.toBlob(function(b){if(b)arr.push({name:nameFor(v,"jpg"),blob:b});res(arr);},"image/jpeg",0.92);
+      var fm=imgFmt();cv.toBlob(function(b){if(b)arr.push({name:nameFor(v,fm),blob:b});res(arr);},fm==="png"?"image/png":"image/jpeg",0.92);
     });});},Promise.resolve([]));
   }).then(function(arr){$("view").value=keep;draw();return arr;});
 }
@@ -1793,6 +1836,7 @@ function showShots(arr){
 }
 function busy(on){["pickZip","pickEach","pickAll","pickNone"].forEach(function(id){$(id).disabled=on;});}
 function runPick(asZip){
+  if(!gapGate(pickSay))return;
   var views=chosen();
   if(!views.length){pickSay("کم از کم ایک بروشر چنیں۔","warn");return;}
   busy(true);pickSay(views.length+" بروشر تیار ہو رہے ہیں۔");
@@ -1850,6 +1894,7 @@ function dataFromRead(d,base){
   c.infant=digits(d.infant);c.childNo=digits(d.childWithoutBed);
   c.childBed=typeof d.childWithBed==="number"?digits(d.childWithBed):up(str(d.childWithBed));
   c.zMk=d.ziyaratMakkah===true?"1":"";c.zMd=d.ziyaratMadinah===true?"1":"";
+  if(monAuto()){var mo=monthOf(d);c.mon=mo?mo[0]:"";c.mon2=mo?mo[1]:"";}
   var an=slug(str(d.airline)),hit=an&&airlines.filter(function(a){return a.id===an||a.id.indexOf(an)===0||an.indexOf(a.id)===0||(a.code&&a.code.toLowerCase()===an);})[0];
   if(hit)o.airline=hit.id;else note=str(d.airline)?"ایئرلائن \""+str(d.airline)+"\" فہرست میں نہیں ملی، کھول کر خود چن لیں۔":"بروشر پر ایئرلائن نہیں ملی، کھول کر خود چن لیں۔";
   if(!c.days||!c.dates)note=(note?note+" ":"")+(!c.days?"دن نہیں ملے۔ ":"")+(!c.dates?"تاریخیں نہیں ملیں۔":"");
@@ -1886,6 +1931,7 @@ function summaryHTML(i){
   });
   h+="</tbody></table></div>";
   if(warns.length)h+='<p class="bnote warn">'+esc(warns.join("  "))+'</p>';
+  var gp=gapsOf(Object.assign({airline:d.airline},d));if(gp.length)h+='<p class="bnote bad" style="background:#fde2e2;color:#a61b1b;border:1px solid #f3a5a5;border-radius:8px;padding:6px 8px;font-weight:600">⛔ یہ بروشر نہیں بنے گا — کمی: '+esc(gp.join(" • "))+'</p>';
   var pr=num(c.profit)||0;
   h+='<p class="hint" style="margin:0">اوپر ہول سیلر کے وہ ریٹ ہیں جو پڑھے گئے۔ بروشر پر ان میں '+pr.toLocaleString("en-US")+' روپے منافع جمع ہو کر چھپے گا۔</p>';
   if(b.note)h+='<p class="bnote warn">'+esc(b.note)+'</p>';
@@ -1893,8 +1939,8 @@ function summaryHTML(i){
 }
 function cardHTML(i){
   var b=batch[i],st=STATUS[b.status]||STATUS.wait,ok=b.status==="ok";
-  var chip=st[1]+(ok?" • "+b.data.pk.length+" پیکج":"");
-  return '<div class="bitem'+(activeB===i?" on":"")+'" data-card="'+i+'">'+
+  var gp=ok?gapsOf(b.data):[],chip=st[1]+(ok?" • "+b.data.pk.length+" پیکج":"")+(gp.length?" • ⛔ کمی ہے":"");
+  return '<div class="bitem'+(activeB===i?" on":"")+(gp.length?" gap":"")+'" data-card="'+i+'"'+(gp.length?' style="border:2px solid #e04848;background:#fff5f5"':"")+'>'+
     (b.thumb?'<img class="bthumb" src="'+b.thumb+'" data-big="'+i+'" alt="ہول سیلر بروشر '+(i+1)+' کی تصویر">':'<div class="bthumb"></div>')+
     '<div class="bmain"><div class="bhead"><strong>'+(i+1)+'</strong><input class="bname" data-b="'+i+'" value="'+esc(b.name)+'" aria-label="ہول سیلر کا نام (فولڈر کا نام)"><span class="chip '+st[0]+'">'+chip+'</span></div>'+
     (ok&&activeB!==i?'<button type="button" class="bopen" data-bact="open" data-b="'+i+'">پیکجز کھولیں اور بروشر بنائیں ('+b.data.pk.length+')</button>':"")+
@@ -2084,9 +2130,10 @@ function updateCount(){
 ["bcHH","bcSky","bkAll","bkOne"].forEach(function(id){$(id).addEventListener("change",updateCount);});
 function busyOn(t){$("bBusyTxt").textContent=t;$("bBusy").classList.add("on");}
 function busyOff(){$("bBusy").classList.remove("on");}
-function renderView(v){return new Promise(function(res){$("view").value=v;draw();cv.toBlob(function(b){res(b);},"image/jpeg",0.92);});}
+function renderView(v){return new Promise(function(res){$("view").value=v;draw();var fm=imgFmt();cv.toBlob(function(b){res(b);},fm==="png"?"image/png":"image/jpeg",0.92);});}
 $("bGo").addEventListener("click",async function(){
-  var idx=[];batch.forEach(function(b,i){if(b.status==="ok"&&b.checked)idx.push(i);});
+  var idx=[],skip=[];batch.forEach(function(b,i){if(b.status==="ok"&&b.checked){var gp=gapsOf(b.data);if(gp.length)skip.push((i+1)+" ("+b.name+"): "+gp.join("، "));else idx.push(i);}});
+  var gb=$("bGaps");if(gb){gb.hidden=!skip.length;gb.textContent=skip.length?"⛔ یہ بروشر نہیں بنائے گئے کیونکہ ان میں کمی ہے — "+skip.join("  |  "):"";}
   var cos=bCompanies();
   if(!idx.length||!cos.length)return;
   if(!downloads){bSay("اس جگہ فائل محفوظ کرنے کی سہولت نہیں ملی۔ ایپ کو claude.ai میں کھول کر کوشش کریں۔","warn");return;}
@@ -2105,7 +2152,7 @@ $("bGo").addEventListener("click",async function(){
         if($("bkOne").checked)pk.forEach(function(p,k){views.push("one:"+k);});
         for(var v=0;v<views.length;v++){
           var blob=await renderView(views[v]);if(!blob)continue;
-          files.push({name:bFolder(i)+"/"+nameFor(views[v],"jpg"),data:new Uint8Array(await blob.arrayBuffer())});made++;
+          files.push({name:bFolder(i)+"/"+nameFor(views[v],imgFmt()),data:new Uint8Array(await blob.arrayBuffer())});made++;
         }
       }
       busyOn((co==="sky"?"Sky Novel":"HH Travel")+" کے "+files.length+" بروشر ایک ZIP فائل میں محفوظ ہو رہے ہیں۔ تصدیق کریں۔");

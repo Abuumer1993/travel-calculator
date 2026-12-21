@@ -209,7 +209,9 @@ function readRates(text){var lines=String(text).split(/\r?\n/).map(clean).filter
  out=out.filter(function(h){return h.name&&(h.onDemand||h.sharing||h.quad||h.triple||h.double||h.room)});out.forEach(function(h){delete h._nameless});
  out.forEach(function(h){if(h.onDemand&&!(h.sharing||h.quad||h.triple||h.double||h.room)){h.sharing=h.quad=h.triple=h.double=h.room=""}if(!h.city)h.city=cityOf(h.name)||"";["sharing","quad","triple","double","room"].forEach(function(k){if(h[k]==="N/A"&&!h.onDemand)h[k]="N/A"})});
  return{wholesaler:"",season:season,checkin:cin,checkout:cout,currency:/\b(PKR|RS\.?|RUPEES?)\b/i.test(text)&&!/RATES?\s+IN\s+SAR/i.test(text)?"PKR":"SAR",hotels:out}}
-function readBrochure(text){var T=String(text),U=T.toUpperCase(),lines=T.split(/\r?\n/).map(clean);
+var MONRX=/LAST\s*(10|TEN)\s*DAYS|آخری\s*عشر|العشر\s*الأواخر|ITIKAF|ETIKAF|اعتکاف|RAMAD[AH]?AN|RAMZAN|رمضان|MUHARRAM|محرم|RABI\W*(UL|AL)?\W*AWW?AL|ربیع\s*الاول|ربيع\s*الأول|RAJAB|رجب|SHA'?BAN|SHABAAN|شعبان|DHU\W*L?\W*HIJJ?A|ZIL\W*HAJJ|ذوالحج|ذو\s*الحجة|\bEID\b|عید|عيد/i;
+function readBrochure(text){var _r=readBrochure0(text);try{var mm=String(text).match(MONRX);if(_r&&typeof _r==="object")_r.month=mm?mm[0]:""}catch(x){}return _r}
+function readBrochure0(text){var T=String(text),U=T.toUpperCase(),lines=T.split(/\r?\n/).map(clean);
  var d={days:"",airport:"",airline:"",dates:[],route:"",nights:"",baggage:[],packages:[],infant:null,childWithoutBed:null,childWithBed:"",ziyaratMakkah:false,ziyaratMadinah:false};
  var m=U.match(/(\d{1,2})\s*DAYS?\b/);if(m)d.days=m[1]+" DAYS";
  var rt=U.match(/\b([A-Z]{3})\s*[-–—\/>]+\s*([A-Z]{3})(?:\s*[-–—\/>]+\s*([A-Z]{3}))?/);if(rt&&(AIRPORTS[rt[1]]||AIRPORTS[rt[2]])){d.route=[rt[1],rt[2],rt[3]].filter(Boolean).join(" - ");if(AIRPORTS[rt[1]]&&!/JED|MED/.test(rt[1]))d.airport=AIRPORTS[rt[1]]}
@@ -488,7 +490,67 @@ async function offPrep(){var m=$("offMsg"),b=$("offGo");if(!navigator.onLine){m.
 function netBadge(){var b=$("tcNet");if(!b){css();b=document.createElement("div");b.id="tcNet";b.setAttribute("translate","no");b.style.cssText="position:fixed;top:8px;inset-inline-end:8px;z-index:6400;font:600 11px/1.6 system-ui,sans-serif;padding:2px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none";document.body.appendChild(b)}
  var on=navigator.onLine,sig=on+LG();if(b.dataset.sig===sig)return;b.dataset.sig=sig;b.style.background=on?"#e8f7ee":"#eceff3";b.style.color=on?"#1f7a45":"#4a5363";b.textContent=on?"🟢 "+T("آن لائن","Online","متصل"):"⚪ "+T("آف لائن","Offline","غير متصل")}
 addEventListener("online",function(){netBadge();try{picker()}catch(x){}});addEventListener("offline",function(){netBadge();try{picker()}catch(x){}});
-function plusTick(){pinCard();logCard();useCard();ppPlace();storyBtn();rlCard();bOff();offCard();netBadge()}
+
+/* --- design: classic (navy & gold) or dark glass; chosen in Backup & Settings, same on every page --- */
+function themeOn(){try{return localStorage.getItem("tc-theme")==="dark"}catch(x){return false}}
+function themeCss(){if($("tcThemeCss"))return;var s=document.createElement("style");s.id="tcThemeCss";s.textContent=
+ "html.tcdark{color-scheme:dark;--bg:#060B19;--card:rgba(15,23,42,.72);--ink:#E5E9F2;--head:#F3F6FC;--mut:#94A3B8;--line:rgba(255,255,255,.08);--soft:rgba(255,255,255,.04);--navy:#2563EB;--mid:#0F172A;--gold:#D4AF37;--gold2:#E6C766;--sh:0 8px 30px rgba(0,0,0,.35)}"+
+ "html.tcdark body{background:radial-gradient(1200px 600px at 15% -10%,rgba(37,99,235,.18),transparent 60%),radial-gradient(900px 500px at 110% 10%,rgba(212,175,55,.10),transparent 55%),linear-gradient(180deg,#060B19,#0F172A) fixed!important;color:#E5E9F2}"+
+ "html.tcdark .card,html.tcdark fieldset,html.tcdark .kpi,html.tcdark .tile,html.tcdark .pkg,html.tcdark .bitem,html.tcdark details{background:rgba(15,23,42,.72)!important;border-color:rgba(255,255,255,.08)!important;color:#E5E9F2;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 8px 30px rgba(0,0,0,.35)!important}"+
+ "html.tcdark h1,html.tcdark h2,html.tcdark h3,html.tcdark legend,html.tcdark label,html.tcdark .tile b,html.tcdark .kpi b{color:#F3F6FC!important}"+
+ "html.tcdark .note,html.tcdark .hint,html.tcdark small,html.tcdark .kpi span{color:#94A3B8!important}"+
+ "html.tcdark input,html.tcdark select,html.tcdark textarea{background:#0B1328!important;color:#E5E9F2!important;border-color:rgba(255,255,255,.12)!important}"+
+ "html.tcdark input:focus,html.tcdark select:focus,html.tcdark textarea:focus{outline:2px solid #3B82F6;border-color:#3B82F6!important}"+
+ "html.tcdark button:not(.alt):not(.ghost):not(.small):not(.zi):not(.ib):not(.tile):not(.ob):not(.tcCta):not(.pill),html.tcdark .gold{background:linear-gradient(180deg,#3B82F6,#2563EB)!important;color:#fff!important;border-color:#3B82F6!important;box-shadow:0 0 18px rgba(37,99,235,.45)!important}"+
+ "html.tcdark button.alt,html.tcdark button.ghost,html.tcdark button.small{background:rgba(255,255,255,.05)!important;color:#E5E9F2!important;border:1px solid rgba(255,255,255,.14)!important}"+
+ "html.tcdark table th{background:#0B132B!important;color:#E6C766!important}html.tcdark table td{border-color:rgba(255,255,255,.08)!important;color:#E5E9F2}"+
+ "html.tcdark #zhSide{background:rgba(15,23,42,.78)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:rgba(255,255,255,.08)!important}"+
+ "html.tcdark #zhSide .zi{background:transparent!important;border-color:transparent!important;color:#CBD5E1!important;border-radius:12px!important}"+
+ "html.tcdark #zhSide .zi:hover{background:rgba(255,255,255,.05)!important}"+
+ "html.tcdark #zhSide .zi.on{background:linear-gradient(90deg,#2563EB,#3B82F6)!important;color:#fff!important;box-shadow:0 0 20px rgba(37,99,235,.5)!important;position:relative}"+
+ "html.tcdark #zhSide .zi.on::before{content:'';position:absolute;inset-inline-start:-8px;top:18%;bottom:18%;width:4px;border-radius:4px;background:#93C5FD;box-shadow:0 0 10px #3B82F6}"+
+ "html.tcdark #zhSide .zi.on .ic{background:rgba(255,255,255,.18)!important;color:#fff!important;border-color:transparent!important}html.tcdark #zhSide .zi .tx em{color:#94A3B8!important}html.tcdark #zhSide .zi.on .tx em{color:#DBEAFE!important}"+
+ "html.tcdark #zhSide .zg{color:#D4AF37!important}"+"html.tcdark .board{background:radial-gradient(120% 140% at 0% 0%,#1E3A8A 0%,#0F172A 60%,#060B19 100%)!important;border-color:rgba(212,175,55,.45)!important;color:#fff!important}html.tcdark .board *{color:inherit}html.tcdark .board b,html.tcdark .board strong{color:#F3F6FC!important}html.tcdark .board small,html.tcdark .board em{color:#93C5FD!important}"+"html.tcdark .tcOb>div{background:#0F172A!important;color:#E5E9F2!important;border-color:rgba(212,175,55,.5)!important}html.tcdark .tcOb h2{color:#F3F6FC!important}html.tcdark .tcOb p{color:#CBD5E1!important}"+"html.tcdark .tile b,html.tcdark .tile span{color:#E5E9F2}html.tcdark #zhSide .arch b{color:#E6C766!important}"+
+ "html.tcdark #zhHead{background:rgba(6,11,25,.72)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:rgba(255,255,255,.08)!important;color:#E5E9F2}"+
+ "html.tcdark #zhHead b,html.tcdark #zhHead span{color:#F3F6FC}html.tcdark #zhHead small{color:#94A3B8}"+
+ "html.tcdark img.slip,html.tcdark canvas#cv{box-shadow:0 20px 60px rgba(0,0,0,.55);border-radius:16px}"+
+ ".tcCta{display:block;width:100%;margin:8px 0 14px;padding:11px 12px;border-radius:12px;border:0;cursor:pointer;font:700 14px/1.4 Inter,'Noto Naskh Arabic',sans-serif;color:#fff;text-align:center;text-decoration:none;background:linear-gradient(180deg,#3B82F6,#2563EB);box-shadow:0 0 20px rgba(37,99,235,.5)}"+
+ "html:not(.tcdark) .tcCta{background:linear-gradient(180deg,#e3c676,#C9A23F);color:#102B50;box-shadow:0 6px 16px rgba(201,162,63,.35)}"+
+ ".tcQBar{position:sticky;top:64px;z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}"+
+ "html.tcdark .tcQBar{background:rgba(15,23,42,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}"+
+ ".tcQBar .qid{font:800 15px/1.3 Inter,sans-serif;color:var(--head)}.tcQBar .qsub{font-size:12px;color:var(--mut);margin-inline-end:auto}"+
+ ".tcQBar .pill{padding:3px 12px;border-radius:999px;font:700 12px/1.6 Inter,sans-serif;cursor:pointer;border:1px solid}.tcQBar .pill.d{background:rgba(234,179,8,.15);color:#a16207;border-color:rgba(234,179,8,.5)}.tcQBar .pill.a{background:rgba(34,197,94,.15);color:#15803d;border-color:rgba(34,197,94,.5)}"+
+ "html.tcdark .tcQBar .pill.d{color:#facc15}html.tcdark .tcQBar .pill.a{color:#4ade80}"+
+ ".tcQBar .ob{padding:6px 12px!important;border-radius:999px!important;font:600 12.5px/1.4 Inter,'Noto Naskh Arabic',sans-serif!important;background:transparent!important;color:var(--head)!important;border:1px solid var(--line)!important;box-shadow:none!important;cursor:pointer}"+
+ ".tcQBar .fin{padding:7px 14px;border-radius:999px;border:0;cursor:pointer;font:700 12.5px/1.4 Inter,'Noto Naskh Arabic',sans-serif;color:#fff;background:linear-gradient(180deg,#3B82F6,#2563EB);box-shadow:0 0 16px rgba(37,99,235,.45)}"+
+ "@media print{html.tcPrintQ body *{visibility:hidden!important}html.tcPrintQ #qImg{visibility:visible!important;position:fixed;left:0;top:0;width:100%!important;height:auto;box-shadow:none!important;border-radius:0!important}html.tcPrintQ body{background:#fff!important}@page{size:A4;margin:0}}";
+ document.head.appendChild(s)}
+(function(){try{themeCss();document.documentElement.classList.toggle("tcdark",themeOn())}catch(x){}})();
+function themeCard(){var host=$("t-bk");if(!host)return;var c=$("tcThemeCard");if(c&&c.dataset.lg===LG())return;if(c)c.remove();c=document.createElement("div");c.className="card";c.id="tcThemeCard";c.dataset.lg=LG();c.style.marginBottom="16px";host.insertBefore(c,host.firstChild?host.firstChild.nextSibling:null);
+ var on=themeOn();c.innerHTML='<h3>🎨 '+T("ایپ کا ڈیزائن","App design","تصميم التطبيق")+'</h3><p class="note" style="margin-top:0">'+T("اپنی پسند کا انداز چنیں — ساری سہولتیں دونوں میں ایک جیسی ہیں۔ کوٹیشن اور بروشر کی تصویریں ہمیشہ سفید ہی بنتی ہیں۔","Pick the look you like — every feature works the same in both. Quotations and brochures are always made white.","اختر الشكل المفضل.")+'</p>'+
+  '<div class="btns"><button type="button" class="'+(on?"alt":"")+'" data-th="classic">'+T("کلاسک (نیلا سنہرا)","Classic (navy & gold)","كلاسيكي")+'</button><button type="button" class="'+(on?"":"alt")+'" data-th="dark">'+T("ڈارک گلاس (رات کا انداز)","Dark glass","زجاجي داكن")+'</button></div>';
+ [].slice.call(c.querySelectorAll("[data-th]")).forEach(function(b){b.onclick=function(){try{localStorage.setItem("tc-theme",b.dataset.th)}catch(x){}document.documentElement.classList.toggle("tcdark",b.dataset.th==="dark");c.dataset.lg=""}})}
+/* sidebar: big "new calculation" button at the top */
+function ctaBtn(){var sd=$("zhSide");if(!sd)return;var a=sd.querySelector(".tcCta");if(a&&a.dataset.lg===LG())return;if(a)a.remove();var orn=sd.querySelector(".zs");if(!orn)return;
+ a=document.createElement("button");a.type="button";a.className="tcCta";a.dataset.lg=LG();a.textContent="+ "+T("نیا عمرہ حساب","New Umrah Calculation","حساب عمرة جديد");
+ a.onclick=function(){if($("t-q")&&$("mkQ1")){location.hash="#t-q";try{tab&&tab("q")}catch(x){}setTimeout(function(){var f=document.querySelector("#t-q input");if(f)f.focus();window.scrollTo({top:0,behavior:"smooth"})},150)}else location.href=appBase()+"index.html#t-q"};
+ orn.insertAdjacentElement("afterend",a)}
+/* quotation: action bar with number, Draft/Approved, and quick actions */
+function qStat(no){try{return (JSON.parse(lsG("tc-qstat")||"{}")[no])||"d"}catch(x){return"d"}}
+function qBar(){var q=$("t-q"),mk=$("mkQ1");if(!q||!mk)return;var no=(($("qNo")||{}).value||"1").trim(),pre=(lsG("hhCo")||"").indexOf("sky")>=0?"SKY":"HH",id=pre+"-Q-"+String(no).padStart(4,"0"),st=qStat(no);
+ var b=$("tcQBar"),sig=id+st+LG();if(b&&b.dataset.sig===sig)return;
+ if(!b){b=document.createElement("div");b.id="tcQBar";b.className="tcQBar";var first=q.querySelector("h2,h1");(first&&first.parentNode===q?first:q.firstChild).insertAdjacentElement("afterend",b)}
+ b.dataset.sig=sig;
+ b.innerHTML='<span class="qid">'+escP(id)+'</span><span class="pill '+st+'" title="'+T("دبا کر بدلیں","Tap to change","")+'">'+(st==="a"?T("منظور شدہ","Approved","معتمد"):T("ڈرافٹ","Draft","مسودة"))+'</span><span class="qsub"></span>'+
+  '<button type="button" class="ob" data-q="edit">✏️ '+T("ترمیم","Edit","تعديل")+'</button><button type="button" class="ob" data-q="copy">📋 '+T("کاپی","Copy","نسخ")+'</button><button type="button" class="ob" data-q="pdf">📄 '+T("PDF ڈاؤن لوڈ","Download PDF","تنزيل PDF")+'</button><button type="button" class="ob" data-q="wa">💬 '+T("واٹس ایپ","Send WhatsApp","واتساب")+'</button><button type="button" class="fin" data-q="fin">✔ '+T("مکمل کریں اور بھیجیں","Finalize & Send","اعتماد وإرسال")+'</button>';
+ b.querySelector(".pill").onclick=function(){var o={};try{o=JSON.parse(lsG("tc-qstat")||"{}")}catch(x){}o[no]=st==="a"?"d":"a";lsS("tc-qstat",JSON.stringify(o));b.dataset.sig=""};
+ [].slice.call(b.querySelectorAll("[data-q]")).forEach(function(x){x.onclick=function(){var k=x.dataset.q;
+  if(k==="edit"){var f=q.querySelector("input");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});f.focus()}}
+  else if(k==="copy"){var c=$("cpyQ");if(c)c.click()}
+  else if(k==="wa"){var w=$("waQ");if(w)w.click()}
+  else if(k==="pdf"||k==="fin"){mk.click();setTimeout(function(){if(k==="pdf"){document.documentElement.classList.add("tcPrintQ");var off=function(){document.documentElement.classList.remove("tcPrintQ");removeEventListener("afterprint",off)};addEventListener("afterprint",off);setTimeout(function(){window.print()},300)}
+   else{var o={};try{o=JSON.parse(lsG("tc-qstat")||"{}")}catch(e){}o[no]="a";lsS("tc-qstat",JSON.stringify(o));b.dataset.sig="";var w2=$("waQ");if(w2)w2.click()}},1800)}}})}
+function plusTick(){pinCard();logCard();useCard();ppPlace();storyBtn();rlCard();bOff();offCard();netBadge();themeCard();ctaBtn();qBar()}
 /* new version installed -> small message with a refresh button */
 window.TC_UPDATED=function(){if($("tcUpd"))return;css();var d=document.createElement("div");d.className="tcToast";d.id="tcUpd";d.innerHTML='<span>'+T("✨ ایپ کا نیا ورژن آ گیا ہے","✨ A new version of the app is ready","✨ نسخة جديدة جاهزة")+'</span><button type="button">'+T("تازہ کریں","Refresh","تحديث")+'</button><button type="button" class="x">✕</button>';
  d.querySelector("button").onclick=function(){location.reload()};d.querySelector(".x").onclick=function(){d.remove()};document.body.appendChild(d)};
@@ -510,5 +572,5 @@ function onboard(){if(!$("t-bk"))return;var seen="";try{seen=localStorage.getIte
   o.querySelectorAll("button").forEach(function(b){b.onclick=function(){var a=b.dataset.a;if(a==="skip")close();else if(a==="back"){i--;draw()}else if(i<S.length-1){i++;draw()}else close()}})}
  draw();document.body.appendChild(o)}
 document.addEventListener("DOMContentLoaded",function(){if(!window.TC_STANDALONE)return;css();pinLock();locks();textBox();picker();helpBtn();plusTick();if(!$("tcPin"))setTimeout(onboard,800);setInterval(function(){css();textBox();picker();locks();plusTick()},1500)});
-addEventListener("zh-change",function(){["tcPinCard","tcLogCard","tcStory","tcRlCard","tcOffCard"].forEach(function(i){var e=$(i);if(e)e.remove()});var u=$("tcUseCard");if(u)u.dataset.sig=""});
+addEventListener("zh-change",function(){["tcPinCard","tcLogCard","tcStory","tcRlCard","tcOffCard","tcThemeCard","tcQBar"].forEach(function(i){var e=$(i);if(e)e.remove()});var u=$("tcUseCard");if(u)u.dataset.sig=""});
 })();

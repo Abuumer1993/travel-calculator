@@ -135,7 +135,7 @@ td.n{direction:ltr;text-align:end;white-space:nowrap;font-family:Inter,sans-seri
 
 <!-- ============ 1. QUOTATION ============ -->
 <section class="tab" id="t-q" hidden>
-<h2 class="cat"><span data-en="Umrah package quotation" data-ar="عرض سعر باقة العمرة">عمرہ پیکج کوٹیشن</span></h2>
+<h2 class="cat"><span data-en="Quote Builder — Umrah package quotation" data-ar="منشئ عروض الأسعار">کوٹیشن بلڈر — عمرہ پیکج کوٹیشن</span></h2>
 <section class="board" aria-live="polite">
 <h3 data-en="Package price per person (adult)" data-ar="سعر الباقة للفرد (بالغ)">فی کس پیکج قیمت (بالغ)</h3>
 <div class="prices" id="prices"></div>
@@ -242,7 +242,7 @@ td.n{direction:ltr;text-align:end;white-space:nowrap;font-family:Inter,sans-seri
 
 <!-- ============ 2. TRAVEL VOUCHER ============ -->
 <section class="tab" id="t-v" hidden>
-<h2 class="cat"><span data-en="Travel voucher" data-ar="قسيمة السفر">ٹریول واؤچر</span> <small data-en="uses the hotels, flights and passengers from the quotation" data-ar="يستخدم الفنادق والرحلات والمسافرين من العرض">کوٹیشن والے ہوٹل، فلائٹ اور مسافر خود آ جاتے ہیں</small></h2>
+<h2 class="cat"><span data-en="Booking Voucher" data-ar="قسيمة الحجز">بکنگ واؤچر (ٹریول واؤچر)</span> <small data-en="uses the hotels, flights and passengers from the quotation" data-ar="يستخدم الفنادق والرحلات والمسافرين من العرض">کوٹیشن والے ہوٹل، فلائٹ اور مسافر خود آ جاتے ہیں</small></h2>
 <div class="grid">
 <div class="card"><h3 data-en="Flight & booking" data-ar="الرحلة والحجز">فلائٹ اور بکنگ</h3>
 <div class="f">
@@ -269,7 +269,7 @@ td.n{direction:ltr;text-align:end;white-space:nowrap;font-family:Inter,sans-seri
 
 <!-- ============ 3. RECEIPT ============ -->
 <section class="tab" id="t-r" hidden>
-<h2 class="cat"><span data-en="Payment receipt" data-ar="إيصال الاستلام">وصولی رسید</span></h2>
+<h2 class="cat"><span data-en="Payments — receipt" data-ar="المدفوعات — الإيصال">ادائیگیاں — وصولی رسید</span></h2>
 <div class="grid">
 <div class="card"><h3 data-en="Receipt details" data-ar="تفاصيل الإيصال">رسید کی تفصیل</h3>
 <div class="f">
@@ -592,7 +592,7 @@ function catalog(ref){const out=[];
    out.push({c:/MAKK/i.test(r.city||'')?'mk':'md',name:String(r.name).trim(),dist:[r.distance,r.location].filter(Boolean).join(' • '),od:!!r.od,S:nv(r.sharing),P:nv(r.quint)*5,Q:nv(r.quad)*4,T:nv(r.triple)*3,B:nv(r.double)*2,na,from:f,to:t,label,key,idx:i,cur:S0.srcCur||'SAR',fx:div})})};
  add(store.get('hhRates',null),L('ریٹ کارڈ (موجودہ)','Rate Card (current)','بطاقة الأسعار (الحالية)'),'__cur__');
  Object.entries(store.get('hhLists',{})||{}).forEach(([n,x])=>add(x,L('ریٹ لسٹ: ','Rate list: ','قائمة: ')+n,n));
- lib().forEach((h,i)=>out.push({c:h.c,name:h.name,dist:h.dist,S:+h.S||0,P:+h.P||0,Q:+h.Q||0,T:+h.T||0,B:+h.B||0,na:[],from:'',to:'',label:L('محفوظ ہوٹل لسٹ','Saved hotel list','الفنادق المحفوظة'),key:'__lib__',idx:i,meal:h.meal,f:h.f}));
+ lib().forEach((h,i)=>out.push({c:h.c,name:h.name,dist:h.dist,S:+h.S||0,P:+h.P||0,Q:+h.Q||0,T:+h.T||0,B:+h.B||0,na:[],from:'',to:'',label:L('سپلائر ریٹس','Supplier Rates','أسعار الموردين'),key:'__lib__',idx:i,meal:h.meal,f:h.f}));
  return out}
 function pickRate(name,c,i,o){const k=NM(name);if(!k)return null;const cands=catalog(i||today()).filter(x=>x.c===c&&NM(x.name)===k);if(!cands.length)return null;
  const sc=x=>{if(!x.from||!x.to||!i)return [2,x.key==='__lib__'?2:1];if(i>=x.from&&i<=x.to)return [0,(!o||o<=addD(x.to,1))?0:1];return [1,i<x.from?dif(i,x.from):dif(x.to,i)]};
@@ -634,7 +634,7 @@ function saveRateToList(h){const r=h.rinfo||{},Lr=store.get('hhRates',null),Ls=s
  if(S0&&S0.rows&&S0.rows[r.idx]&&NM(S0.rows[r.idx].name)===NM(h.name)){const div=S0.srcCur&&S0.srcCur!=='SAR'?(+S0.fx||v('sar')||1):1,row=S0.rows[r.idx],fm=x=>String(Math.round(x*div));
   if(+h.S)row.sharing=fm(+h.S);if(+h.P)row.quint=fm(h.P/5);if(+h.Q)row.quad=fm(h.Q/4);if(+h.T)row.triple=fm(h.T/3);if(+h.B)row.double=fm(h.B/2);row.od=false;
   if(r.key==='__cur__')store.set('hhRates',S0);else{Ls[r.key]=S0;store.set('hhLists',Ls)}return r.label}
- libAdd([{...h,src:'quote'}]);return L('محفوظ ہوٹل لسٹ','Saved hotel list','الفنادق المحفوظة')}
+ libAdd([{...h,src:'quote'}]);return L('سپلائر ریٹس','Supplier Rates','أسعار الموردين')}
 function hotelDL(){['mk','md'].forEach(c=>{let dl=$('dl-'+c);if(!dl){dl=document.createElement('datalist');dl.id='dl-'+c;document.body.appendChild(dl)}
  const seen=new Set();dl.innerHTML=catalog(today()).filter(x=>x.c===c).filter(x=>{const k=NM(x.name);if(seen.has(k))return false;seen.add(k);return true}).map(x=>`<option value="${esc(x.name)}">${esc(x.dist||'')}</option>`).join('')})}
 function hotelsUI(){hotelDL();
@@ -774,7 +774,7 @@ async function drawQuote(scroll){
   T(c,sel?uS(k,SL):S('pp'),x+cw/2,y+90,(sel?'600':'400')+' 12px Poppins',sel?'#f3d98a':MUT,'center',cw-12)});
  y+=128;{const kp=[];if(v('nCB'))kp.push(S('childB')+': '+fmtS(o.CB));if(v('nC'))kp.push(S('child')+': '+fmtS(o.C));if(v('nI'))kp.push(S('infant')+': '+fmtS(o.I));if(kp.length){T(c,kp.join('     '),527.5,y,'500 14.5px Poppins',INK,'center',940);y+=22}else y-=6}const g=group(o);
  if(g!=null&&(adults()+v('nCB')+v('nC')+v('nI'))){rr(c,120,y,815,86,30);c.fillStyle=navG(c,y,86);c.fill();c.lineWidth=2.5;c.strokeStyle=goldGrad(c,120,935);c.stroke();
-  T(c,S('total')+'  ('+partsS()+')',527.5,y+22,'600 13px Poppins',GOLD2,'center',770);T(c,bookS(),527.5,y+43,'600 13px Poppins','#e8edf8','center',770);T(c,fmtS(g),527.5,y+74,'700 24px Poppins','#fff','center');y+=106}
+  T(c,S('total')+'  ('+partsS()+')',527.5,y+22,'600 13px Poppins',GOLD2,'center',770);T(c,bookS(),527.5,y+43,'600 13px Poppins','#e8edf8','center',770);T(c,fmtS(g),527.5,y+74,'700 24px Poppins','#fff','center');y+=96;{const R=v('sar')||0;if(R>0){rr(c,220,y,615,34,10);c.fillStyle='#F0F7FF';c.fill();c.lineWidth=1.2;c.strokeStyle='#93C5FD';c.stroke();T(c,$('cur').value==='SAR'?'≈ '+pk(g):'≈ SAR '+num(g/R)+'   •   1 SAR = Rs '+R,527.5,y+22,'600 14px Poppins','#1E3A8A','center',600);y+=44}else y+=10}}
  y+=14;T(c,S('inc'),50,y,'700 16px Cinzel',NAVY);y+=30;let x=50;
  inclS().forEach(t=>{c.font='500 14px Poppins';const w=c.measureText(t).width+44;if(x+w>1005){x=50;y+=40}
   rr(c,x,y-20,w,30,15);c.fillStyle='rgba(251,244,223,.95)';c.fill();c.strokeStyle=GOLD;c.lineWidth=1;c.stroke();T(c,'✓',x+12,y,'700 14px Poppins','#1f9d55');T(c,t,x+30,y,'500 14px Poppins',INK);x+=w+10});
@@ -1200,7 +1200,7 @@ function findSources(){const out=[];
  const fromBro=(d,label)=>{if(!d||!d.pk)return;d.pk.forEach((p,i)=>{const r=p.r||[];[['mk','mkName','mkDist','mdName'],['md','mdName','mdDist','mkName']].forEach(([c,nk,dk,ok])=>{if(!p[nk])return;out.push({label,page:i+1,c,name:String(p[nk]),dist:p[dk]||'',unit:'pkg',with:p[ok]||'',S:r[0],Q:r[1],T:r[2],B:r[3],dates:String(d.c&&d.c.dates||'').split('\n')[0].trim(),nights:d.c&&d.c.nights||''})})})};
  fromBro(store.get('hh-brochure-v2',null),L('پیکج بروشر (موجودہ)','Package Brochure (current)','كتيب الباقات (الحالي)'));
  (store.get('hh-batch-v1',[])||[]).forEach(it=>fromBro(it&&it.data,L('بروشر بیچ: ','Brochure batch: ','دفعة كتيبات: ')+(it&&it.name||'')));
- lib().forEach(h=>out.push({label:L('محفوظ ہوٹل لسٹ','Saved hotel list','الفنادق المحفوظة'),c:h.c,name:h.name,dist:h.dist,unit:'room',S:h.S,P:h.P,Q:h.Q,T:h.T,B:h.B,meal:h.meal,f:h.f}));
+ lib().forEach(h=>out.push({label:L('سپلائر ریٹس','Supplier Rates','أسعار الموردين'),c:h.c,name:h.name,dist:h.dist,unit:'room',S:h.S,P:h.P,Q:h.Q,T:h.T,B:h.B,meal:h.meal,f:h.f}));
  (store.get('hhQuotes',[])||[]).forEach(q=>(q.hotels||[]).forEach(h=>out.push({label:L('کوٹیشن ','Quotation ','العرض ')+q.no+(q.cn?' — '+q.cn:''),c:h.c,name:h.name,dist:h.dist,unit:'room',S:h.S,P:h.P,Q:h.Q,T:h.T,B:h.B,dates:q.date})));
  return out}
 const ppn=x=>{const q=parseFloat(x.Q);if(isNaN(q)||!q)return null;return x.unit==='room'?q/4:x.unit==='pp'?q:null};
@@ -1237,17 +1237,17 @@ function tiles(){const all=recs(),by={};all.forEach(r=>{const k=(r.rPhone||'').r
  const K=[['crm',L('کل کلائنٹس','Total clients','إجمالي العملاء'),String(ck.size),''],['q',L('جاری پیکجز','Active packages','الباقات النشطة'),String(act.size),''],['r',L('کل رقم','Total amount','إجمالي المبلغ'),pkU(T),''],['h',L('کل وصولی','Total received','إجمالي المستلم'),pkU(Rc),'ok'],['acc',net>=0?L('خالص منافع','Net profit','صافي الربح'):L('خالص نقصان','Net loss','صافي الخسارة'),pkU(Math.abs(net)),net>=0?'ok':'due']];
  $('kpis').innerHTML=K.map(([k,t,v,c])=>`<div class="kpi ${c}"><div class="ki">${IC(k)}</div><span>${t}</span><b>${esc(v)}</b></div>`).join('');
  $('hDate').textContent=new Date().toLocaleDateString(UL==='en'?'en-GB':UL==='ar'?'ar-u-ca-gregory-nu-latn':'ur-PK-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(UL!=='ar'?'  •  '+new Date().toLocaleDateString(UL==='en'?'en-GB-u-ca-islamic-umalqura-nu-latn':'ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}):'');
- const T0=[['crm',L('کلائنٹ مینجمنٹ (CRM)','Client management (CRM)','إدارة العملاء'),'Client Management',L('انکوائریاں، فالو اپ، ایجنٹ','Enquiries, follow-ups, agents','الاستفسارات والمتابعة'),cq.length+' • '+L('فالو اپ: ','due: ','مستحق: ')+fu],
- ['q',L('عمرہ پیکج کوٹیشن','Umrah package quotation','عرض باقة العمرة'),'Umrah Packages',L('قیمت، راتوں کی جانچ، کوٹیشن','Pricing, night checks, quotation','التسعير والعرض'),totN()+' '+L('راتیں','nights','ليلة')],
- ['v',L('ٹریول واؤچر','Travel voucher','قسيمة السفر'),'Travel Voucher',L('فلائٹ، ہوٹل، مسافر، رابطے','Flights, hotels, passengers','الرحلات والفنادق'),paxList().length+' '+L('مسافر','passengers','مسافر')],
- ['r',L('وصولی رسید','Payment receipt','إيصال الاستلام'),'Receipt Management',L('نقد/ادھار، قسطیں','Cash/credit, instalments','نقد/آجل'),all.length+' '+L('رسیدیں','receipts','إيصال')],
- ['h',L('کلائنٹ حساب','Client accounts','حسابات العملاء'),'Client Accounts',L('کس سے کتنا لینا ہے','Who owes how much','من عليه كم'),pkU(due)],
+ const T0=[['crm',L('کلائنٹس اور لیڈز (CRM)','Clients & Leads (CRM)','العملاء والفرص'),'Client Management',L('انکوائریاں، فالو اپ، ایجنٹ','Enquiries, follow-ups, agents','الاستفسارات والمتابعة'),cq.length+' • '+L('فالو اپ: ','due: ','مستحق: ')+fu],
+ ['q',L('کوٹیشن بلڈر','Quote Builder','منشئ عروض الأسعار'),'Umrah Packages',L('قیمت، راتوں کی جانچ، کوٹیشن','Pricing, night checks, quotation','التسعير والعرض'),totN()+' '+L('راتیں','nights','ليلة')],
+ ['v',L('بکنگ واؤچر','Booking Voucher','قسيمة الحجز'),'Travel Voucher',L('فلائٹ، ہوٹل، مسافر، رابطے','Flights, hotels, passengers','الرحلات والفنادق'),paxList().length+' '+L('مسافر','passengers','مسافر')],
+ ['r',L('ادائیگیاں اور رسیدیں','Payments','المدفوعات'),'Receipt Management',L('نقد/ادھار، قسطیں','Cash/credit, instalments','نقد/آجل'),all.length+' '+L('رسیدیں','receipts','إيصال')],
+ ['h',L('واجب الوصول رقم','Receivables','المستحقات'),'Client Accounts',L('کس سے کتنا لینا ہے','Who owes how much','من عليه كم'),pkU(due)],
  ['acc',L('منافع و نقصان','Profit & Loss','الأرباح والخسائر'),'Profit & Loss',L('آمدن، اخراجات، سپلائر','Income, expenses, suppliers','الدخل والمصروفات'),''],
- ['find',L('ہوٹل تلاش','Hotel search','بحث الفنادق'),'Hotel Search',L('ہر لسٹ سے ریٹ','Rates from every list','الأسعار من كل القوائم'),''],
- ['lib',L('محفوظ ہوٹل لسٹ','Saved hotel list','الفنادق المحفوظة'),'Hotel List',L('محفوظ ہوٹل اور ریٹ','Saved hotels & rates','الفنادق والأسعار'),lib().length+' '+L('ہوٹل','hotels','فندق')],
- ['@rates',L('ریٹ کارڈ','Rate Card','بطاقة الأسعار'),'Rate Card',L('ووچر سے ریٹ لسٹ بروشر','Rate brochures from vouchers','كتيبات الأسعار'),''],
- ['@brochure',L('پیکج بروشر','Package Brochure','كتيب الباقات'),'Package Brochure',L('پیکج بروشر اپنے ڈیزائن میں','Package brochures','كتيبات الباقات'),''],
- ['bk',L('بیک اپ اور حفاظت','Backup & security','النسخ والأمان'),'Backup & Security',L('اکاؤنٹ اور فائل بیک اپ','Account & file backup','نسخ الحساب والملف'),'']];
+ ['find',L('ہوٹل فائنڈر','Hotel Finder','البحث عن الفنادق'),'Hotel Search',L('ہر لسٹ سے ریٹ','Rates from every list','الأسعار من كل القوائم'),''],
+ ['lib',L('سپلائر ریٹس','Supplier Rates','أسعار الموردين'),'Hotel List',L('محفوظ ہوٹل اور ریٹ','Saved hotels & rates','الفنادق والأسعار'),lib().length+' '+L('ہوٹل','hotels','فندق')],
+ ['@rates',L('ریٹ شیٹ ڈیزائنر','Rate Sheet Designer','مصمم جدول الأسعار'),'Rate Card',L('ووچر سے ریٹ لسٹ بروشر','Rate brochures from vouchers','كتيبات الأسعار'),''],
+ ['@brochure',L('پیکج فلائر ڈیزائنر','Package Flyer Designer','مصمم نشرات الباقات'),'Package Brochure',L('پیکج بروشر اپنے ڈیزائن میں','Package brochures','كتيبات الباقات'),''],
+ ['bk',L('بیک اپ اور ترتیبات','Backup & Settings','النسخ الاحتياطي والإعدادات'),'Backup & Security',L('اکاؤنٹ اور فائل بیک اپ','Account & file backup','نسخ الحساب والملف'),'']];
  $('tiles').innerHTML=T0.map(([k,t,en,d,s])=>{const inner=`<span class="ti">${IC(k)}</span><span><b>${t}</b>${UL!=='en'?`<i>${en}</i>`:''}<span>${d}</span>${s?`<em>${esc(s)}</em>`:''}</span>`;return k[0]==='@'?`<a class="tile" href="${k==='@rates'?'rates':'brochure'}/index.html">${inner}</a>`:`<button class="tile" data-go="${k}">${inner}</button>`}).join('');
  const od=Object.values(by).filter(e=>e.due&&e.due<=td&&e.t-e.p>0);
  $('homeFU').innerHTML=`<h3>${L('آج کے کام','Today\'s tasks','مهام اليوم')}</h3>`+((fuL.length||od.length)?'<ul style="margin:0;padding-inline-start:18px">'+fuL.slice(0,6).map(q=>`<li><a href="#c-crm" data-fq="${esc(q.ID)}" style="color:var(--head)">${esc(q.CustomerName)}</a> <span class="note">— ${L('فالو اپ','follow-up','متابعة')} ${esc(dU(q.NextFollowUp))}</span></li>`).join('')+od.slice(0,4).map(e=>`<li style="color:var(--red)">${esc(e.n)} <span class="note">— ${L('باقی','due','متبقٍ')} ${esc(pkU(e.t-e.p))}</span></li>`).join('')+'</ul>':`<p class="note" style="margin:0">${L('آج کوئی فالو اپ یا واجب الادا رقم نہیں۔','No follow-ups or overdue balances today.','لا متابعات اليوم.')}</p>`);
@@ -1261,7 +1261,7 @@ function gsUI(){const q=$('gsq').value.trim().toLowerCase();if(q.length<2){$('gs
  const ht=findSources().filter(x=>has(x.name));const seen=new Set(),hu=ht.filter(x=>{const k=x.c+NM(x.name);if(seen.has(k))return false;seen.add(k);return true});
  let h='';
  h+=`<div class="card" style="margin-bottom:14px"><h3>${L('انکوائریاں (CRM)','Enquiries (CRM)','الاستفسارات')} <span class="note">${cq.length}</span></h3>${cq.length?qTable(cq.slice(0,50),CR.admin):`<div class="empty">—</div>`}</div>`;
- h+=`<div class="card" style="margin-bottom:14px"><h3>${L('کلائنٹ حساب','Client accounts','حسابات العملاء')} <span class="note">${Object.keys(rc).length}</span></h3>${Object.keys(rc).length?`<table><thead><tr><th>${L('کلائنٹ','Client','العميل')}</th><th>${L('فون','Phone','الهاتف')}</th><th>${L('کل','Total','الكل')}</th><th>${L('باقی','Balance','المتبقي')}</th></tr></thead><tbody>`+Object.values(rc).map(e=>`<tr><td>${esc(e.n)}</td><td class="n">${esc(e.ph||'')}</td><td class="n">${pkU(e.t)}</td><td class="n" style="color:${e.t-e.p>0?'var(--red)':'var(--em)'}">${pkU(Math.max(e.t-e.p,0))}</td></tr>`).join('')+'</tbody></table>':`<div class="empty">—</div>`}</div>`;
+ h+=`<div class="card" style="margin-bottom:14px"><h3>${L('واجب الوصول رقم','Receivables','المستحقات')} <span class="note">${Object.keys(rc).length}</span></h3>${Object.keys(rc).length?`<table><thead><tr><th>${L('کلائنٹ','Client','العميل')}</th><th>${L('فون','Phone','الهاتف')}</th><th>${L('کل','Total','الكل')}</th><th>${L('باقی','Balance','المتبقي')}</th></tr></thead><tbody>`+Object.values(rc).map(e=>`<tr><td>${esc(e.n)}</td><td class="n">${esc(e.ph||'')}</td><td class="n">${pkU(e.t)}</td><td class="n" style="color:${e.t-e.p>0?'var(--red)':'var(--em)'}">${pkU(Math.max(e.t-e.p,0))}</td></tr>`).join('')+'</tbody></table>':`<div class="empty">—</div>`}</div>`;
  h+=`<div class="card"><h3>${L('ہوٹل','Hotels','الفنادق')} <span class="note">${hu.length}</span></h3>${hu.length?hu.slice(0,30).map(x=>`<button class="alt sm" data-gh="${esc(x.name)}" style="margin:3px">${esc(x.name)} — ${CITY[x.c][LI()]}</button>`).join(''):`<div class="empty">—</div>`}</div>`;
  $('gsres').innerHTML=h}
 $('gsq').addEventListener('input',gsUI);
