@@ -205,6 +205,9 @@ button.bopen{width:100%;margin:8px 0;background:#1f7a4d;border-color:#1f7a4d;col
         <label>بروشر کی زبان<select id="bLang"><option value="en">English</option><option value="ur">اردو</option><option value="ar">العربية</option></select></label>
         <div class="bltr"><button type="button" class="small ghost" id="bTr">بروشر کی تحریر اس زبان میں بدلیں (خودکار)</button><p class="hint" id="bTrMsg" role="status">زبان بدلنے پر بروشر کے لیبل خود بدل جاتے ہیں۔ ہوٹل کے نام، تاریخیں اور باقی تحریر بدلنے کے لیے یہ بٹن دبائیں۔</p></div>
         <label>دن (بیج میں)<input id="days"></label>
+        <label>مشہور مہینہ (خاص لکھائی)<select id="monP"><option value="">— کوئی نہیں —</option><option value="رمضان كريم|RAMADAN SPECIAL">رمضان کریم</option><option value="رمضان المبارك|RAMADAN UMRAH">رمضان المبارک</option><option value="العشر الأواخر|LAST 10 DAYS OF RAMADAN">رمضان کا آخری عشرہ</option><option value="محرم الحرام|MUHARRAM SPECIAL">محرم الحرام</option><option value="ربيع الأول|RABI UL AWWAL SPECIAL">ربیع الاول</option><option value="رجب المرجب|RAJAB SPECIAL">رجب المرجب</option><option value="شعبان المعظم|SHABAN SPECIAL">شعبان المعظم</option><option value="ذو الحجة|DHUL HIJJAH">ذوالحجہ</option><option value="عيد مبارك|EID SPECIAL">عید مبارک</option><option value="*">اپنی لکھائی…</option></select></label>
+        <label>مہینے کی لکھائی (بڑی)<input id="mon" placeholder="مثلاً رمضان كريم"></label>
+        <label>نیچے چھوٹی لکھائی (اختیاری)<input id="mon2" placeholder="RAMADAN SPECIAL" dir="ltr"></label>
         <label>سال<input id="year"></label>
         <label>روانگی کا ایئرپورٹ<input id="airport"></label>
         <label>راتیں<input id="nights"></label>
@@ -380,7 +383,7 @@ var ROWS=[
 ];
 var PLANE_BOX=[564.74,82.0,214.42,85.01];
 /* text groups the user can restyle: each token names its group and its original font */
-var GROUPS=[["days","دنوں کا بیج"],["year","سال"],["airport","ایئرپورٹ کا نام"],["hotel","ہوٹل کے نام"],["dist","فاصلہ / شٹل"],
+var GROUPS=[["days","دنوں کا بیج"],["month","مشہور مہینہ"],["year","سال"],["airport","ایئرپورٹ کا نام"],["hotel","ہوٹل کے نام"],["dist","فاصلہ / شٹل"],
   ["dates","تاریخیں"],["route","روٹ اور راتیں"],["rate","ریٹ"],["room","کمروں کے نام"],["notes","بچوں کے ریٹ اور بیگیج"],["zi","زیارات"]];
 /* [id, name, canvas font, group]: groups 1 English simple, 2 English stylish, 3 Urdu, 4 Arabic (Arabic ones also carry English letters) */
 var FONTS=[["","اصل فونٹ","",0],
@@ -398,7 +401,7 @@ var FONTS=[["","اصل فونٹ","",0],
   ["lalezar","Lalezar لاله‌زار",'400 %px "Lalezar"',4],["ruqaa","Aref Ruqaa رقعة",'700 %px "Aref Ruqaa"',4],["marhey","Marhey مرحي",'700 %px "Marhey"',4],["rakkas","Rakkas رقاص",'400 %px "Rakkas"',4]];
 var FONT_GROUPS=["","انگلش: سادہ","انگلش: اسٹائلش","اردو","عربی (انگلش حروف بھی)"];
 var ST={};GROUPS.forEach(function(g){ST[g[0]]={font:"",size:100};});
-var T={days:{k:"days",d:F.days},year:{k:"year",d:F.serif},airport:{k:"airport",d:F.airport},hotel:{k:"hotel",d:F.name},dist:{k:"dist",d:F.days},
+var T={month:{k:"month",d:'700 %px "Aref Ruqaa","Amiri","Noto Naskh Arabic",serif'},days:{k:"days",d:F.days},year:{k:"year",d:F.serif},airport:{k:"airport",d:F.airport},hotel:{k:"hotel",d:F.name},dist:{k:"dist",d:F.days},
   dates:{k:"dates",d:F.dates},route:{k:"route",d:F.dates},nights:{k:"route",d:F.nights},rate:{k:"rate",d:F.rate},room:{k:"room",d:F.label},
   notes:{k:"notes",d:F.label},zi:{k:"zi",d:F.label},ziT:{k:"zi",d:F.nights},bag:{k:"notes",d:F.bag},notesB:{k:"notes",d:F.rate}};
 function fontOf(f){
@@ -432,8 +435,8 @@ var airlines=[["Saudia","SV"],["PIA","PK"],["Airblue","PA"],["SereneAir","ER"],[
 airlines.forEach(function(a){if(a.id==="sereneair")a.addName=true;});
 
 /* ---------- data ---------- */
-var COMMON=["gifts","gOther","gStamp","bLang","days","year","airport","nights","route","dates","bag","profit","rl0","rl1","rl2","rl3","rs0","rs1","rs2","rs3","infant","childNo","childBed","incl","zT","zMkT","zMdT"];
-var DEMO={c:{gifts:"",gOther:"",gStamp:"1",bLang:"en",days:"15 DAYS",year:"1448 HJ",airport:"LAHORE",nights:"6+5+3 NIGHTS",route:"LHE - JED - LHE",dates:"19 NOV - 03 DEC",bag:"20KG / 20KG",profit:"0",
+var COMMON=["gifts","gOther","gStamp","bLang","mon","mon2","days","year","airport","nights","route","dates","bag","profit","rl0","rl1","rl2","rl3","rs0","rs1","rs2","rs3","infant","childNo","childBed","incl","zT","zMkT","zMdT"];
+var DEMO={c:{gifts:"",gOther:"",gStamp:"1",bLang:"en",mon:"",mon2:"",days:"15 DAYS",year:"1448 HJ",airport:"LAHORE",nights:"6+5+3 NIGHTS",route:"LHE - JED - LHE",dates:"19 NOV - 03 DEC",bag:"20KG / 20KG",profit:"0",
     rl0:"SHARING",rl1:"QUAD",rl2:"TRIPLE",rl3:"DOUBLE",rs0:"(PER PERSON)",rs1:"",rs2:"(PER PERSON)",rs3:"(PER PERSON)",
     infant:"68000",childNo:"250000",childBed:"SAME AS ADULT",incl:"VISA  •  RETURN TICKET  •  HOTEL  •  TRANSPORT",
     zT:"ZIYARAT INCLUDED",zMkT:"MAKKAH ZIYARAT",zMdT:"MADINAH ZIYARAT",zMk:"",zMd:""},
@@ -583,6 +586,11 @@ function makePatched(src,im,lang){
   });
   return c;
 }
+(function(){document.addEventListener("DOMContentLoaded",function(){var p=$("monP");if(!p)return;
+  p.addEventListener("change",function(){var v=p.value;if(!v)return;if(v==="*"){$("mon").focus();return;}var a=v.split("|");$("mon").value=a[0];$("mon2").value=a[1]||"";
+    ["mon","mon2"].forEach(function(id){$(id).dispatchEvent(new Event("input",{bubbles:true}));});});
+  ["mon","mon2"].forEach(function(id){$(id).addEventListener("input",function(){if(typeof draw==="function")draw();});});
+  try{document.fonts.load('700 40px "Aref Ruqaa"',"\u0631\u0645\u0636\u0627\u0646").then(function(){if(typeof draw==="function")draw();});}catch(x){}});})();
 function getImg(src){
   var lang=bLang();
   if(lang!=="en"&&PATCH[src]){
@@ -707,6 +715,23 @@ function header(bgSrc){
   line(T.airport,up($("airport").value),692.34,43.85,28.19,"#f4d380",118);
   line(T.year,up($("year").value),397.72,208.33,27.1,"#694210",104);
   line(T.days,up($("days").value),396.48,278.32,64.24,"#ffffff",236);
+  monthMark(false);
+}
+/* a famous month (Ramadan, Muharram ...) written in calligraphy in the free space beside the days badge */
+function monthMark(sky){
+  var t=($("mon")&&$("mon").value||"").trim(),t2=($("mon2")&&$("mon2").value||"").trim();if(!t&&!t2)return;
+  var f=sky?TS.month:T.month,cx=sky?168:672,cy=sky?192:280,mw=sky?260:214,base=(sky?60:62)*z(f);
+  ctx.save();ctx.textAlign="center";ctx.textBaseline="alphabetic";
+  if(t){var size=base;do{ctx.font=fontOf(f).replace("%",(size*S).toFixed(2));size*=0.95;}while(ctx.measureText(t).width>mw*S&&size>14);
+    var mm=ctx.measureText(t),asc=mm.actualBoundingBoxAscent||size*S*0.7,des=mm.actualBoundingBoxDescent||size*S*0.3,y=cy*S+(asc-des)/2-(t2?10*S:0);
+    ctx.shadowColor="rgba(0,0,0,0.28)";ctx.shadowBlur=6*S;ctx.shadowOffsetY=2*S;
+    ctx.lineJoin="round";ctx.lineWidth=(sky?3:2.6)*S;ctx.strokeStyle=sky?"#ffffff":"#0b2350";ctx.strokeText(t,cx*S,y);ctx.shadowColor="transparent";
+    if(sky)ctx.fillStyle="#e2462a";else{var g=ctx.createLinearGradient(0,y-asc,0,y+des);g.addColorStop(0,"#f6de93");g.addColorStop(0.55,"#c9992e");g.addColorStop(1,"#9a6f1c");ctx.fillStyle=g;}
+    ctx.fillText(t,cx*S,y);var bot=y/S+des/S;}
+  if(t2){var yy=t?bot+16:cy;ctx.font='800 '+(13*S).toFixed(2)+'px "Montserrat","Poppins",sans-serif';var w2=Math.min(mw,ctx.measureText(t2).width/S+8);
+    ctx.fillStyle=sky?"#00234c":"#0b2350";ctx.fillText(t2,cx*S,yy*S,mw*S);
+    ctx.fillStyle=sky?"#e2462a":"#c9992e";ctx.fillRect((cx-w2/2-26)*S,(yy-4.5)*S,20*S,1.4*S);ctx.fillRect((cx+w2/2+6)*S,(yy-4.5)*S,20*S,1.4*S);}
+  ctx.restore();
 }
 
 /* ---------- one package ---------- */
@@ -881,7 +906,7 @@ function drawMulti(list,first){
 
 /* ================= Sky Novel Travel & Tours: its own design ================= */
 var OR="#e15a1c",NV="#00234c";
-var TS={days:{k:"days",d:F.dates},year:{k:"year",d:'italic 700 %px "Abhaya Libre",Georgia'+AR+',serif'},airport:{k:"airport",d:'italic 700 %px "Open Sans"'+AR+',sans-serif'},
+var TS={month:{k:"month",d:'700 %px "Aref Ruqaa","Amiri","Noto Naskh Arabic",serif'},days:{k:"days",d:F.dates},year:{k:"year",d:'italic 700 %px "Abhaya Libre",Georgia'+AR+',serif'},airport:{k:"airport",d:'italic 700 %px "Open Sans"'+AR+',sans-serif'},
   hotel:{k:"hotel",d:F.dates},dist:{k:"dist",d:F.dates},dates:{k:"dates",d:F.dates},route:{k:"route",d:F.dates},nights:{k:"route",d:F.nights},
   rate:{k:"rate",d:F.dates},room:{k:"room",d:F.dates},notes:{k:"notes",d:F.label},notesB:{k:"notes",d:F.rate},zi:{k:"zi",d:F.dates}};
 var SK={kaaba:{src:"sky_kaaba.png",w:78.3,h:62.59},dome:{src:"sky_dome.png",w:65.11,h:79.15},pmk:{src:"sky_pill_mk.png",w:173.73,h:35.64},pmd:{src:"sky_pill_md.png",w:173.73,h:35.64}};
@@ -898,6 +923,7 @@ function skyHeader(bgSrc){
   line(TS.airport,up($("airport").value),722.7,47.3,15.52,NV,72);
   line(TS.year,up($("year").value),517.3,218.9,29,OR,104);
   line(TS.days,up($("days").value),181.4,278.1,48.57,"#ffffff",165);
+  monthMark(true);
 }
 function skyZiyaratCells(f){
   f=f||zCommon();var c=[];
