@@ -201,7 +201,7 @@ td.n{direction:ltr;text-align:end;white-space:nowrap;font-family:Inter,sans-seri
 <div class="f">
 <div class="full"><label for="cn" data-en="Client name" data-ar="اسم العميل">کلائنٹ کا نام</label><input id="cn"></div>
 <div><label for="cp" data-en="Phone" data-ar="الهاتف">فون</label><input id="cp" class="ltr" inputmode="tel"></div>
-<div><label for="qNo" data-en="Quotation no." data-ar="رقم العرض">کوٹیشن نمبر</label><input id="qNo" type="number"></div>
+<input type="hidden" id="veh"><input type="hidden" id="qStar"><div><label for="qNo" data-en="Quotation no." data-ar="رقم العرض">کوٹیشن نمبر</label><input id="qNo" type="number"></div>
 </div>
 <p class="sub" data-en="Sharing: number of persons — other types: number of rooms" data-ar="المشترك: عدد الأفراد — الباقي: عدد الغرف">شیئرنگ میں افراد لکھیں — باقی روم ٹائپس میں کمروں کی تعداد لکھیں</p>
 <div class="f c5">
@@ -468,10 +468,10 @@ const S=k=>SV[k][({en:0,ur:1,ar:2})[SL]];
 
 /* ---------- state ---------- */
 const NUM=['sar','profit','cprofit','valid','tA','tC','tI','vA','vI','tr','zy','nS','nP','nQ','nT','nB','nCB','nC','nI','qNo'];
-const TXT=['cur','round','air','airO','from','tdate','depTime','arrDate','arrTime','retDate','retTime','cn','cp','cbT','pax','notes','pnr','depFlt','retFlt','trd','ksaC','vNote'];
+const TXT=['cur','round','air','airO','from','tdate','depTime','arrDate','arrTime','retDate','retTime','cn','cp','cbT','pax','notes','pnr','depFlt','retFlt','trd','ksaC','vNote','veh','qStar'];
 const CHK=['iV','iT','iH','iTr','iZ','qDates'];
-const CLIENTK=['cn','cp','qNo','nS','nP','nQ','nT','nB','nCB','nC','nI','pax','tdate','depTime','arrDate','arrTime','retDate','retTime','pnr','depFlt','retFlt'];
-const DEF={sar:75,profit:10000,cprofit:5000,valid:3,tA:145000,tC:130000,tI:30000,vA:550,vI:550,tr:150,zy:0,nS:0,nP:0,nQ:1,nT:0,nB:0,nCB:0,nC:0,nI:0,qNo:1,cur:'PKR',round:'500',air:'saudia',airO:'',from:'Lahore',tdate:'',depTime:'',arrDate:'',arrTime:'',retDate:'',retTime:'',cn:'',cp:'',cbT:'Q',pax:'',notes:'',pnr:'',depFlt:'',retFlt:'',trd:'',ksaC:'',vNote:'',iV:true,iT:true,iH:true,iTr:true,iZ:false,qDates:true};
+const CLIENTK=['veh','qStar','cn','cp','qNo','nS','nP','nQ','nT','nB','nCB','nC','nI','pax','tdate','depTime','arrDate','arrTime','retDate','retTime','pnr','depFlt','retFlt'];
+const DEF={sar:75,profit:10000,cprofit:5000,valid:3,tA:145000,tC:130000,tI:30000,vA:550,vI:550,tr:150,zy:0,nS:0,nP:0,nQ:1,nT:0,nB:0,nCB:0,nC:0,nI:0,qNo:1,cur:'PKR',round:'500',air:'saudia',airO:'',from:'Lahore',tdate:'',depTime:'',arrDate:'',arrTime:'',retDate:'',retTime:'',cn:'',cp:'',cbT:'Q',pax:'',notes:'',pnr:'',depFlt:'',retFlt:'',trd:'',ksaC:'',vNote:'',veh:'',qStar:'',iV:true,iT:true,iH:true,iTr:true,iZ:false,qDates:true};
 const HDEF=()=>[{c:'mk',name:'Makkah Hotel',dist:'700m',n:10,S:0,Q:400,T:380,B:350,meal:'none',f:0},{c:'md',name:'Madina Hotel',dist:'300m',n:5,S:0,Q:320,T:300,B:280,meal:'none',f:0}];
 let H=store.get('hhHotels',null)||HDEF();
 const v=id=>parseFloat($(id).value)||0;
@@ -524,7 +524,7 @@ const paxTot=()=>adults()+v('nCB')+v('nC')+v('nI');
 const bookS=()=>{const r=roomTot(),bd=occN('S'),p=[];if(r)p.push(SX('Rooms','کمرے','الغرف')+': '+r+' ('+TYPES.filter(([k,,o])=>o&&occN(k)).map(([k])=>roomCnt(k)+' '+typeS(k)).join(' + ')+')');if(bd)p.push(SX('Sharing beds','شیئرنگ بیڈ','أسرّة مشتركة')+': '+bd);p.push(SX('Total passengers','کل مسافر','إجمالي المسافرين')+': '+paxTot());return p.join('   •   ')};
 const airName=()=>$('air').value==='other'?($('airO').value||'—'):AIRL.find(a=>a[0]===$('air').value)[1];
 const mealS=m=>MEALS.find(x=>x[0]===m)[1][({en:1,ur:0,ar:2})[SL]];
-function inclS(){const a=CHK.filter(k=>k!=='qDates'&&$(k).checked).map(k=>S(k));if(segs().some(h=>h.meal!=='none'))a.push(S('iM'));return a}
+function inclS(){const a=CHK.filter(k=>k!=='qDates'&&$(k).checked).map(k=>S(k));if(segs().some(h=>h.meal!=='none'))a.push(S('iM'));const vh=$('veh').value,st=$('qStar').value;if(vh)a.push(({en:'Transport: ',ur:'ٹرانسپورٹ: ',ar:'النقل: '})[SL]+vh);if(st)a.push(({en:'Hotels: ',ur:'ہوٹل: ',ar:'الفنادق: '})[SL]+st+'★');return a}
 function sched(){const arr=$('arrDate').value||$('tdate').value,N=totN(),calcRet=arr&&N?addD(arr,N):'',ret=$('retDate').value||calcRet;let d=arr;
  const st=segs().map(h=>{const r={h,i:d||'',o:d?addD(d,+h.n):''};if(d)d=r.o;return r});return {arr,N,calcRet,ret,st}}
 const brk=()=>segs().map(h=>CITY[h.c][LI()]+' '+h.n).join(' + ');
@@ -585,6 +585,7 @@ function pD(t,ref){t=String(t||'').trim().toUpperCase();if(!t)return '';let m=t.
  if(mo<0||mo>11||!d)return '';if(y&&y<100)y+=2000;const r=ref||today();if(!y){y=+r.slice(0,4);const c=Date.UTC(y,mo,d),rr=Date.parse(r);if(c<rr-200*864e5)y++;else if(c>rr+200*864e5)y--}
  return y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 const NM=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9\u0600-\u06FF]+/g,' ').trim();
+window.__tc={get H(){return H},NM,dU:d=>dU(d),co:()=>coName()};
 function catalog(ref){const out=[];
  const add=(S0,label,key)=>{if(!S0||!S0.rows)return;const div=S0.srcCur&&S0.srcCur!=='SAR'?(+S0.fx||v('sar')||1):1,nv=x=>{const n=parseFloat(String(x||'').replace(/,/g,''));return isNaN(n)?0:n/div};
   S0.rows.forEach((r,i)=>{if(!r||!r.name)return;let f=pD(r.ci,ref)||pD(S0.checkin,ref),t=pD(r.co,ref)||pD(S0.checkout,ref);if(f&&t&&t<f)t=(+t.slice(0,4)+1)+t.slice(4);
@@ -774,7 +775,7 @@ async function drawQuote(scroll){
   T(c,sel?uS(k,SL):S('pp'),x+cw/2,y+90,(sel?'600':'400')+' 12px Poppins',sel?'#f3d98a':MUT,'center',cw-12)});
  y+=128;{const kp=[];if(v('nCB'))kp.push(S('childB')+': '+fmtS(o.CB));if(v('nC'))kp.push(S('child')+': '+fmtS(o.C));if(v('nI'))kp.push(S('infant')+': '+fmtS(o.I));if(kp.length){T(c,kp.join('     '),527.5,y,'500 14.5px Poppins',INK,'center',940);y+=22}else y-=6}const g=group(o);
  if(g!=null&&(adults()+v('nCB')+v('nC')+v('nI'))){rr(c,120,y,815,86,30);c.fillStyle=navG(c,y,86);c.fill();c.lineWidth=2.5;c.strokeStyle=goldGrad(c,120,935);c.stroke();
-  T(c,S('total')+'  ('+partsS()+')',527.5,y+22,'600 13px Poppins',GOLD2,'center',770);T(c,bookS(),527.5,y+43,'600 13px Poppins','#e8edf8','center',770);T(c,fmtS(g),527.5,y+74,'700 24px Poppins','#fff','center');y+=96;{const R=v('sar')||0;if(R>0){rr(c,220,y,615,34,10);c.fillStyle='#F0F7FF';c.fill();c.lineWidth=1.2;c.strokeStyle='#93C5FD';c.stroke();T(c,$('cur').value==='SAR'?'≈ '+pk(g):'≈ SAR '+num(g/R)+'   •   1 SAR = Rs '+R,527.5,y+22,'600 14px Poppins','#1E3A8A','center',600);y+=44}else y+=10}}
+  T(c,S('total')+'  ('+partsS()+')',527.5,y+22,'600 13px Poppins',GOLD2,'center',770);T(c,bookS(),527.5,y+43,'600 13px Poppins','#e8edf8','center',770);T(c,fmtS(g),527.5,y+74,'700 24px Poppins','#fff','center');y+=96;{const R=v('sar')||0;if(R>0){rr(c,220,y,615,34,10);c.fillStyle='#F0F7FF';c.fill();c.lineWidth=1.2;c.strokeStyle='#93C5FD';c.stroke();{let U=0;try{U=+localStorage.getItem('tc-usd')||0}catch(e){}const pp=[$('cur').value==='SAR'?'≈ '+pk(g):'≈ SAR '+num(g/R)];if(U>0)pp.push('≈ USD '+num(g/U));pp.push('1 SAR = Rs '+R);T(c,pp.join('   •   '),527.5,y+22,'600 14px Poppins','#1E3A8A','center',600)};y+=44}else y+=10}}
  y+=14;T(c,S('inc'),50,y,'700 16px Cinzel',NAVY);y+=30;let x=50;
  inclS().forEach(t=>{c.font='500 14px Poppins';const w=c.measureText(t).width+44;if(x+w>1005){x=50;y+=40}
   rr(c,x,y-20,w,30,15);c.fillStyle='rgba(251,244,223,.95)';c.fill();c.strokeStyle=GOLD;c.lineWidth=1;c.stroke();T(c,'✓',x+12,y,'700 14px Poppins','#1f9d55');T(c,t,x+30,y,'500 14px Poppins',INK);x+=w+10});

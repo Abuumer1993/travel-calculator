@@ -501,7 +501,7 @@ function themeCss(){if($("tcThemeCss"))return;var s=document.createElement("styl
  "html.tcdark .note,html.tcdark .hint,html.tcdark small,html.tcdark .kpi span{color:#94A3B8!important}"+
  "html.tcdark input,html.tcdark select,html.tcdark textarea{background:#0B1328!important;color:#E5E9F2!important;border-color:rgba(255,255,255,.12)!important}"+
  "html.tcdark input:focus,html.tcdark select:focus,html.tcdark textarea:focus{outline:2px solid #3B82F6;border-color:#3B82F6!important}"+
- "html.tcdark button:not(.alt):not(.ghost):not(.small):not(.zi):not(.ib):not(.tile):not(.ob):not(.tcCta):not(.pill),html.tcdark .gold{background:linear-gradient(180deg,#3B82F6,#2563EB)!important;color:#fff!important;border-color:#3B82F6!important;box-shadow:0 0 18px rgba(37,99,235,.45)!important}"+
+ "html.tcdark button:not(.alt):not(.ghost):not(.small):not(.zi):not(.ib):not(.tile):not(.ob):not(.tcCta):not(.pill):not(.tcx):not(.tcTile),html.tcdark .gold{background:linear-gradient(180deg,#3B82F6,#2563EB)!important;color:#fff!important;border-color:#3B82F6!important;box-shadow:0 0 18px rgba(37,99,235,.45)!important}"+
  "html.tcdark button.alt,html.tcdark button.ghost,html.tcdark button.small{background:rgba(255,255,255,.05)!important;color:#E5E9F2!important;border:1px solid rgba(255,255,255,.14)!important}"+
  "html.tcdark table th{background:#0B132B!important;color:#E6C766!important}html.tcdark table td{border-color:rgba(255,255,255,.08)!important;color:#E5E9F2}"+
  "html.tcdark #zhSide{background:rgba(15,23,42,.78)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:rgba(255,255,255,.08)!important}"+
@@ -521,7 +521,7 @@ function themeCss(){if($("tcThemeCss"))return;var s=document.createElement("styl
  ".tcQBar .qid{font:800 15px/1.3 Inter,sans-serif;color:var(--head)}.tcQBar .qsub{font-size:12px;color:var(--mut);margin-inline-end:auto}"+
  ".tcQBar .pill{padding:3px 12px;border-radius:999px;font:700 12px/1.6 Inter,sans-serif;cursor:pointer;border:1px solid}.tcQBar .pill.d{background:rgba(234,179,8,.15);color:#a16207;border-color:rgba(234,179,8,.5)}.tcQBar .pill.a{background:rgba(34,197,94,.15);color:#15803d;border-color:rgba(34,197,94,.5)}"+
  "html.tcdark .tcQBar .pill.d{color:#facc15}html.tcdark .tcQBar .pill.a{color:#4ade80}"+
- ".tcQBar .ob{padding:6px 12px!important;border-radius:999px!important;font:600 12.5px/1.4 Inter,'Noto Naskh Arabic',sans-serif!important;background:transparent!important;color:var(--head)!important;border:1px solid var(--line)!important;box-shadow:none!important;cursor:pointer}"+
+ "html body .tcQBar .ob{padding:6px 12px!important;border-radius:999px!important;font:600 12.5px/1.4 Inter,'Noto Naskh Arabic',sans-serif!important;background:transparent!important;color:var(--head)!important;border:1px solid var(--line)!important;box-shadow:none!important;cursor:pointer}"+
  ".tcQBar .fin{padding:7px 14px;border-radius:999px;border:0;cursor:pointer;font:700 12.5px/1.4 Inter,'Noto Naskh Arabic',sans-serif;color:#fff;background:linear-gradient(180deg,#3B82F6,#2563EB);box-shadow:0 0 16px rgba(37,99,235,.45)}"+
  "@media print{html.tcPrintQ body *{visibility:hidden!important}html.tcPrintQ #qImg{visibility:visible!important;position:fixed;left:0;top:0;width:100%!important;height:auto;box-shadow:none!important;border-radius:0!important}html.tcPrintQ body{background:#fff!important}@page{size:A4;margin:0}}";
  document.head.appendChild(s)}
@@ -548,9 +548,174 @@ function qBar(){var q=$("t-q"),mk=$("mkQ1");if(!q||!mk)return;var no=(($("qNo")|
   if(k==="edit"){var f=q.querySelector("input");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});f.focus()}}
   else if(k==="copy"){var c=$("cpyQ");if(c)c.click()}
   else if(k==="wa"){var w=$("waQ");if(w)w.click()}
-  else if(k==="pdf"||k==="fin"){mk.click();setTimeout(function(){if(k==="pdf"){document.documentElement.classList.add("tcPrintQ");var off=function(){document.documentElement.classList.remove("tcPrintQ");removeEventListener("afterprint",off)};addEventListener("afterprint",off);setTimeout(function(){window.print()},300)}
+  else if(k==="pdf"||k==="fin"){if(typeof qGate==="function"&&!qGate())return;window.__qPass=1;mk.click();setTimeout(function(){if(k==="pdf"){document.documentElement.classList.add("tcPrintQ");var off=function(){document.documentElement.classList.remove("tcPrintQ");removeEventListener("afterprint",off)};addEventListener("afterprint",off);setTimeout(function(){window.print()},300)}
    else{var o={};try{o=JSON.parse(lsG("tc-qstat")||"{}")}catch(e){}o[no]="a";lsS("tc-qstat",JSON.stringify(o));b.dataset.sig="";var w2=$("waQ");if(w2)w2.click()}},1800)}}})}
-function plusTick(){pinCard();logCard();useCard();ppPlace();storyBtn();rlCard();bOff();offCard();netBadge();themeCard();ctaBtn();qBar()}
+
+/* ================= next batch: quote controls, tiles, checks, templates, smart rates, mobile bar ================= */
+function plus5Css(){if($("tcP5Css"))return;var s=document.createElement("style");s.id="tcP5Css";s.textContent=
+ ".tcQC{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0 0 16px}"+
+ ".tcQC .gc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--sh)}"+
+ "html.tcdark .tcQC .gc{background:rgba(15,23,42,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}"+
+ ".tcQC h4{margin:0 0 10px;font:700 14px/1.6 Inter,'Noto Naskh Arabic',sans-serif;color:var(--head);display:flex;align-items:center;gap:8px}"+
+ ".tcQC h4 i{font-style:normal;width:26px;height:26px;border-radius:8px;display:inline-grid;place-items:center;background:rgba(37,99,235,.12)}"+
+ ".tcQC .rw{display:flex;gap:8px;align-items:center;margin:6px 0}.tcQC .rw label{flex:1;font-size:13px;color:var(--mut);margin:0}.tcQC .rw input[type=number]{width:120px;padding:6px 8px;border-radius:10px}"+
+ ".tcQC input[type=range]{width:100%;accent-color:#2563EB}.tcQC .big{font:800 22px/1.3 Inter,sans-serif;color:var(--head);direction:ltr;text-align:center}"+
+ ".tcQC .sm2{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font:600 13px/1.6 Inter,sans-serif;color:var(--mut);direction:ltr}"+
+ ".tcQC .ice{background:#F0F7FF;border:1px solid #BFDBFE;border-radius:12px;padding:10px;margin-top:8px}html.tcdark .tcQC .ice{background:rgba(37,99,235,.12);border-color:rgba(59,130,246,.35)}"+
+ ".tcTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.tcQC .gc:last-child{grid-column:1/-1}"+
+ "html body .tcTile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px!important;border-radius:12px!important;border:1.5px solid var(--line)!important;background:transparent!important;color:var(--head)!important;cursor:pointer;font:600 12.5px/1.4 Inter,'Noto Naskh Arabic',sans-serif;box-shadow:none!important}"+
+ ".tcTile b{font-size:20px;line-height:1}html body .tcTile.on{border-color:#2563EB!important;background:rgba(37,99,235,.12)!important;box-shadow:0 0 0 3px rgba(37,99,235,.18)!important;color:var(--head)!important}"+
+ "html.tcdark body .tcTile{color:#E5E9F2!important;background:rgba(255,255,255,.03)!important}"+
+ ".tcRoom{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:12px;border:1.5px solid var(--line)}.tcRoom.on{border-color:#2563EB;background:rgba(37,99,235,.10)}"+
+ ".tcRoom span{font:600 12.5px/1.4 Inter,'Noto Naskh Arabic',sans-serif;color:var(--head)}"+
+ ".tcStep{display:inline-flex;align-items:center;gap:4px;direction:ltr}.tcStep button{width:30px;height:30px;padding:0!important;border-radius:9px!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--head)!important;font:700 17px/1 Inter,sans-serif!important;box-shadow:none!important;cursor:pointer}"+
+ ".tcStep b{min-width:26px;text-align:center;font:700 15px/1 Inter,sans-serif;color:var(--head)}"+
+ ".tcStepW{display:flex!important;align-items:center;gap:4px;direction:ltr}.tcStepW input{flex:1;min-width:0;text-align:center}"+
+ "html body .tcStepW>button{flex:0 0 34px;height:38px;padding:0!important;border-radius:10px!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--head)!important;font:700 18px/1 Inter,sans-serif!important;box-shadow:none!important;cursor:pointer}"+
+ ".tcGapBox{margin:10px 0;padding:10px 14px;border-radius:12px;border:1.5px solid #dc2626;background:rgba(220,38,38,.07);color:#b91c1c;font-size:14px}html.tcdark .tcGapBox{color:#fca5a5}"+
+ ".tcGapBox ul{margin:6px 0 0;padding-inline-start:20px}"+
+ ".tcTip{margin:4px 0 0;padding:7px 10px;border-radius:10px;background:rgba(22,163,74,.08);border:1px dashed rgba(22,163,74,.5);font-size:13px;line-height:1.9}"+
+ ".tcTip button{padding:2px 10px!important;font-size:12px!important;border-radius:999px!important;margin-inline-start:6px}.tcTip a{cursor:pointer;color:#2563EB;text-decoration:underline;margin-inline-end:8px}"+
+ "#tcBNav{display:none}@media (max-width:900px){#tcBNav{display:flex;position:fixed;left:8px;right:8px;bottom:8px;z-index:900;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-radius:18px;background:rgba(16,43,80,.96);box-shadow:0 10px 30px rgba(0,0,0,.3);border:1px solid rgba(214,180,91,.45)}"+
+ "html.tcdark #tcBNav{background:rgba(15,23,42,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:rgba(59,130,246,.35)}"+
+ "html body #tcBNav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px!important;border:0!important;background:transparent!important;color:#cbd5e1!important;font:600 11px/1.3 Inter,'Noto Naskh Arabic',sans-serif!important;box-shadow:none!important;border-radius:12px!important}"+
+ "#tcBNav button b{font-size:19px;line-height:1.1}html body #tcBNav button.on{color:#fff!important;background:rgba(214,180,91,.22)!important}html.tcdark body #tcBNav button.on{background:linear-gradient(180deg,#3B82F6,#2563EB)!important}"+
+ "body{padding-bottom:84px!important}.tcHelp{bottom:86px!important}.tcToast{bottom:92px!important}}@media print{#tcBNav{display:none!important}}"+
+ ".tcQuick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}"+
+ "html body .tcQuick button{display:flex;align-items:center;gap:10px;padding:12px 14px!important;border-radius:14px!important;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--head)!important;font:700 13.5px/1.4 Inter,'Noto Naskh Arabic',sans-serif!important;box-shadow:var(--sh)!important;cursor:pointer;text-align:start}"+
+ ".tcQuick button b{font-size:20px}html body .tcQuick button:hover{border-color:#2563EB!important}"+
+ ".tcWa textarea{width:100%;min-height:120px}.tcWa pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.8 'Noto Naskh Arabic',Inter,sans-serif;margin:8px 0;color:var(--ink)}";
+ document.head.appendChild(s)}
+function fire(el){if(!el)return;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}
+function nVal(id){var e=$(id);return e?(parseFloat(e.value)||0):0}
+function usdRate(){try{return +localStorage.getItem("tc-usd")||0}catch(x){return 0}}
+function grand(){try{if(typeof calc!=="function"||typeof group!=="function")return null;return group(calc())}catch(x){return null}}
+function rs(n){return "Rs "+Math.round(n).toLocaleString("en-US")}
+var VEH=[["GMC","🚙"],["HiAce","🚐"],["Coaster","🚌"],["Bus","🚍"],["Haramain Train","🚄"],["Private Car","🚗"]];
+var ROOMS=[["S","شیئرنگ","Sharing","مشاركة","👥"],["P","کوئنٹ","Quint","خماسي","🛏️5"],["Q","کواڈ","Quad","رباعي","🛏️4"],["T","ٹرپل","Triple","ثلاثي","🛏️3"],["B","ڈبل","Double","ثنائي","🛏️2"]];
+/* quick controls card on the quotation page */
+function qCtl(){var q=$("t-q"),bar=$("tcQBar");if(!q||!bar||!$("veh"))return;var c=$("tcQC");
+ if(!c||c.dataset.lg!==LG()){if(c)c.remove();c=document.createElement("div");c.id="tcQC";c.className="tcQC";c.dataset.lg=LG();bar.insertAdjacentElement("afterend",c);
+  c.innerHTML=
+   '<div class="gc"><h4><i>💱</i>'+T("ریٹ اور منافع","Rates & margin","الأسعار والربح")+'</h4>'+
+    '<div class="rw"><label>1 SAR = Rs</label><input type="number" step="0.01" data-m="sar"></div>'+
+    '<div class="rw"><label>1 USD = Rs</label><input type="number" step="0.01" data-m="usd" placeholder="280"></div>'+
+    '<div class="rw"><label>'+T("منافع فی بالغ","Profit per adult","الربح لكل بالغ")+'</label><b data-m="pv" style="direction:ltr;color:var(--head)"></b></div>'+
+    '<input type="range" min="0" max="100000" step="500" data-m="pr">'+
+   '</div>'+
+   '<div class="gc"><h4><i>💰</i>'+T("کل رقم (لائیو)","Grand total (live)","الإجمالي")+'</h4><div class="ice"><div class="big" data-m="gp">—</div><div class="sm2"><span data-m="gs"></span><span data-m="gu"></span></div></div>'+
+    '<button type="button" class="fin" data-m="fin" style="width:100%;margin-top:10px;padding:10px;border:0;border-radius:12px;cursor:pointer;color:#fff;font:700 14px/1.4 Inter,\'Noto Naskh Arabic\',sans-serif;background:linear-gradient(180deg,#3B82F6,#2563EB);box-shadow:0 0 16px rgba(37,99,235,.45)">✔ '+T("کوٹیشن مکمل کریں اور بھیجیں","Finalize & Send Quote","اعتماد وإرسال")+'</button></div>'+
+   '<div class="gc"><h4><i>🛏️</i>'+T("کمرے","Rooms","الغرف")+'</h4><div class="tcTiles" data-m="rooms">'+ROOMS.map(function(r){return '<div class="tcRoom" data-r="'+r[0]+'"><span>'+T(r[1],r[2],r[3])+'</span><div class="tcStep"><button type="button" data-d="-1">−</button><b>0</b><button type="button" data-d="1">+</button></div></div>'}).join("")+'</div>'+
+    '<p class="note" style="margin:8px 0 0;font-size:12px">'+T("شیئرنگ میں افراد، باقی میں کمرے","Sharing = persons, others = rooms","")+'</p></div>'+
+   '<div class="gc"><h4><i>⭐</i>'+T("ہوٹل کیٹیگری","Hotel category","فئة الفندق")+'</h4><div class="tcTiles" data-m="star">'+["3","4","5"].map(function(n){return '<button type="button" class="tcTile alt" data-v="'+n+'"><b>'+n+'★</b>'+T(n+" سٹار",n+" Star",n+" نجوم")+'</button>'}).join("")+'</div>'+
+    '<h4 style="margin-top:14px"><i>🚌</i>'+T("گاڑی / ٹرانسپورٹ","Vehicle","المركبة")+'</h4><div class="tcTiles" data-m="veh">'+VEH.map(function(v){return '<button type="button" class="tcTile alt" data-v="'+v[0]+'"><b>'+v[1]+'</b>'+v[0]+'</button>'}).join("")+'</div>'+
+    '<p class="note" style="margin:8px 0 0;font-size:12px">'+T("چنا ہوا کوٹیشن پر «شامل ہے» میں چھپے گا۔ دوبارہ دبائیں تو ہٹ جائے گا۔","The pick prints under «Includes». Tap again to remove.","")+'</p></div>';
+  var sar=c.querySelector('[data-m=sar]'),usd=c.querySelector('[data-m=usd]'),pr=c.querySelector('[data-m=pr]');
+  sar.oninput=function(){var e=$("sar");e.value=sar.value;fire(e)};
+  usd.oninput=function(){lsS("tc-usd",usd.value||"");c.dataset.sig=""};
+  pr.oninput=function(){var e=$("profit");e.value=pr.value;fire(e)};
+  c.querySelector('[data-m=rooms]').onclick=function(ev){var b=ev.target.closest("[data-d]");if(!b)return;var k=b.closest("[data-r]").dataset.r,e=$("n"+k);if(!e)return;e.value=Math.max(0,(parseFloat(e.value)||0)+(+b.dataset.d));fire(e)};
+  ["star","veh"].forEach(function(m){c.querySelector('[data-m='+m+']').onclick=function(ev){var b=ev.target.closest("[data-v]");if(!b)return;var e=$(m==="star"?"qStar":"veh");e.value=e.value===b.dataset.v?"":b.dataset.v;fire(e);c.dataset.sig=""}});
+  c.querySelector('[data-m=fin]').onclick=function(){var f=document.querySelector('#tcQBar [data-q=fin]');if(f)f.click()}}
+ var sig=[nVal("sar"),nVal("profit"),usdRate(),$("veh").value,$("qStar").value,ROOMS.map(function(r){return nVal("n"+r[0])}).join(","),grand(),($("cur")||{}).value].join("|");
+ if(c.dataset.sig===sig)return;c.dataset.sig=sig;
+ var a=document.activeElement,sar=c.querySelector('[data-m=sar]'),usd=c.querySelector('[data-m=usd]'),pr=c.querySelector('[data-m=pr]');
+ if(a!==sar)sar.value=$("sar").value;if(a!==usd)usd.value=usdRate()||"";var p=nVal("profit");if(+pr.max<p*1.5)pr.max=Math.ceil(p*2/1000)*1000;if(a!==pr)pr.value=p;c.querySelector('[data-m=pv]').textContent=rs(p);
+ var g=grand(),R=nVal("sar"),U=usdRate();c.querySelector('[data-m=gp]').textContent=g==null?"—":rs(g);c.querySelector('[data-m=gs]').textContent=g!=null&&R?"≈ SAR "+Math.round(g/R).toLocaleString("en-US"):"";c.querySelector('[data-m=gu]').textContent=g!=null&&U?"≈ USD "+Math.round(g/U).toLocaleString("en-US"):"";
+ [].slice.call(c.querySelectorAll(".tcRoom")).forEach(function(r){var n=nVal("n"+r.dataset.r);r.querySelector("b").textContent=n;r.classList.toggle("on",n>0)});
+ [["star","qStar"],["veh","veh"]].forEach(function(m){var v=$(m[1]).value;[].slice.call(c.querySelectorAll('[data-m='+m[0]+'] [data-v]')).forEach(function(b){b.classList.toggle("on",b.dataset.v===v)})})}
+/* +/- buttons on count boxes */
+function steppers(){["nS","nP","nQ","nT","nB","nCB","nC","nI","valid"].forEach(function(id){var e=$(id);if(!e||e.dataset.st)return;e.dataset.st="1";var w=document.createElement("div");w.className="tcStepW";e.parentNode.insertBefore(w,e);
+ var m=document.createElement("button"),p=document.createElement("button");m.type=p.type="button";m.textContent="−";p.textContent="+";m.setAttribute("aria-label","-1");p.setAttribute("aria-label","+1");
+ w.appendChild(m);w.appendChild(e);w.appendChild(p);[[m,-1],[p,1]].forEach(function(x){x[0].onclick=function(){e.value=Math.max(0,(parseFloat(e.value)||0)+x[1]);fire(e)}})})}
+/* quotation check before making it: missing info is listed in red */
+function qGaps(){var g=[];try{
+ if(!($("cn").value||"").trim())g.push(T("کلائنٹ کا نام نہیں","No client name","لا يوجد اسم العميل"));
+ if(!$("tdate").value)g.push(T("روانگی کی تاریخ نہیں","No departure date","لا يوجد تاريخ المغادرة"));
+ var H=(window.__tc||{}).H;if(H)H.forEach(function(h,i){var n=(i+1)+". "+(h.c==="mk"?T("مکہ","Makkah","مكة"):T("مدینہ","Madinah","المدينة"));if(!(h.name||"").trim())g.push(n+" — "+T("ہوٹل کا نام نہیں","no hotel name","لا اسم فندق"));if(!(+h.n>0))g.push(n+" — "+T("راتیں نہیں","no nights","لا ليالٍ"))});
+ var rooms=ROOMS.reduce(function(a,r){return a+nVal("n"+r[0])},0);if(!rooms)g.push(T("کوئی کمرہ یا شیئرنگ افراد نہیں لکھے","No rooms or sharing persons","لا غرف"));
+ else{var o=typeof calc==="function"?calc():null;if(o)ROOMS.forEach(function(r){if(nVal("n"+r[0])&&o[r[0]]==null)g.push(T(r[1]+" کا روم ریٹ خالی ہے",r[2]+" room rate is empty",r[3]+": السعر فارغ"))})}
+ if(!nVal("sar"))g.push(T("ریال کا ریٹ نہیں","No SAR rate","لا سعر للريال"));
+}catch(x){}return g}
+var qArm=0;
+function qGate(){var g=qGaps(),box=$("tcQGap");if(!g.length){if(box)box.remove();return true}
+ if(Date.now()-qArm<10000){if(box)box.remove();qArm=0;return true}
+ qArm=Date.now();if(!box){box=document.createElement("div");box.id="tcQGap";box.className="tcGapBox";var m=$("msgQ");m.parentNode.insertBefore(box,m)}
+ box.innerHTML="⛔ <b>"+T("کوٹیشن میں یہ کمی ہے:","This quotation is missing:","ينقص العرض:")+"</b><ul>"+g.map(function(x){return"<li>"+escP(x)+"</li>"}).join("")+"</ul><small>"+T("پہلے یہ بھر دیں۔ پھر بھی بنانی ہو تو 10 سیکنڈ کے اندر دوبارہ دبائیں۔","Fill these first. To make it anyway, press again within 10 seconds.","")+"</small>";
+ box.scrollIntoView({behavior:"smooth",block:"center"});return false}
+function qGateBind(){var mk=$("mkQ1");if(!mk||mk.dataset.gate)return;mk.dataset.gate="1";mk.addEventListener("click",function(e){if(window.__qPass){window.__qPass=0;return}if(!qGate()){e.stopImmediatePropagation();e.preventDefault()}},true)}
+/* WhatsApp message templates */
+var WAT=[["q",T("کوٹیشن بھیجنا","Send quotation","إرسال العرض"),"محترم {name} صاحب،\nآپ کے عمرہ پیکج کی کوٹیشن ({qno}) حاضر ہے۔\nکل رقم: {total}\nروانگی: {date}\nکوئی سوال ہو تو اسی نمبر پر رابطہ کریں۔\n{company}"],
+ ["f",T("فالو اپ","Follow-up","متابعة"),"محترم {name} صاحب،\nآپ کو بھیجی گئی کوٹیشن ({qno}) کے بارے میں پوچھنا تھا — کیا آپ نے فیصلہ کر لیا؟ سیٹیں اور ہوٹل ریٹ محدود وقت کے لیے ہیں۔\n{company}"],
+ ["p",T("ادائیگی کی یاد دہانی","Payment reminder","تذكير بالدفع"),"محترم {name} صاحب،\nیاد دہانی: آپ کی بکنگ ({qno}) کی باقی ادائیگی ابھی واجب ہے۔ برائے مہربانی جلد ادا کر دیں تاکہ ٹکٹ اور ہوٹل کنفرم رہیں۔\n{company}"],
+ ["c",T("بکنگ کنفرم","Booking confirmed","تأكيد الحجز"),"مبارک ہو {name} صاحب!\nآپ کی عمرہ بکنگ کنفرم ہو گئی ہے۔\nروانگی: {date}\nواپسی: {return}\nسفر کی تفصیل والا واؤچر جلد بھیج دیا جائے گا۔\n{company}"],
+ ["v",T("ویزا آ گیا","Visa received","وصلت التأشيرة"),"محترم {name} صاحب،\nخوشخبری — آپ کا عمرہ ویزا آ گیا ہے۔ سفر کی تیاری شروع کر دیں۔\n{company}"],
+ ["d",T("روانگی کی یاد دہانی","Departure reminder","تذكير بالسفر"),"محترم {name} صاحب،\nیاد دہانی: آپ کی روانگی {date} کو ہے۔ پاسپورٹ، ٹکٹ، ویزا کی کاپی اور احرام ساتھ رکھیں۔ فلائٹ سے 4 گھنٹے پہلے ایئرپورٹ پہنچیں۔\n{company}"],
+ ["t",T("واپسی پر شکریہ","Thank you after return","شكر بعد العودة"),"محترم {name} صاحب،\nاللہ آپ کا عمرہ قبول فرمائے۔ ہمارے ساتھ سفر کرنے کا شکریہ۔ اپنے عزیزوں کو بھی ہمارا نمبر دیں۔\n{company}"]];
+function waFill(t){var g=grand(),r="";try{r=typeof sched==="function"?sched().ret:""}catch(x){}
+ var co="HH Travel & Tours",TC=window.__tc||{};try{if(TC.co)co=TC.co()}catch(x){}
+ var no=String(($("qNo")||{}).value||"1").padStart(4,"0"),fm=function(d){try{return d?(TC.dU?TC.dU(d):d):"—"}catch(x){return d||"—"}};
+ return t.replace(/\{name\}/g,($("cn").value||"").trim()||"—").replace(/\{qno\}/g,((lsG("hhCo")||"").indexOf("sky")>=0?"SKY":"HH")+"-Q-"+no).replace(/\{total\}/g,g==null?"—":(typeof fmtS==="function"?fmtS(g):rs(g))).replace(/\{date\}/g,fm($("tdate").value)).replace(/\{return\}/g,fm(r)).replace(/\{company\}/g,co).replace(/\{phone\}/g,$("cp").value||"")}
+function waPhone(){var p=String(($("cp")||{}).value||"").replace(/\D/g,"");if(/^03\d{9}$/.test(p))p="92"+p.slice(1);else if(/^3\d{9}$/.test(p))p="92"+p;else if(/^0092/.test(p))p=p.slice(2);return p}
+function waTpl(){var q=$("t-q"),anchor=$("tcQC");if(!q||!anchor)return;var c=$("tcWa");
+ if(!c||c.dataset.lg!==LG()){if(c)c.remove();c=document.createElement("details");c.id="tcWa";c.className="card tcWa";c.dataset.lg=LG();c.style.marginBottom="16px";anchor.insertAdjacentElement("afterend",c);
+  c.innerHTML='<summary>💬 '+T("واٹس ایپ میسج سانچے (تیار پیغامات)","WhatsApp message templates","قوالب رسائل واتساب")+'</summary><div style="margin-top:10px">'+
+   '<select data-w="s">'+WAT.map(function(w){return'<option value="'+w[0]+'">'+escP(w[1])+'</option>'}).join("")+'</select>'+
+   '<p class="note" style="margin:8px 0 4px">'+T("سانچہ (اپنی مرضی سے بدل سکتے ہیں — خود محفوظ ہو جاتا ہے)۔ خالی جگہیں: {name} {qno} {total} {date} {return} {company}","Template (edit freely — saves itself). Blanks: {name} {qno} {total} {date} {return} {company}","")+'</p><textarea data-w="t" dir="auto"></textarea>'+
+   '<p class="note" style="margin:8px 0 0">'+T("کلائنٹ کو جانے والا پیغام:","Message the client gets:","الرسالة:")+'</p><pre data-w="p" dir="auto"></pre>'+
+   '<div class="btns"><button type="button" data-w="c">📋 '+T("کاپی","Copy","نسخ")+'</button><button type="button" class="alt" data-w="o">💬 '+T("واٹس ایپ پر کھولیں","Open in WhatsApp","فتح واتساب")+'</button><button type="button" class="alt" data-w="r">↺ '+T("اصل سانچہ واپس","Restore original","استعادة")+'</button></div><p class="msg" data-w="m"></p></div>';
+  var sel=c.querySelector('[data-w=s]'),ta=c.querySelector('[data-w=t]'),pre=c.querySelector('[data-w=p]'),msg=c.querySelector('[data-w=m]');
+  var my=function(){try{return JSON.parse(lsG("tc-watpl")||"{}")}catch(x){return{}}},def=function(k){return(WAT.filter(function(w){return w[0]===k})[0]||WAT[0])[2]};
+  var load=function(){ta.value=my()[sel.value]||def(sel.value);pre.textContent=waFill(ta.value)};
+  sel.onchange=load;ta.oninput=function(){var o=my();o[sel.value]=ta.value;lsS("tc-watpl",JSON.stringify(o));pre.textContent=waFill(ta.value)};
+  c.querySelector('[data-w=r]').onclick=function(){var o=my();delete o[sel.value];lsS("tc-watpl",JSON.stringify(o));load()};
+  c.querySelector('[data-w=c]').onclick=function(){var t=waFill(ta.value);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){msg.textContent="✔ "+T("کاپی ہو گیا","Copied","تم النسخ")},function(){msg.textContent=T("کاپی نہیں ہو سکا — اوپر والا پیغام ہاتھ سے کاپی کریں","Could not copy — copy it by hand","")})};
+  c.querySelector('[data-w=o]').onclick=function(){var p=waPhone();window.open("https://wa.me/"+(p||"")+"?text="+encodeURIComponent(waFill(ta.value)),"_blank")};
+  c.addEventListener("toggle",function(){if(c.open)load()});load()}
+ else if(c.open&&document.activeElement!==c.querySelector('[data-w=t]')){var pre2=c.querySelector('[data-w=p]'),t2=waFill(c.querySelector('[data-w=t]').value);if(pre2.textContent!==t2)pre2.textContent=t2}}
+/* smart rates: same hotel cheaper elsewhere, and cheapest hotels of the same city */
+function smartRates(){var TC=window.__tc||{},H=TC.H,NM=TC.NM;if(!H||!NM||typeof catalog!=="function")return;var st=null;try{st=sched()}catch(x){}
+ H.forEach(function(h,i){var info=$("hinfo-"+i);if(!info)return;var tip=$("tcTip-"+i),ci=st&&st.st[i]?st.st[i].i:"",cat;try{cat=catalog(ci||new Date().toISOString().slice(0,10))}catch(x){return}
+  var ok=function(x){return !ci||!x.from||!x.to||(ci>=x.from&&ci<=x.to)};
+  var k=NM(h.name),same=k?cat.filter(function(x){return x.c===h.c&&NM(x.name)===k&&+x.Q>0&&ok(x)}).sort(function(a,b){return a.Q-b.Q}):[];
+  var cur=+h.Q||0,best=same[0],parts=[];
+  if(best&&cur&&Math.round(best.Q)<cur&&h.rinfo&&!(h.rinfo.key===best.key&&h.rinfo.idx===best.idx))parts.push('💡 '+T("یہی ہوٹل «"+escP(best.label)+"» میں کواڈ "+Math.round(best.Q)+" ریال (آپ "+cur+" لگا رہے ہیں)","Same hotel in «"+escP(best.label)+"»: quad SAR "+Math.round(best.Q)+" (you use "+cur+")","")+' <button type="button" class="sm alt" data-ap="'+i+'">'+T("یہ ریٹ لگائیں","Use this rate","استخدم")+'</button>');
+  var seen={},alt=cat.filter(function(x){if(x.c!==h.c||!(+x.Q>0)||!ok(x)||NM(x.name)===k)return false;var n=NM(x.name);if(seen[n]&&seen[n]<=x.Q)return false;seen[n]=x.Q;return true}).sort(function(a,b){return a.Q-b.Q});
+  var uniq=[],un={};alt.forEach(function(x){var n=NM(x.name);if(!un[n]&&uniq.length<3){un[n]=1;uniq.push(x)}});
+  if(uniq.length&&(!cur||uniq[0].Q<cur))parts.push('🏷️ '+T("اسی شہر کے سستے ہوٹل:","Cheapest in this city:","الأرخص:")+' '+uniq.map(function(x){return'<a data-nm="'+i+'" data-v="'+escP(x.name)+'">'+escP(x.name)+' ('+Math.round(x.Q)+')</a>'}).join(""));
+  var html=parts.join("<br>"),sig=html;if(!html){if(tip)tip.remove();return}
+  if(!tip){tip=document.createElement("p");tip.className="tcTip full";tip.id="tcTip-"+i;info.insertAdjacentElement("afterend",tip)}
+  if(tip.dataset.sig!==sig){tip.dataset.sig=sig;tip.innerHTML=html;
+   tip.onclick=function(ev){var a=ev.target.closest("[data-ap]"),n=ev.target.closest("[data-nm]");
+    if(a&&best){["S","P","Q","T","B"].forEach(function(kk){h[kk]=Math.round(best[kk]||0)});h.auto=false;delete h.bands;if(typeof hotelsUI==="function")hotelsUI();if(typeof render==="function")render();if(typeof save==="function")save()}
+    if(n){var el=document.querySelector('[data-h="'+n.dataset.nm+'"][data-k="name"]');if(el){el.value=n.dataset.v;fire(el)}}}}})}
+/* phone/tablet: bottom navigation bar */
+function bNav(){var sd=$("zhSide");if(!sd)return;var b=$("tcBNav"),items=[["home","🏠",T("ڈیش بورڈ","Home","الرئيسية")],["q","🧮",T("کوٹیشن","Quote","عرض")],["crm","👥","CRM"],["r","🧾",T("رسید","Payments","الدفع")],["@menu","☰",T("مزید","More","المزيد")]];
+ if(!b||b.dataset.lg!==LG()){if(b)b.remove();b=document.createElement("nav");b.id="tcBNav";b.dataset.lg=LG();b.setAttribute("aria-label","Quick navigation");
+  b.innerHTML=items.map(function(it){return'<button type="button" data-bn="'+it[0]+'"><b>'+it[1]+'</b>'+escP(it[2])+'</button>'}).join("");document.body.appendChild(b);
+  b.onclick=function(ev){var x=ev.target.closest("[data-bn]");if(!x)return;var k=x.dataset.bn;if(k==="@menu"){var m=$("zhBurger");if(m)m.click();return}
+   var t=sd.querySelector('[data-zk="'+k+'"]');if(t)t.click();else location.href=appBase()+"index.html#t-"+k;window.scrollTo({top:0})}}
+ var on=sd.querySelector(".zi.on"),k=on?on.dataset.zk:"";[].slice.call(b.querySelectorAll("[data-bn]")).forEach(function(x){x.classList.toggle("on",x.dataset.bn===k)})}
+/* dashboard: quick actions */
+function quickAct(){var h=$("t-home");if(!h)return;var c=$("tcQuick");if(c&&c.dataset.lg===LG())return;if(c)c.remove();var first=h.querySelector("h2");if(!first)return;
+ c=document.createElement("div");c.id="tcQuick";c.className="tcQuick";c.dataset.lg=LG();
+ var A=[["q","🧮",T("نئی کوٹیشن","New quotation","عرض جديد")],["r","🧾",T("رسید بنائیں","Make receipt","إنشاء إيصال")],["crm","👥",T("انکوائریاں (CRM)","Enquiries (CRM)","الاستفسارات")],["v","🎫",T("بکنگ واؤچر","Booking voucher","قسيمة")],["@brochure","🖼️",T("پیکج فلائر","Package flyer","نشرة")],["@rates","🏨",T("ریٹ شیٹ","Rate sheet","جدول الأسعار")]];
+ c.innerHTML=A.map(function(a){return'<button type="button" data-qa="'+a[0]+'"><b>'+a[1]+'</b>'+escP(a[2])+'</button>'}).join("");var kp=h.querySelector(".kpi"),an=kp&&kp.parentNode!==h?kp.parentNode:null;if(an)an.insertAdjacentElement("beforebegin",c);else first.insertAdjacentElement("afterend",c);
+ c.onclick=function(ev){var b=ev.target.closest("[data-qa]");if(!b)return;var k=b.dataset.qa;if(k==="q"){var n=document.querySelector(".tcCta");if(n){n.click();return}}var t=document.querySelector('#zhSide [data-zk="'+k+'"]');if(t)t.click()}}
+/* reminders: a phone/computer notification once a day when follow-ups or dues are waiting */
+function remCard(){var host=$("t-bk");if(!host||!("Notification" in window))return;var c=$("tcRemCard");if(c&&c.dataset.lg===LG()&&c.dataset.p===Notification.permission)return;if(c)c.remove();
+ c=document.createElement("div");c.className="card";c.id="tcRemCard";c.dataset.lg=LG();c.dataset.p=Notification.permission;c.style.marginBottom="16px";var th=$("tcThemeCard");(th||host.firstChild).insertAdjacentElement("afterend",c);
+ var on=Notification.permission==="granted"&&lsG("tc-rem")!=="0";
+ c.innerHTML='<h3>🔔 '+T("یاد دہانی نوٹیفکیشن","Reminder notifications","إشعارات التذكير")+'</h3><p class="note" style="margin-top:0">'+T("دن میں ایک بار بتائے گا کہ آج کتنے فالو اپ اور واجب الادا رقمیں باقی ہیں (جب ایپ کھولیں)۔","Once a day it tells you how many follow-ups and dues are waiting (when you open the app).","")+'</p>'+
+  (Notification.permission==="denied"?'<p class="note" style="color:var(--red)">'+T("براؤزر میں نوٹیفکیشن بند ہیں — براؤزر کی سیٹنگ سے اس سائٹ کے لیے اجازت دیں۔","Notifications are blocked in the browser — allow them for this site in browser settings.","")+'</p>':
+  '<div class="btns"><button type="button" data-rm="1" class="'+(on?"alt":"")+'">'+(on?"✔ "+T("چالو ہے","On","مفعّل"):T("چالو کریں","Turn on","تفعيل"))+'</button>'+(on?'<button type="button" class="alt" data-rm="0">'+T("بند کریں","Turn off","إيقاف")+'</button>':'')+'</div>');
+ c.onclick=function(ev){var b=ev.target.closest("[data-rm]");if(!b)return;if(b.dataset.rm==="0"){lsS("tc-rem","0");c.dataset.p=""}else{lsS("tc-rem","1");Notification.requestPermission().then(function(){c.dataset.p="";lsS("tc-remD","");remind()})}}}
+function remind(){try{if(!("Notification" in window)||Notification.permission!=="granted"||lsG("tc-rem")==="0")return;var d=new Date().toISOString().slice(0,10);if(lsG("tc-remD")===d)return;
+ var i=document.querySelector("#zhBell i"),n=i?parseInt(i.textContent,10)||0:0;if(!n)return;lsS("tc-remD",d);
+ new Notification(T("ٹریول کیلکولیٹر — آج کے کام","Travel Calculator — today's tasks","حاسبة السفر"),{body:T(n+" فالو اپ / واجب الادا رقم باقی ہیں۔ دیکھنے کے لیے ایپ میں گھنٹی دبائیں۔",n+" follow-ups / dues are waiting. Tap the bell in the app.",""),icon:appBase()+"icon-192.png"})}catch(x){}}
+var p5Init=0;
+function plus5(){plus5Css();bNav();if($("t-q")){qCtl();steppers();qGateBind();waTpl();smartRates()}quickAct();remCard();[].forEach.call(document.querySelectorAll("#tcQBar .ob,#tcQC button:not(.fin),#tcBNav button,#tcQuick button,.tcStepW>button,.tcTip button"),function(b){b.classList.add("tcx","alt")});if(!p5Init){p5Init=1;setTimeout(remind,6000)}}
+function plusTick(){pinCard();logCard();useCard();ppPlace();storyBtn();rlCard();bOff();offCard();netBadge();themeCard();ctaBtn();qBar();try{plus5()}catch(x){console.warn(x)}}
 /* new version installed -> small message with a refresh button */
 window.TC_UPDATED=function(){if($("tcUpd"))return;css();var d=document.createElement("div");d.className="tcToast";d.id="tcUpd";d.innerHTML='<span>'+T("✨ ایپ کا نیا ورژن آ گیا ہے","✨ A new version of the app is ready","✨ نسخة جديدة جاهزة")+'</span><button type="button">'+T("تازہ کریں","Refresh","تحديث")+'</button><button type="button" class="x">✕</button>';
  d.querySelector("button").onclick=function(){location.reload()};d.querySelector(".x").onclick=function(){d.remove()};document.body.appendChild(d)};
@@ -572,5 +737,5 @@ function onboard(){if(!$("t-bk"))return;var seen="";try{seen=localStorage.getIte
   o.querySelectorAll("button").forEach(function(b){b.onclick=function(){var a=b.dataset.a;if(a==="skip")close();else if(a==="back"){i--;draw()}else if(i<S.length-1){i++;draw()}else close()}})}
  draw();document.body.appendChild(o)}
 document.addEventListener("DOMContentLoaded",function(){if(!window.TC_STANDALONE)return;css();pinLock();locks();textBox();picker();helpBtn();plusTick();if(!$("tcPin"))setTimeout(onboard,800);setInterval(function(){css();textBox();picker();locks();plusTick()},1500)});
-addEventListener("zh-change",function(){["tcPinCard","tcLogCard","tcStory","tcRlCard","tcOffCard","tcThemeCard","tcQBar"].forEach(function(i){var e=$(i);if(e)e.remove()});var u=$("tcUseCard");if(u)u.dataset.sig=""});
+addEventListener("zh-change",function(){["tcPinCard","tcLogCard","tcStory","tcRlCard","tcOffCard","tcThemeCard","tcQBar","tcQC","tcWa","tcBNav","tcQuick","tcRemCard"].forEach(function(i){var e=$(i);if(e)e.remove()});var u=$("tcUseCard");if(u)u.dataset.sig=""});
 })();
