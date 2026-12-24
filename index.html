@@ -352,7 +352,7 @@ td.n{direction:ltr;text-align:end;white-space:nowrap;font-family:Inter,sans-seri
 <section class="tab" id="t-acc" hidden>
 <h2 class="cat"><span data-en="Accounts — Profit & Loss" data-ar="الحسابات — الأرباح والخسائر">اکاؤنٹس — منافع و نقصان</span></h2>
 <div class="card" style="margin-bottom:14px"><div class="f c4">
-<div><label for="aCo" data-en="Company" data-ar="الشركة">کمپنی</label><select id="aCo"><option value="all" data-en="Both" data-ar="كلاهما">دونوں</option><option value="hh">HH Travel</option><option value="sky">SkyKing</option></select></div>
+<div><label for="aCo" data-en="Company" data-ar="الشركة">کمپنی</label><select id="aCo"><option value="all" data-en="All" data-ar="الكل">سب</option><option value="hh">HH Travel</option><option value="sky">SkyKing</option><option value="ss">Safar e Saadat</option></select></div>
 <div><label for="aPer" data-en="Period" data-ar="الفترة">مدت</label><select id="aPer"><option value="m" data-en="This month" data-ar="هذا الشهر">یہ مہینہ</option><option value="lm" data-en="Last month" data-ar="الشهر الماضي">پچھلا مہینہ</option><option value="y" data-en="This year" data-ar="هذه السنة">یہ سال</option><option value="all" data-en="All time" data-ar="كل الفترة">شروع سے اب تک</option><option value="c" data-en="Custom" data-ar="مخصص">اپنی تاریخیں</option></select></div>
 <div><label for="aFrom" data-en="From" data-ar="من">سے</label><input id="aFrom" type="date"></div>
 <div><label for="aTo" data-en="To" data-ar="إلى">تک</label><input id="aTo" type="date"></div>
@@ -366,7 +366,7 @@ td.n{direction:ltr;text-align:end;white-space:nowrap;font-family:Inter,sans-seri
 <div><label for="eCat" data-en="Category" data-ar="الفئة">کیٹیگری</label><select id="eCat"></select></div>
 <div><label for="eAmt" data-en="Amount (Rs)" data-ar="المبلغ (روبية)">رقم (روپے)</label><input id="eAmt" type="number"></div>
 <div><label for="eAcct" data-en="Paid from / into" data-ar="من / إلى الحساب">کس اکاؤنٹ سے / میں</label><select id="eAcct"></select></div>
-<div><label for="eCo" data-en="Company" data-ar="الشركة">کمپنی</label><select id="eCo"><option value="hh">HH Travel</option><option value="sky">SkyKing</option></select></div>
+<div><label for="eCo" data-en="Company" data-ar="الشركة">کمپنی</label><select id="eCo"><option value="hh">HH Travel</option><option value="sky">SkyKing</option><option value="ss">Safar e Saadat</option></select></div>
 <div><label for="eParty" data-en="Supplier / party" data-ar="المورد / الطرف">سپلائر / پارٹی</label><input id="eParty" list="partyL"><datalist id="partyL"></datalist></div>
 <div><label for="eRef" data-en="Client (for booking profit)" data-ar="العميل (لربح الحجز)">کلائنٹ (بکنگ منافع کے لیے)</label><input id="eRef" list="refL"><datalist id="refL"></datalist></div>
 <div class="full"><label for="eNote" data-en="Note" data-ar="ملاحظة">نوٹ</label><input id="eNote"></div>
@@ -693,9 +693,9 @@ function render(){
  $('paxList').innerHTML=paxList().length?'<ol>'+paxList().map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>':`<p class="empty">${L('ابھی کوئی نام نہیں لکھا۔','No names yet.','لا أسماء بعد.')}</p>`;
  $('waQ').href=waLink($('cp').value,qText());save()}
 function waLink(ph,t){let p=String(ph).replace(/\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);return 'https://wa.me/'+p+'?text='+encodeURIComponent(t)}
-const PRE=()=>CO==='sky'?'SK':'HH';
-const coName=()=>CO==='sky'?'The SkyKing Travel & Tours':'HH Travel & Tours';
-const coPhone=()=>CO==='sky'?'0323-4138641 / 0326-4407712 / 0323-6264593':'0323-6264593 / 0336-4476376';
+const PRE=()=>CO==='sky'?'SK':CO==='ss'?'SS':'HH';
+const coName=()=>CO==='sky'?'The SkyKing Travel & Tours':CO==='ss'?'Safar e Saadat Travel & Tours':'HH Travel & Tours';
+const coPhone=()=>CO==='sky'?'0323-4138641 / 0326-4407712 / 0323-6264593':CO==='ss'?'0300-9553430':'0323-6264593 / 0336-4476376';
 function qText(){const o=calc(),Sd=sched(),X=['*'+coName()+' — '+S('waQ')+'*'];
  if($('cn').value)X.push(S('client')+': '+$('cn').value);
  X.push(S('airline')+': '+airName()+($('from').value?' ('+$('from').value+')':''));
@@ -709,8 +709,8 @@ function qText(){const o=calc(),Sd=sched(),X=['*'+coName()+' — '+S('waQ')+'*']
 
 /* ---------- canvas ---------- */
 const IMG=s=>{const i=new Image();i.src=s;return i};
-const LH=IMG('letterhead.jpg'),SKB=IMG('sky_blank.jpg'),SKL=IMG('sky_logo.png');
-const ready=Promise.all([LH,SKB,SKL].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>Promise.all(['800 30px Cinzel','700 20px Poppins','600 20px Poppins','500 20px Poppins','400 20px Poppins','700 20px "Noto Naskh Arabic"','400 20px "Noto Naskh Arabic"'].map(f=>document.fonts.load(f)))).catch(()=>{});
+const LH=IMG('letterhead.jpg'),SKB=IMG('sky_blank.jpg'),SKL=IMG('sky_logo.png'),SSL=IMG('ss_logo.png');
+const ready=Promise.all([LH,SKB,SKL,SSL].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>Promise.all(['800 30px Cinzel','700 20px Poppins','600 20px Poppins','500 20px Poppins','400 20px Poppins','700 20px "Noto Naskh Arabic"','400 20px "Noto Naskh Arabic"'].map(f=>document.fonts.load(f)))).catch(()=>{});
 let NAVY,GOLD,GOLD2,GG;const INK='#14223f',MUT='#5b6478';
 const DIG={ur:'۰۱۲۳۴۵۶۷۸۹',ar:'٠١٢٣٤٥٦٧٨٩'};
 function skyLetterhead(c){c.fillStyle='#fff';c.fillRect(0,0,1055,1491);c.globalAlpha=.55;c.drawImage(SKB,0,0,1055,1491);c.globalAlpha=1;
@@ -727,8 +727,23 @@ function skyLetterhead(c){c.fillStyle='#fff';c.fillRect(0,0,1055,1491);c.globalA
  c.fillStyle='#e2462a';c.fillRect(0,1392,1055,5);c.fillStyle='#1e3466';c.fillRect(0,1397,1055,94);
  c.textAlign='center';c.fillStyle='#fff';c.font='600 15px Poppins';c.fillText('Lahore Branch   •   0323-4138641   •   0326-4407712   •   0323-6264593',527.5,1432);
  c.fillStyle='#ffc9b8';c.font='400 12.5px Poppins';c.fillText('shahbaz.skyking@gmail.com   |   asim.skyking@gmail.com   |   mhnhassan192021@gmail.com',527.5,1460)}
+function ssLetterhead(c){c.fillStyle='#fff';c.fillRect(0,0,1055,1491);
+ c.fillStyle='#0b2350';c.beginPath();c.moveTo(0,0);c.lineTo(300,0);c.bezierCurveTo(200,8,80,36,0,92);c.closePath();c.fill();
+ c.strokeStyle='#c9a13b';c.lineWidth=5;c.beginPath();c.moveTo(0,102);c.bezierCurveTo(90,44,210,16,330,10);c.stroke();
+ const lw=205,lh=lw*SSL.naturalHeight/(SSL.naturalWidth||1);if(SSL.naturalWidth)c.drawImage(SSL,40,22,lw,lh);
+ c.textAlign='right';c.fillStyle='#0b2350';c.font='800 32px Cinzel';c.fillText('SAFAR E SAADAT',1020,78);
+ c.fillStyle='#c9a13b';c.font='600 17px Poppins';c.fillText('TRAVEL & TOURS',1020,102);
+ c.fillStyle='#0b2350';c.font='500 12.5px Poppins';c.fillText('HAJJ  •  UMRAH  •  WORLDWIDE TICKETING  •  HOTELS  •  ZIYARAT',1020,124);
+ c.fillStyle='#0b2350';c.font='700 14px Poppins';c.fillText('Abdul Ghaffar (Proprietor)',1020,162);c.fillStyle='#c9a13b';c.font='600 14px Poppins';c.fillText('☎ 0300-9553430',1020,184);
+ c.fillStyle='#5b6478';c.font='400 12px Poppins';c.fillText('Near Makhdoom Pur Chungi, Multan Road, Kabirwala',1020,204);
+ c.fillStyle='#c9a13b';c.fillRect(30,232,995,3);c.fillStyle='#0b2350';c.fillRect(30,239,995,1.2);
+ c.strokeStyle='#0b2350';c.lineWidth=1.4;c.strokeRect(18,264,1019,1104);c.strokeStyle='rgba(201,161,59,.6)';c.lineWidth=.8;c.strokeRect(24,270,1007,1092);
+ [[18,264],[1037,264],[18,1368],[1037,1368]].forEach(([x,y])=>{c.fillStyle='#c9a13b';c.beginPath();c.arc(x,y,5,0,7);c.fill()});
+ c.fillStyle='#c9a13b';c.fillRect(0,1392,1055,5);c.fillStyle='#0b2350';c.fillRect(0,1397,1055,94);
+ c.textAlign='center';c.fillStyle='#fff';c.font='600 15px Poppins';c.fillText('Safar e Saadat Travel & Tours   •   0300-9553430',527.5,1432);
+ c.fillStyle='#f3d98a';c.font='400 12.5px Poppins';c.fillText('Near Makhdoom Pur Chungi, Multan Road, Kabirwala',527.5,1460)}
 function sheet(){const cv=document.createElement('canvas');cv.width=2110;cv.height=2982;const c=cv.getContext('2d');c.scale(2,2);
- if(CO==='sky'){NAVY='#1e3466';GOLD='#e2462a';GOLD2='#ffc9b8';GG=['#b8331b','#ff8a5c','#b8331b'];skyLetterhead(c)}else{NAVY='#0b2350';GOLD='#c9a13b';GOLD2='#f3d98a';GG=['#b8892a','#f6de93','#b8892a'];c.drawImage(LH,0,0,1055,1491)}
+ if(CO==='sky'){NAVY='#1e3466';GOLD='#e2462a';GOLD2='#ffc9b8';GG=['#b8331b','#ff8a5c','#b8331b'];skyLetterhead(c)}else if(CO==='ss'){NAVY='#0b2350';GOLD='#c9a13b';GOLD2='#f3d98a';GG=['#b8892a','#f6de93','#b8892a'];ssLetterhead(c)}else{NAVY='#0b2350';GOLD='#c9a13b';GOLD2='#f3d98a';GG=['#b8892a','#f6de93','#b8892a'];c.drawImage(LH,0,0,1055,1491)}
  const ft=c.fillText.bind(c),di=c.drawImage.bind(c),rtl=SL!=='en',dg=DIG[SL];
  const pd=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
  if(rtl)Object.defineProperty(c,'font',{set(x){pd.set.call(c,x.replace(/italic /,'').replace(/(\d+(?:\.\d+)?)px (Poppins|Cinzel)/,(m,s)=>(+s*1.08).toFixed(1)+'px "Noto Naskh Arabic", Poppins'))},get(){return pd.get.call(c)}});
@@ -873,7 +888,7 @@ async function drawReceipt(scroll){
  c.strokeStyle=GOLD;c.lineWidth=1.2;rr(c,50,520,610,34+42*4,8);c.stroke();
  const col=b>0?'#c0392b':'#1f8a4c';c.save();c.translate(835,625);c.rotate(-.2);c.globalAlpha=.88;c.strokeStyle=col;c.fillStyle=col;
  c.lineWidth=4;c.beginPath();c.arc(0,0,88,0,7);c.stroke();c.lineWidth=1.5;c.beginPath();c.arc(0,0,78,0,7);c.stroke();
- c.textAlign='center';c.font='700 10px Poppins';c.fillText(CO==='sky'?'THE SKYKING':'HH TRAVEL & TOURS',0,-46);
+ c.textAlign='center';c.font='700 10px Poppins';c.fillText(CO==='sky'?'THE SKYKING':CO==='ss'?'SAFAR E SAADAT':'HH TRAVEL & TOURS',0,-46);
  if(SL==='en'){c.font='800 25px Cinzel';c.fillText(b>0?'BALANCE':'PAID',0,b>0?-4:8);if(b>0)c.fillText('DUE',0,24)}else{c.font='800 25px Cinzel';c.fillText(S(b>0?'due':'paid'),0,10)}
  c.font='700 18px "Noto Naskh Arabic"';c.fillText(credit?'ادھار':'نقد',0,b>0?56:46);c.restore();
  y+=18;panel(c,50,y,955,48);T(c,S('words')+':',68,y+30,'600 13.5px Poppins',GOLD);const wx=68+c.measureText(S('words')+':').width+10;
@@ -887,7 +902,7 @@ async function drawReceipt(scroll){
  y+=10;T(c,S('hist'),50,y,'700 16px Cinzel',NAVY);c.fillStyle=goldGrad(c,50,260);c.fillRect(50,y+9,210,1.5);y+=22;
  const HX=[50,110,330,560];tableHead(c,y,['#',S('rno'),S('date'),S('meth')],HX,30);T(c,S('amt'),990,y+20,'600 13px Poppins','#fff','right');y+=30;const hy=y-30;let tot=0;
  hist.forEach((r,i)=>{const cur=r.rNo===no;c.fillStyle=cur?'rgba(232,199,106,.28)':(i%2?'rgba(247,241,223,.95)':'rgba(255,252,243,.95)');c.fillRect(50,y,955,32);tot+=+r.rNow||0;
-  const f=(cur?'600':'500')+' 13.5px Poppins';T(c,String(i+1),HX[0]+14,y+21,f,INK);T(c,iso((r.co==='sky'?'SK':'HH')+'-R-'+String(r.rNo).padStart(4,'0'))+(cur?'  ('+S('this')+')':''),HX[1]+14,y+21,f,INK);
+  const f=(cur?'600':'500')+' 13.5px Poppins';T(c,String(i+1),HX[0]+14,y+21,f,INK);T(c,iso((r.co==='sky'?'SK':r.co==='ss'?'SS':'HH')+'-R-'+String(r.rNo).padStart(4,'0'))+(cur?'  ('+S('this')+')':''),HX[1]+14,y+21,f,INK);
   T(c,dfmt(r.rDate),HX[2]+14,y+21,f,INK);T(c,methS(r.rMethod),HX[3]+14,y+21,f,INK);T(c,pk(+r.rNow||0),990,y+21,f,INK,'right');y+=32});
  c.fillStyle=NAVY;c.fillRect(50,y,955,32);T(c,S('todate'),HX[0]+14,y+21,'700 13.5px Poppins',GOLD2);T(c,pk(tot),990,y+21,'700 14px Poppins','#fff','right');y+=32;
  c.strokeStyle=GOLD;c.lineWidth=1.2;rr(c,50,hy,955,y-hy,8);c.stroke();
@@ -1197,7 +1212,7 @@ let eArm=null;$('entT').addEventListener('click',e=>{const t=e.target,all=ledg()
 async function drawPL(scroll){await ready;const [cv,c]=sheet(),A=accCalc();
  header(c,S('pl'),'per',(A.P[0]==='0000'?'—':dfmt(A.P[0]))+'  →  '+(A.P[1]==='9999'?dfmt(today()):dfmt(A.P[1])));
  let y=384;const sec=t=>{T(c,t,50,y,'700 16px Cinzel',NAVY);y+=12},rowL=(a,b,i,bold,col)=>{rowBg(c,y,32,i);T(c,a,70,y+21,(bold?'700 ':'500 ')+'14px Poppins',INK,'left',620);T(c,b,985,y+21,(bold?'700 ':'500 ')+'14.5px Poppins',col||INK,'right');y+=32};
- T(c,S('company')+': '+($('aCo').value==='all'?'HH Travel & Tours + The SkyKing':$('aCo').value==='sky'?'The SkyKing Travel & Tours':'HH Travel & Tours'),50,y,'600 14px Poppins',GOLD);y+=32;
+ T(c,S('company')+': '+($('aCo').value==='all'?'HH Travel + The SkyKing + Safar e Saadat':$('aCo').value==='sky'?'The SkyKing Travel & Tours':$('aCo').value==='ss'?'Safar e Saadat Travel & Tours':'HH Travel & Tours'),50,y,'600 14px Poppins',GOLD);y+=32;
  sec(S('income'));tableHead(c,y,[S('desc')],[50]);T(c,S('amt'),990,y+21,'600 12.5px Poppins','#fff','right');y+=32;let i=0;
  rowL(S('crec'),pk(A.rec),i++);Object.entries(A.inc).forEach(([k,x])=>rowL(catNameS(k),pk(x),i++));rowL(S('tinc'),pk(A.tInc),i++,true,'#1f7a45');y+=26;
  sec(S('expenses'));tableHead(c,y,[S('desc')],[50]);T(c,S('amt'),990,y+21,'600 12.5px Poppins','#fff','right');y+=32;i=0;

@@ -80,7 +80,7 @@ table.ed{border-collapse:collapse;width:100%;min-width:980px;direction:ltr;font-
   <div class="card">
     <h2>۲۔ لسٹ کی تفصیل</h2>
     <div class="grid">
-      <div><label>کمپنی (کس کا بروشر)</label><select id="company"><option value="hh">HH Travel &amp; Tours</option><option value="sky">The SkyKing Travel &amp; Tours</option></select></div>
+      <div><label>کمپنی (کس کا بروشر)</label><select id="company"><option value="hh">HH Travel &amp; Tours</option><option value="sky">The SkyKing Travel &amp; Tours</option><option value="ss">Safar e Saadat Travel &amp; Tours</option></select></div>
       <div><label>مکہ اور مدینہ کے ہوٹل</label><select id="layout"><option value="split">الگ الگ بروشر</option><option value="combined">ایک ہی بروشر میں اکٹھے</option></select></div>
       <div><label>ایک بروشر میں کتنے ہوٹل (اکٹھے میں آدھے مکہ، آدھے مدینہ)</label><input id="perPage" type="number" min="2" max="24" inputmode="numeric" dir="ltr"></div>
       <div><label>ہر بروشر میں ہوٹلوں کی ترتیب</label><select id="sortBy"><option value="">جیسے واؤچر میں ہے</option><option value="price">سستے سے مہنگا</option><option value="dist">حرم سے قریب سے دور</option><option value="star">5 اسٹار سے اکانومی</option></select></div>
@@ -294,6 +294,7 @@ const cv=$('cv'),cx=cv.getContext('2d',{willReadFrequently:true});
 const bg=new Image();bg.src='bg2.jpg';
 const skyBg=new Image();skyBg.src='sky_blank.jpg';skyBg.onload=()=>draw();
 const skyLogo=new Image();skyLogo.src='sky_logo.png';skyLogo.onload=()=>draw();
+const ssLogo=new Image();ssLogo.src='ss_logo.png';ssLogo.onload=()=>draw();
 const SKY_C=[['M.Shahbaz','0323-4138641','shahbaz.skyking@gmail.com','Lahore Branch'],['M.Asim Ashraf','0326-4407712','asim.skyking@gmail.com','Lahore Branch'],['Mehmood ul Hassan','0323-6264593','mhnhassan192021@gmail.com','Lahore Branch']];
 const SKYRED='#e2462a';
 function redGrad(y1,y2){const g=cx.createLinearGradient(0,y1,0,y2);g.addColorStop(0,'#ff8a5c');g.addColorStop(.5,'#e2462a');g.addColorStop(1,'#a82a14');return g}
@@ -388,20 +389,21 @@ function drawHHFoot(){
   const ring=(x,y)=>{cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=14;cx.beginPath();cx.arc(x,y,84,0,7);cx.fillStyle=realGold(y-84,y+84);cx.fill();cx.restore()};
   /* section 1: phone */
   ring(130,cy2);phoneIcon(130,cy2,72);
-  fitText('Mehmood ul Hassan',240,cy2-58,780,66,800,'Montserrat',NAVY,'left');
+  const FC=S.company==='ss'?{n:'Abdul Ghaffar (Proprietor)',p:['0300-9553430',''],a:['Near Makhdoom Pur Chungi,','Multan Road,','Kabirwala.'],e:['Safar e Saadat','Travel & Tours']}:{n:'Mehmood ul Hassan',p:['0323-6264593','0336-4476376'],a:['Mohalla Jamia Masjid Toheed, near','Laundry Department, Mayo','Hospital, Lahore.'],e:['mehmood.hhtravel','@gmail.com']};
+  fitText(FC.n,240,cy2-58,780,66,800,'Montserrat',NAVY,'left');
   cx.fillStyle='rgba(184,134,42,.8)';cx.fillRect(240,cy2-14,760,3);
-  fitText('0323-6264593',240,cy2+50,370,72,800,'Montserrat','#a8761a','left');
-  fitText('0336-4476376',630,cy2+50,370,72,800,'Montserrat','#a8761a','left');
+  fitText(FC.p[0],240,cy2+50,FC.p[1]?370:760,72,800,'Montserrat','#a8761a','left');
+  if(FC.p[1])fitText(FC.p[1],630,cy2+50,370,72,800,'Montserrat','#a8761a','left');
   /* separators */
   const sep=(x)=>{const sg=cx.createLinearGradient(0,cy2-120,0,cy2+120);sg.addColorStop(0,'rgba(243,210,122,0)');sg.addColorStop(.5,'rgba(184,134,42,1)');sg.addColorStop(1,'rgba(243,210,122,0)');cx.fillStyle=sg;cx.fillRect(x-2,cy2-130,4,260);diamond(x,cy2,14,realGold(cy2-14,cy2+14))};
   sep(1050);sep(1950);
   /* section 2: address */
   ring(1180,cy2);pinIcon(1180,cy2,72);
-  {const AL=['Mohalla Jamia Masjid Toheed, near','Laundry Department, Mayo','Hospital, Lahore.'];cx.font='600 46px Montserrat';const mx=Math.max(...AL.map(t=>cx.measureText(t).width));const f=Math.min(46,46*620/mx);AL.forEach((t,i)=>fitText(t,1290,cy2-62+i*62,640,f,600,'Montserrat',NAVY,'left'))}
+  {const AL=FC.a;cx.font='600 46px Montserrat';const mx=Math.max(...AL.map(t=>cx.measureText(t).width));const f=Math.min(46,46*620/mx);AL.forEach((t,i)=>fitText(t,1290,cy2-62+i*62,640,f,600,'Montserrat',NAVY,'left'))}
   /* section 3: email */
   ring(2080,cy2);mailIcon2(2080,cy2,72);
-  fitText('mehmood.hhtravel',2190,cy2-34,600,66,700,'Montserrat',NAVY,'left');
-  fitText('@gmail.com',2190,cy2+40,600,66,700,'Montserrat','#a8761a','left');
+  fitText(FC.e[0],2190,cy2-34,600,66,700,'Montserrat',NAVY,'left');
+  fitText(FC.e[1],2190,cy2+40,600,66,700,'Montserrat','#a8761a','left');
 }
 function mailIcon2(x,y,r){cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=r*.14;cx.strokeStyle='#0b1220';cx.stroke();
   cx.beginPath();cx.arc(x,y,r*.76,0,7);cx.fillStyle='#0b1220';cx.fill();
@@ -586,7 +588,8 @@ function draw0(page){
   else{
   if(bg.complete&&bg.naturalWidth)cx.drawImage(bg,0,0,W,H);else{cx.fillStyle='#fff';cx.fillRect(0,0,W,H)}
   /* smaller logo */
-  if(logo){cx.save();cx.fillStyle='#fff';cx.beginPath();cx.arc(418,407,402,0,7);cx.fill();cx.restore();
+  if(S.company==='ss'){cx.save();cx.fillStyle='#fff';cx.beginPath();cx.arc(418,407,402,0,7);cx.fill();cx.restore();if(ssLogo.complete&&ssLogo.naturalWidth){const lw=760,lh=lw*ssLogo.height/ssLogo.width;cx.drawImage(ssLogo,418-lw/2,407-lh/2,lw,lh)}}
+  else if(logo){cx.save();cx.fillStyle='#fff';cx.beginPath();cx.arc(418,407,402,0,7);cx.fill();cx.restore();
     const ls=.82,lw=logo.width*ls;cx.save();cx.shadowColor='rgba(11,36,87,.3)';cx.shadowBlur=20;cx.shadowOffsetY=6;cx.drawImage(logo,400-lw/2,415-lw/2,lw,lw);cx.restore()}
   /* cover TRAVEL BY banner */
   cx.save();const cg=cx.createLinearGradient(2000,0,2200,0);cg.addColorStop(0,'rgba(255,255,255,0)');cg.addColorStop(1,'rgba(255,255,255,1)');
@@ -836,7 +839,7 @@ $('readBtn').onclick=async()=>{
 
 /* ---------- download ---------- */
 async function makeBlob(page,fmt){FULL=true;try{draw(page);return await new Promise(r=>cv.toBlob(r,fmt==='png'?'image/png':'image/jpeg',.95))}finally{FULL=false}}
-function fname(p,ext){const pr=p.ci?'-'+[p.ci,p.co].filter(Boolean).map(x=>{const d=parseD(x);return d?d.getDate()+GMN[d.getMonth()].slice(0,3):''}).join('-'):'';return `${S.company==='sky'?'SkyKing':'HH'}-${p.city.replace(/ & /,'-')}${pr}${p.parts>1?'-'+p.part:''}.${ext}`}
+function fname(p,ext){const pr=p.ci?'-'+[p.ci,p.co].filter(Boolean).map(x=>{const d=parseD(x);return d?d.getDate()+GMN[d.getMonth()].slice(0,3):''}).join('-'):'';return `${S.company==='ss'?'SafarSaadat':S.company==='sky'?'SkyKing':'HH'}-${p.city.replace(/ & /,'-')}${pr}${p.parts>1?'-'+p.part:''}.${ext}`}
 const OKMSG='✔ محفوظ ہو گیا — کمپیوٹر کے Downloads فولڈر میں دیکھیں (موبائل پر Files / Downloads میں)۔';
 function dlErr(e){return e?.code==='declined'?'آپ نے محفوظ کرنا منسوخ کر دیا۔':e?.code==='host_unavailable'?'یہ ایپ یہاں فائل محفوظ نہیں کر سکتی — "تصویر کھولیں" دبا کر محفوظ کریں یا براؤزر میں کھولیں۔':e?.msg||'ڈاؤن لوڈ نہیں ہو سکا — "تصویر کھولیں" دبا کر تصویر پر رائٹ کلک (موبائل پر انگلی دبا کر) Save کریں۔'}
 {const a=$('spAuto');if(a){a.checked=S.spAuto!==false;a.onchange=()=>{S.spAuto=a.checked;save()}}try{document.fonts.load('700 60px "Aref Ruqaa"','\u0631\u0645\u0636\u0627\u0646').then(()=>draw())}catch(e){}}
