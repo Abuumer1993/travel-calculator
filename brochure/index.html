@@ -1515,7 +1515,10 @@ function ssSingle(p){
   line(T.dates,dep,sk(444),sk(849),19,"#0b2350",248);
   line(T.dates,ret,sk(444),sk(901),19,"#0b2350",248);
   line(T.dates,up($("route").value),sk(444),sk(953),19,"#0b2350",248);
-  var al=airline();if(al)drawLogo(al,[sk(300),sk(988),sk(288),sk(32)],false);
+  var al=airline();if(al){var bx=[sk(300),sk(988),sk(288),sk(32)],li=al.logo?getImg(al.logo):null;
+    if(li&&ready(li)&&li.naturalWidth/li.naturalHeight<2.2){var h=bx[3],w=h*li.naturalWidth/li.naturalHeight;ctx.font="800 "+(15*S)+"px Montserrat,Arial";var nm=up(al.name),tw=ctx.measureText(nm).width/S,tot=w+8+Math.min(tw,bx[2]-w-8),x0=bx[0]+(bx[2]-tot)/2;
+      ctx.drawImage(li,x0*S,bx[1]*S,w*S,h*S);line(F.name,nm,x0+w+8,bx[1]+h/2,15,"#0b2350",bx[2]-w-8,"left");}
+    else drawLogo(al,bx,false);}
   var bl=$("bag").value.split("\n").map(up).filter(Boolean).slice(0,3),n=bl.length;
   if(n){var top=sk(880),bot=sk(1010),lh=(bot-top)/n;bl.forEach(function(t,i){line(T.dates,t,sk(834),top+lh*(i+0.5),Math.min(27,lh*0.55),"#0b2350",240);if(i<n-1)ssDivider(sk(834),top+lh*(i+1),100);});}
   var nn=ssNights(p),cy=sk(1127);
